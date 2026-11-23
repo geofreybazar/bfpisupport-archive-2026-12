@@ -1,0 +1,18 @@
+# Secrets / local config
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+.claude/**/credentials*
+
+# Dependencies & build output
+node_modules/
+dist/
+coverage/
+
+# Runtime data (attachments may hold personal data — never commit)
+uploads/
+
+# OS / editor
+.DS_Store
+*.log
