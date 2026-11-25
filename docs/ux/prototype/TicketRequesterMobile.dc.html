@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ticket detail, requester, mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1B3A6B}a:hover{color:#24508F}
+a:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid #24508F;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F8FAFC; font-family: 'Public Sans', system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column; overflow: hidden;">
+  <header style="background: #0B1F3A; color: #FFFFFF; border-bottom: 3px solid #B91C1C; height: 56px; padding: 0 8px; display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
+    <button type="button" aria-label="Open menu" style="width: 44px; height: 44px; border: 0; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center;"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h16"></path></svg></button>
+    <span style="font-size: 16px; font-weight: 700; flex-grow: 1;">iSUPPORT</span>
+    <button type="button" aria-label="Notifications, 2 unread" style="position: relative; width: 44px; height: 44px; border: 0; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span style="position: absolute; top: 6px; right: 6px; min-width: 16px; height: 16px; border-radius: 999px; background: #C9A227; color: #0B1F3A; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center;">2</span></button>
+  </header>
+
+  <main style="flex-grow: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px;">
+    <a href="RequesterDashboard.dc.html" style="display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; text-decoration: none; min-height: 32px;"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>My tickets</a>
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <span style="font-size: 13px; font-weight: 600; color: #475569; font-variant-numeric: tabular-nums;">ISP-2026-000123</span>
+      <h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700;">FIIS: cannot upload scene photos</h1>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+        <span style="{{badgeStyle}}">{{statusText}}</span>
+        <span style="font-size: 13px; color: #475569;">Support team: ICT Systems</span>
+      </div>
+    </div>
+
+    <sc-if value="{{waiting}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 8px; background: #FFFAEB; border: 1px solid #FEDF89; color: #B54708; font-size: 14px; line-height: 20px;">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>
+        <span><strong>Support asked you a question.</strong> Reply below so they can continue.</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{replied}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 8px; background: #ECFDF3; border: 1px solid #ABEFC6; color: #027A48; font-size: 14px; font-weight: 600;">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+        Reply sent. Support has been notified.
+      </div>
+    </sc-if>
+
+    <details style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px;">
+      <summary style="padding: 12px 14px; font-size: 14px; font-weight: 600; cursor: pointer; min-height: 24px;">Details</summary>
+      <dl style="margin: 0; padding: 0 14px 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; font-size: 13px;">
+        <div><dt style="color: #475569;">System</dt><dd style="margin: 0; font-weight: 600;">FIIS</dd></div>
+        <div><dt style="color: #475569;">Type</dt><dd style="margin: 0; font-weight: 600;">Bug / Error</dd></div>
+        <div><dt style="color: #475569;">Submitted</dt><dd style="margin: 0; font-weight: 600;">23 Nov 2026, 9:12 AM</dd></div>
+        <div><dt style="color: #475569;">Attachments</dt><dd style="margin: 0; font-weight: 600;">2 files</dd></div>
+      </dl>
+    </details>
+
+    <h2 style="margin: 4px 0 0; font-size: 14px; font-weight: 700; color: #475569; letter-spacing: 0.4px;">ACTIVITY</h2>
+    <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;">
+      <sc-for list="{{myReplies}}" as="m" hint-placeholder-count="0">
+        <li style="background: #EEF3FA; border: 1px solid #D9E3F2; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-size: 12px; color: #475569;"><strong style="color: #0F172A;">You</strong> · just now</span>
+          <p style="margin: 0; font-size: 15px; line-height: 22px; white-space: pre-wrap;">{{m.text}}</p>
+        </li>
+      </sc-for>
+      <li style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;">
+        <span style="font-size: 12px; color: #475569;"><strong style="color: #0F172A;">ICT Systems Team</strong> · 1 hour ago</span>
+        <p style="margin: 0; font-size: 15px; line-height: 22px;">Thanks for the screenshots. Which browser are you using, and does it happen with photos under 5 MB too?</p>
+      </li>
+      <li style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #475569; padding: 0 4px;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #64748B;"></span>Status changed to Being worked on · 2h ago</li>
+      <li style="background: #EEF3FA; border: 1px solid #D9E3F2; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;">
+        <span style="font-size: 12px; color: #475569;"><strong style="color: #0F172A;">You</strong> · 3 hours ago</span>
+        <p style="margin: 0; font-size: 15px; line-height: 22px;">When I upload photos to a case, the page shows "Upload failed" after a few seconds. Started this morning.</p>
+        <span style="font-size: 13px; display: flex; gap: 12px;"><a href="#main">upload-error.png</a><a href="#main">case-page.png</a></span>
+      </li>
+      <li style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #475569; padding: 0 4px;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #64748B;"></span>Submitted and sent to ICT Systems Team · 3h ago</li>
+    </ol>
+  </main>
+
+  <form style="flex-shrink: 0; background: #FFFFFF; border-top: 1px solid #E2E8F0; padding: 10px 12px 14px; display: flex; flex-direction: column; gap: 8px;">
+    <label for="m-reply" style="font-size: 13px; font-weight: 600;">Your reply</label>
+    <div style="display: flex; gap: 8px; align-items: flex-end;">
+      <textarea id="m-reply" rows="2" value="{{draft}}" onChange="{{onDraft}}" placeholder="Write a reply…" style="flex-grow: 1; min-height: 44px; padding: 10px 12px; box-sizing: border-box; border: 1px solid #64748B; border-radius: 6px; font: 400 16px 'Public Sans', sans-serif; resize: none;"></textarea>
+      <button type="button" aria-label="Attach file" style="width: 44px; height: 44px; border-radius: 6px; border: 1px solid #64748B; background: #FFFFFF; color: #334155; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg></button>
+    </div>
+    <button type="button" onClick="{{send}}" aria-disabled="{{sendDisabled}}" style="{{sendStyle}}">Send reply</button>
+  </form>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { draft: '', replies: [] };
+}
+renderVals() {
+var s = this.state;
+var replied = s.replies.length > 0;
+var base = 'display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;';
+var empty = !s.draft.trim();
+return {
+waiting: !replied,
+replied: replied,
+statusText: replied ? 'Being worked on' : 'Waiting for your reply',
+badgeStyle: base + (replied ? ' background: #EFF8FF; color: #175CD3;' : ' background: #FFFAEB; color: #B54708;'),
+myReplies: s.replies.slice().reverse().map((t) => ({ text: t })),
+draft: s.draft,
+onDraft: (e) => this.setState({ draft: e.target.value }),
+sendDisabled: empty,
+sendStyle: 'height: 44px; border-radius: 6px; border: 1px solid #1B3A6B; background: #1B3A6B; color: #FFFFFF; font: 600 15px \'Public Sans\', sans-serif; cursor: pointer;' + (empty ? ' opacity: 0.5;' : ''),
+send: () => { if (!empty) { this.setState({ replies: s.replies.concat([s.draft.trim()]), draft: '' }); } }
+};
+}
+}
+</script>
+</body>
+</html>

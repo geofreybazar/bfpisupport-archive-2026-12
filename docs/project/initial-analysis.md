@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | DRAFT, awaiting Product Owner review |
+| **Status** | Reviewed. PO approved the spec, lifecycle (§5), UI/UX direction (§8) and release priorities (§3) on 2026-11-23 |
 | **Date** | 2026-11-23 |
 | **Phase** | Project initiation (before `/speckit-plan`) |
 | **Related** | [Constitution](../../.specify/memory/constitution.md) · [Product specification](../../specs/001-isupport-core/spec.md) |
@@ -28,7 +28,7 @@ This document records the initial analysis behind the constitution and the first
 
 ---
 
-## 2. Users and roles **[PROPOSAL]**
+## 2. Users and roles **[APPROVED 2026-11-23]**
 
 | Role | Who | Main responsibilities | Interface needs |
 |---|---|---|---|
@@ -46,7 +46,7 @@ This document records the initial analysis behind the constitution and the first
 
 ---
 
-## 3. System modules **[PROPOSAL]**
+## 3. System modules **[APPROVED 2026-11-23]**
 
 | Module | Purpose | Release |
 |---|---|---|
@@ -97,7 +97,7 @@ The brief lists eight classifications. **[PROPOSAL]** Keep them as a configurabl
 
 ---
 
-## 5. Recommended ticket lifecycle **[PROPOSAL]**
+## 5. Ticket lifecycle **[APPROVED 2026-11-23]**
 
 ```
                   ┌──────────── Rejected (reason required; terminal)
@@ -230,7 +230,7 @@ These need PO input. The most impactful are taken into `/speckit-clarify`.
 
 ---
 
-## 8. UI/UX direction **[PROPOSAL, awaiting PO approval; no screens are built yet]**
+## 8. UI/UX direction **[APPROVED 2026-11-23; detailed in [docs/ux/](../ux/README.md)]**
 
 ### 8.1 Visual identity
 - **Character:** professional, calm, trustworthy government enterprise tool. No decorative gradients and no gratuitous animation.

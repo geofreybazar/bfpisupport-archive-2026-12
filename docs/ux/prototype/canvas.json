@@ -1,0 +1,29 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-23T14:30:00Z"},
+  "title": "BFP iSUPPORT UI Prototype",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 1280, "h": 1720, "title": "Design system v0.1"},
+    "RequesterDashboard.dc.html": {"x": 1360, "y": 0, "w": 1280, "h": 900, "title": "Requester dashboard", "expand": "fill", "is_interactive": true},
+    "NewTicket.dc.html": {"x": 2720, "y": 0, "w": 1280, "h": 1500, "title": "New ticket + confirmation", "expand": "fill", "is_interactive": true},
+    "TicketRequesterMobile.dc.html": {"x": 4080, "y": 0, "w": 390, "h": 844, "title": "Ticket detail, requester (mobile)", "is_interactive": true},
+    "WorkQueue.dc.html": {"x": 1360, "y": 2140, "w": 1280, "h": 900, "title": "Work queue (agent)", "expand": "fill", "is_interactive": true},
+    "TicketStaff.dc.html": {"x": 2720, "y": 2140, "w": 1280, "h": 1100, "title": "Ticket detail, staff", "expand": "fill", "is_interactive": true}
+  },
+  "order": [
+    "Main.dc.html",
+    "RequesterDashboard.dc.html",
+    "NewTicket.dc.html",
+    "TicketRequesterMobile.dc.html",
+    "WorkQueue.dc.html",
+    "TicketStaff.dc.html"
+  ],
+  "notes": {
+    "reqTitle": {"x": 1360, "y": -300, "text": "Requester flow", "kind": "title1", "maxW": 3110},
+    "staffTitle": {"x": 1360, "y": 1840, "text": "Support staff flow", "kind": "title1", "maxW": 2640},
+    "sampleNote": {"x": 0, "y": 1840, "w": 1200, "text": "All names, ticket numbers and figures are sample data for the prototype. Reference format ISP-YYYY-NNNNNN is a proposal (design-system.md §8).", "size": "m", "fill": "gray"}
+  },
+  "designSystems": []
+}

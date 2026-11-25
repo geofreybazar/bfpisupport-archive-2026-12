@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ticket detail, staff view</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F8FAFC}
+a{color:#1B3A6B}a:hover{color:#24508F}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #24508F;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 1100px; box-sizing: border-box; background: #F8FAFC; font-family: 'Public Sans', system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column; position: relative;">
+  <header style="background: #0B1F3A; color: #FFFFFF; border-bottom: 3px solid #B91C1C; padding: 0 24px; min-height: 60px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px;">
+    <div style="display: flex; align-items: center; gap: 10px; flex-grow: 1;">
+      <div style="width: 32px; height: 32px; border-radius: 50%; border: 2px solid #C9A227; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #C9A227;">BFP</div>
+      <span style="font-size: 17px; font-weight: 700;">iSUPPORT</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span style="width: 32px; height: 32px; border-radius: 50%; background: #24508F; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;">MS</span>
+      <span style="display: flex; flex-direction: column; font-size: 12px; line-height: 16px;"><strong style="font-size: 13px;">Engr. Mark Santos</strong><span style="color: #B8C7E0;">ICT Systems Team · NHQ</span></span>
+    </div>
+  </header>
+
+  <main id="main" style="padding: 24px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; max-width: 1360px; width: 100%;">
+    <nav aria-label="Breadcrumb" style="font-size: 13px; color: #475569;"><a href="WorkQueue.dc.html">Work queue</a> › ISP-2026-000123</nav>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px;">
+      <div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 8px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 14px; font-weight: 600; color: #475569; font-variant-numeric: tabular-nums;">ISP-2026-000123</span>
+          <button type="button" aria-label="Copy reference number" style="width: 28px; height: 28px; border: 0; border-radius: 4px; background: transparent; color: #475569; display: flex; align-items: center; justify-content: center; cursor: pointer;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></button>
+        </div>
+        <h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700;">FIIS: cannot upload scene photos</h1>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #475569;">
+          <span style="{{statusStyle}}">{{status}}</span>
+          <span style="{{prioStyle}}">{{prio}}</span>
+          <span>Submitted 23 Nov 2026, 9:12 AM by FO2 A. Dela Cruz · Auto-routed to ICT Systems Team</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <sc-if value="{{canResolve}}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{openResolve}}" style="height: 40px; padding: 0 18px; border-radius: 6px; border: 1px solid #1B3A6B; background: #1B3A6B; color: #FFFFFF; font: 600 14px 'Public Sans', sans-serif; cursor: pointer;">Mark resolved</button>
+        </sc-if>
+        <button type="button" aria-haspopup="menu" style="height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #64748B; background: #FFFFFF; color: #0F172A; font: 600 14px 'Public Sans', sans-serif; cursor: pointer;">More actions ▾</button>
+      </div>
+    </div>
+
+    <sc-if value="{{isResolved}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 6px; background: #ECFDF3; border: 1px solid #ABEFC6; color: #027A48; font-size: 14px; font-weight: 600;">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+        Marked resolved. The requester has been asked to confirm; it closes automatically on 30 Nov 2026.
+      </div>
+    </sc-if>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px;">
+      <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px;">
+        <section aria-labelledby="desc-h" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 10px;">
+          <h2 id="desc-h" style="margin: 0; font-size: 13px; font-weight: 700; color: #475569; letter-spacing: 0.4px;">DESCRIPTION</h2>
+          <p style="margin: 0; font-size: 16px; line-height: 24px;">When I upload photos to a case, the page shows "Upload failed" after a few seconds. It started this morning. I was adding scene photos to case QC-2026-11-0042.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <a href="#main" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid #E2E8F0; border-radius: 6px; font-size: 13px; text-decoration: none;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>upload-error.png · 412 KB</a>
+            <a href="#main" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid #E2E8F0; border-radius: 6px; font-size: 13px; text-decoration: none;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>case-page.png · 655 KB</a>
+          </div>
+        </section>
+
+        <section aria-labelledby="act-h" style="display: flex; flex-direction: column; gap: 10px;">
+          <h2 id="act-h" style="margin: 0; font-size: 13px; font-weight: 700; color: #475569; letter-spacing: 0.4px;">ACTIVITY</h2>
+          <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;">
+            <sc-for list="{{posts}}" as="p" hint-placeholder-count="0">
+              <li style="{{p.style}}">
+                <sc-if value="{{p.internal}}" hint-placeholder-val="{{ false }}">
+                  <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #93370D;"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>INTERNAL · not visible to requester</span>
+                </sc-if>
+                <span style="font-size: 12px; color: #475569;"><strong style="color: #0F172A;">Engr. Mark Santos</strong> · just now</span>
+                <p style="margin: 0; font-size: 15px; line-height: 22px; white-space: pre-wrap;">{{p.text}}</p>
+              </li>
+            </sc-for>
+            <li style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;">
+              <span style="font-size: 12px; color: #475569;"><strong style="color: #0F172A;">FO2 Ana Dela Cruz</strong> · Requester · 40 minutes ago</span>
+              <p style="margin: 0; font-size: 15px; line-height: 22px;">Chrome on the station laptop. Photos under 5 MB upload fine; it fails on the larger ones from the new camera.</p>
+            </li>
+            <li style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #475569; padding: 0 6px;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #64748B;"></span>Status Pending User Response → In Progress (requester replied) · 40m ago</li>
+            <li style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;">
+              <span style="font-size: 12px; color: #475569;"><strong style="color: #0F172A;">Engr. Mark Santos</strong> · Reply to requester · 1h ago</span>
+              <p style="margin: 0; font-size: 15px; line-height: 22px;">Thanks for the screenshots. Which browser are you using, and does it happen with photos under 5 MB too?</p>
+            </li>
+            <li style="background: #FFFAEB; border: 1px dashed #FEDF89; border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;">
+              <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #93370D;"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>INTERNAL · not visible to requester</span>
+              <span style="font-size: 12px; color: #475569;"><strong style="color: #0F172A;">Engr. Mark Santos</strong> · 2h ago</span>
+              <p style="margin: 0; font-size: 15px; line-height: 22px;">Reproduced on staging. The FIIS upload limit is 5 MB; new station cameras produce 6–8 MB files.</p>
+            </li>
+            <li style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #475569; padding: 0 6px;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #64748B;"></span>Status Assigned → In Progress · M. Santos · 2h ago</li>
+            <li style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #475569; padding: 0 6px;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #64748B;"></span>Auto-routed to ICT Systems Team; assigned to M. Santos by J. Reyes (Team Lead) · 3h ago</li>
+          </ol>
+        </section>
+
+        <sc-if value="{{canPost}}" hint-placeholder-val="{{ true }}">
+          <section aria-label="Add to this ticket" style="{{composerStyle}}">
+            <div role="radiogroup" aria-label="Message type" style="display: flex; gap: 4px; padding: 4px; border-radius: 6px; background: #F1F5F9; align-self: flex-start;">
+              <button type="button" role="radio" aria-checked="{{isInternal}}" onClick="{{setInternal}}" style="{{internalTabStyle}}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>Internal note</button>
+              <button type="button" role="radio" aria-checked="{{isReply}}" onClick="{{setReply}}" style="{{replyTabStyle}}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>Reply to requester</button>
+            </div>
+            <label for="c-text" style="font-size: 13px; font-weight: 600; color: {{labelColor}};">{{composerLabel}}</label>
+            <textarea id="c-text" rows="4" value="{{draft}}" onChange="{{onDraft}}" style="min-height: 96px; padding: 10px 12px; box-sizing: border-box; border: 1px solid #64748B; border-radius: 6px; font: 400 15px 'Public Sans', sans-serif; line-height: 22px; resize: vertical; background: #FFFFFF;"></textarea>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+              <button type="button" style="height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid #64748B; background: #FFFFFF; font: 600 13px 'Public Sans', sans-serif; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>Attach</button>
+              <sc-if value="{{isReply}}" hint-placeholder-val="{{ false }}">
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 14px;"><input type="checkbox" checked="{{askUser}}" onChange="{{toggleAsk}}" style="width: 16px; height: 16px; margin: 0; accent-color: #1B3A6B;">Wait for the requester's reply</label>
+              </sc-if>
+              <span style="flex-grow: 1;"></span>
+              <button type="button" onClick="{{post}}" style="{{postStyle}}">{{postLabel}}</button>
+            </div>
+          </section>
+        </sc-if>
+      </div>
+
+      <aside aria-label="Ticket details" style="flex: 1 1 300px; min-width: 0; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;">
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-size: 12px; font-weight: 600; color: #475569;">Requester</span>
+          <span style="font-size: 14px; font-weight: 600;">FO2 Ana Dela Cruz</span>
+          <span style="font-size: 13px; color: #475569;">Quezon City Fire Station · NCR</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; font-size: 14px;">
+          <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-size: 12px; font-weight: 600; color: #475569;">System</span><span>FIIS</span></div>
+          <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-size: 12px; font-weight: 600; color: #475569;">Category</span><span>Bug / Error</span></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label for="s-prio" style="font-size: 12px; font-weight: 600; color: #475569;">Priority</label>
+          <select id="s-prio" value="{{prio}}" onChange="{{onPrio}}" style="height: 36px; padding: 0 10px; border: 1px solid #64748B; border-radius: 6px; background: #FFFFFF; font: 400 14px 'Public Sans', sans-serif;">
+            <option value="Low">Low</option><option value="Medium">Medium</option><option value="High">High</option><option value="Critical">Critical</option>
+          </select>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label for="s-team" style="font-size: 12px; font-weight: 600; color: #475569;">Team</label>
+          <select id="s-team" style="height: 36px; padding: 0 10px; border: 1px solid #64748B; border-radius: 6px; background: #FFFFFF; font: 400 14px 'Public Sans', sans-serif;"><option>ICT Systems Team</option><option>ICT Infrastructure Team</option></select>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label for="s-assignee" style="font-size: 12px; font-weight: 600; color: #475569;">Assignee</label>
+          <select id="s-assignee" style="height: 36px; padding: 0 10px; border: 1px solid #64748B; border-radius: 6px; background: #FFFFFF; font: 400 14px 'Public Sans', sans-serif;"><option>Engr. Mark Santos</option><option>Engr. Liza Torres</option></select>
+        </div>
+        <div style="border-top: 1px solid #E2E8F0; padding-top: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 13px;">
+          <span style="font-size: 12px; font-weight: 600; color: #475569;">SLA (P2)</span>
+          <span style="display: flex; justify-content: space-between;"><span>First response</span><span style="color: #027A48; font-weight: 600;">✓ Met (25m)</span></span>
+          <span style="display: flex; justify-content: space-between;"><span>Resolution</span><span style="color: #475569; font-weight: 600;">Due in 6h</span></span>
+        </div>
+        <div style="border-top: 1px solid #E2E8F0; padding-top: 14px; display: flex; flex-direction: column; gap: 8px;">
+          <span style="font-size: 12px; font-weight: 600; color: #475569;">Linked tickets</span>
+          <button type="button" style="align-self: flex-start; border: 0; background: none; padding: 0; color: #1B3A6B; font: 600 13px 'Public Sans', sans-serif; cursor: pointer;">+ Link ticket</button>
+        </div>
+        <div style="border-top: 1px solid #E2E8F0; padding-top: 14px; display: flex; flex-wrap: wrap; gap: 8px;">
+          <button type="button" style="height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid #64748B; background: #FFFFFF; font: 600 13px 'Public Sans', sans-serif; cursor: pointer;">Reassign</button>
+          <button type="button" style="height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid #64748B; background: #FFFFFF; font: 600 13px 'Public Sans', sans-serif; cursor: pointer;">Escalate</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <sc-if value="{{showDialog}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(15,23,42,0.55); display: flex; align-items: flex-start; justify-content: center; padding-top: 160px;">
+      <div role="dialog" aria-modal="true" aria-labelledby="dlg-h" style="width: 520px; max-width: calc(100% - 32px); background: #FFFFFF; border-radius: 8px; box-shadow: 0 16px 40px rgba(15,23,42,0.18); padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px;">
+        <h2 id="dlg-h" style="margin: 0; font-size: 18px; font-weight: 600;">Mark this ticket resolved?</h2>
+        <p style="margin: 0; font-size: 14px; color: #475569; line-height: 20px;">The requester sees your summary and is asked to confirm. They can reopen it within 7 days if the problem continues.</p>
+        <label for="dlg-sum" style="font-size: 14px; font-weight: 600;">Resolution summary <span style="font-weight: 400; color: #475569;">(required, visible to requester)</span></label>
+        <textarea id="dlg-sum" rows="4" value="{{summary}}" onChange="{{onSummary}}" aria-invalid="{{summaryError}}" style="{{summaryStyle}}"></textarea>
+        <sc-if value="{{summaryError}}" hint-placeholder-val="{{ false }}">
+          <span style="font-size: 13px; color: #B42318;">Enter a resolution summary before resolving.</span>
+        </sc-if>
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" onClick="{{closeDialog}}" style="height: 36px; padding: 0 16px; border-radius: 6px; border: 1px solid #64748B; background: #FFFFFF; font: 600 14px 'Public Sans', sans-serif; cursor: pointer;">Cancel</button>
+          <button type="button" onClick="{{resolve}}" style="height: 36px; padding: 0 16px; border-radius: 6px; border: 1px solid #1B3A6B; background: #1B3A6B; color: #FFFFFF; font: 600 14px 'Public Sans', sans-serif; cursor: pointer;">Mark resolved</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1100}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { mode: 'internal', draft: '', posts: [], askUser: false, status: 'In Progress', prio: 'High', dialog: false, summary: '', summaryTried: false };
+}
+renderVals() {
+var s = this.state;
+var internal = s.mode === 'internal';
+var pill = 'display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;';
+var statusStyles = {
+'In Progress': pill + ' background: #EFF8FF; color: #175CD3;',
+'Pending User Response': pill + ' background: #FFFAEB; color: #B54708;',
+'Resolved': pill + ' background: #ECFDF3; color: #027A48;'
+};
+var prioStyles = {
+'Critical': 'display: inline-flex; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; background: #B42318; color: #FFFFFF;',
+'High': 'display: inline-flex; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; background: #FFFAEB; color: #B54708;',
+'Medium': 'display: inline-flex; padding: 3px 8px; font-size: 12px; font-weight: 600; color: #175CD3;',
+'Low': 'display: inline-flex; padding: 3px 8px; font-size: 12px; font-weight: 600; color: #475569;'
+};
+var tab = 'height: 32px; padding: 0 12px; border-radius: 4px; border: 0; font: 600 13px \'Public Sans\', sans-serif; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; ';
+var resolved = s.status === 'Resolved';
+var summaryError = s.summaryTried && !s.summary.trim();
+return {
+status: s.status,
+statusStyle: statusStyles[s.status],
+prio: s.prio,
+prioStyle: prioStyles[s.prio],
+onPrio: (e) => this.setState({ prio: e.target.value }),
+canResolve: s.status === 'In Progress',
+isResolved: resolved,
+canPost: !resolved,
+isInternal: internal,
+isReply: !internal,
+setInternal: () => this.setState({ mode: 'internal' }),
+setReply: () => this.setState({ mode: 'reply' }),
+internalTabStyle: tab + (internal ? 'background: #FFFAEB; color: #93370D; box-shadow: 0 0 0 1px #FEDF89;' : 'background: transparent; color: #475569;'),
+replyTabStyle: tab + (!internal ? 'background: #FFFFFF; color: #1B3A6B; box-shadow: 0 0 0 1px #D9E3F2;' : 'background: transparent; color: #475569;'),
+composerStyle: 'border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px; ' + (internal ? 'background: #FFFAEB; border: 1px dashed #FEDF89;' : 'background: #FFFFFF; border: 1px solid #E2E8F0;'),
+labelColor: internal ? '#93370D' : '#0F172A',
+composerLabel: internal ? 'Internal note: only support staff will see this' : 'Reply to requester: FO2 Ana Dela Cruz will see this and be notified',
+draft: s.draft,
+onDraft: (e) => this.setState({ draft: e.target.value }),
+askUser: s.askUser,
+toggleAsk: () => this.setState({ askUser: !s.askUser }),
+postLabel: internal ? 'Add internal note' : (s.askUser ? 'Send and wait for reply' : 'Send reply'),
+postStyle: 'height: 36px; padding: 0 16px; border-radius: 6px; font: 600 14px \'Public Sans\', sans-serif; cursor: pointer; ' + (internal ? 'border: 1px solid #93370D; background: #FFFFFF; color: #93370D;' : 'border: 1px solid #1B3A6B; background: #1B3A6B; color: #FFFFFF;'),
+posts: s.posts.slice().reverse().map((p) => ({ text: p.text, internal: p.internal, style: 'border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; ' + (p.internal ? 'background: #FFFAEB; border: 1px dashed #FEDF89;' : 'background: #FFFFFF; border: 1px solid #E2E8F0;') })),
+post: () => {
+if (!s.draft.trim()) return;
+var next = { posts: s.posts.concat([{ text: s.draft.trim(), internal: internal }]), draft: '' };
+if (!internal && s.askUser) { next.status = 'Pending User Response'; next.askUser = false; }
+this.setState(next);
+},
+showDialog: s.dialog,
+openResolve: () => this.setState({ dialog: true, summaryTried: false }),
+closeDialog: () => this.setState({ dialog: false }),
+summary: s.summary,
+onSummary: (e) => this.setState({ summary: e.target.value }),
+summaryError: summaryError,
+summaryStyle: 'min-height: 96px; padding: 10px 12px; box-sizing: border-box; border-radius: 6px; font: 400 15px \'Public Sans\', sans-serif; resize: vertical; border: ' + (summaryError ? '2px solid #B42318;' : '1px solid #64748B;'),
+resolve: () => { if (!s.summary.trim()) { this.setState({ summaryTried: true }); return; } this.setState({ dialog: false, status: 'Resolved' }); }
+};
+}
+}
+</script>
+</body>
+</html>

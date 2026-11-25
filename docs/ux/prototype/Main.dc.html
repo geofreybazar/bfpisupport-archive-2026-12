@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>iSUPPORT design system</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1B3A6B}a:hover{color:#24508F}
+</style>
+</helmet>
+<div style="width: 1280px; height: 1720px; box-sizing: border-box; background: #F8FAFC; font-family: 'Public Sans', system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column;">
+  <header style="background: #0B1F3A; color: #FFFFFF; padding: 28px 48px; display: flex; align-items: center; gap: 16px; border-bottom: 3px solid #B91C1C;">
+    <div style="width: 44px; height: 44px; border-radius: 50%; border: 2px solid #C9A227; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #C9A227;">BFP</div>
+    <div style="display: flex; flex-direction: column; gap: 2px;">
+      <h1 style="margin: 0; font-size: 24px; font-weight: 700;">iSUPPORT design system</h1>
+      <p style="margin: 0; font-size: 14px; color: #B8C7E0;">v0.1 draft · Integrated Support and Problem Resolution System · contrast measured against WCAG 2.2 AA</p>
+    </div>
+  </header>
+
+  <div style="padding: 40px 48px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px;">
+
+    <section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <h2 style="margin: 0; font-size: 18px; font-weight: 600;">Brand colours</h2>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;">
+        <div style="display: flex; flex-direction: column; gap: 6px;"><div style="height: 56px; border-radius: 6px; background: #0B1F3A;"></div><span style="font-size: 12px; font-weight: 600;">navy-900</span><span style="font-size: 12px; color: #475569;">#0B1F3A · shell</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px;"><div style="height: 56px; border-radius: 6px; background: #1B3A6B;"></div><span style="font-size: 12px; font-weight: 600;">navy-700 primary</span><span style="font-size: 12px; color: #475569;">#1B3A6B · 11.3:1</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px;"><div style="height: 56px; border-radius: 6px; background: #24508F;"></div><span style="font-size: 12px; font-weight: 600;">navy-600 focus</span><span style="font-size: 12px; color: #475569;">#24508F · 8.0:1</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px;"><div style="height: 56px; border-radius: 6px; background: #EEF3FA; border: 1px solid #D9E3F2;"></div><span style="font-size: 12px; font-weight: 600;">navy-50</span><span style="font-size: 12px; color: #475569;">#EEF3FA · subtle</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px;"><div style="height: 56px; border-radius: 6px; background: #B91C1C;"></div><span style="font-size: 12px; font-weight: 600;">brand-red</span><span style="font-size: 12px; color: #475569;">#B91C1C · accent only</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px;"><div style="height: 56px; border-radius: 6px; background: #0B1F3A; display: flex; align-items: center; justify-content: center;"><span style="width: 28px; height: 28px; border-radius: 50%; background: #C9A227;"></span></div><span style="font-size: 12px; font-weight: 600;">brand-gold</span><span style="font-size: 12px; color: #475569;">#C9A227 · on navy only</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px;"><div style="height: 56px; border-radius: 6px; background: #0F172A;"></div><span style="font-size: 12px; font-weight: 600;">slate-900 text</span><span style="font-size: 12px; color: #475569;">#0F172A · 17.9:1</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px;"><div style="height: 56px; border-radius: 6px; background: #64748B;"></div><span style="font-size: 12px; font-weight: 600;">slate-500 borders</span><span style="font-size: 12px; color: #475569;">#64748B · 4.8:1</span></div>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <h2 style="margin: 0; font-size: 18px; font-weight: 600;">Semantic colours (always with icon + text)</h2>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 6px; background: #ECFDF3; border: 1px solid #ABEFC6; color: #027A48; font-size: 14px;"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg><strong style="font-weight: 600;">Success</strong> Ticket assigned to ICT Systems Team. · 5.1:1</div>
+        <div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 6px; background: #FFFAEB; border: 1px solid #FEDF89; color: #B54708; font-size: 14px;"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><strong style="font-weight: 600;">Warning</strong> Resolution due in 45 minutes. · 5.2:1</div>
+        <div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 6px; background: #FEF3F2; border: 1px solid #FECDCA; color: #B42318; font-size: 14px;"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><strong style="font-weight: 600;">Danger</strong> The file is larger than 10 MB. · 6.1:1</div>
+        <div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 6px; background: #EFF8FF; border: 1px solid #B2DDFF; color: #175CD3; font-size: 14px;"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg><strong style="font-weight: 600;">Info</strong> Scheduled maintenance on Saturday, 22:00 PHT. · 5.6:1</div>
+        <div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 6px; background: #FFFAEB; border: 1px dashed #FEDF89; color: #93370D; font-size: 14px;"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><strong style="font-weight: 600;">Internal note</strong> Not visible to the requester. · 7.2:1</div>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 14px;">
+      <h2 style="margin: 0; font-size: 18px; font-weight: 600;">Typography · Public Sans</h2>
+      <div style="display: flex; align-items: baseline; gap: 16px;"><span style="width: 96px; font-size: 12px; color: #475569;">3xl 30/36 700</span><span style="font-size: 30px; line-height: 36px; font-weight: 700; font-variant-numeric: tabular-nums;">1,284</span></div>
+      <div style="display: flex; align-items: baseline; gap: 16px;"><span style="width: 96px; font-size: 12px; color: #475569;">2xl 24/32 700</span><span style="font-size: 24px; line-height: 32px; font-weight: 700;">Page title</span></div>
+      <div style="display: flex; align-items: baseline; gap: 16px;"><span style="width: 96px; font-size: 12px; color: #475569;">xl 20/28 600</span><span style="font-size: 20px; line-height: 28px; font-weight: 600;">Section heading</span></div>
+      <div style="display: flex; align-items: baseline; gap: 16px;"><span style="width: 96px; font-size: 12px; color: #475569;">lg 18/28 600</span><span style="font-size: 18px; line-height: 28px; font-weight: 600;">Card or dialog title</span></div>
+      <div style="display: flex; align-items: baseline; gap: 16px;"><span style="width: 96px; font-size: 12px; color: #475569;">base 16/24</span><span style="font-size: 16px; line-height: 24px;">Reading text for ticket descriptions and messages.</span></div>
+      <div style="display: flex; align-items: baseline; gap: 16px;"><span style="width: 96px; font-size: 12px; color: #475569;">sm 14/20</span><span style="font-size: 14px; line-height: 20px;">Default UI text: tables, forms, navigation.</span></div>
+      <div style="display: flex; align-items: baseline; gap: 16px;"><span style="width: 96px; font-size: 12px; color: #475569;">xs 12/16 500</span><span style="font-size: 12px; line-height: 16px; font-weight: 500; color: #475569;">Badges, timestamps · 23 Nov 2026, 2:15 PM</span></div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <h2 style="margin: 0; font-size: 18px; font-weight: 600;">Ticket status (one central mapping)</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #F1F5F9; color: #334155;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>Submitted</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #EEF3FA; color: #1B3A6B;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg>Assigned</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #EFF8FF; color: #175CD3;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>In Progress</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #FFFAEB; color: #B54708;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>Pending User Response</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #ECFDF3; color: #027A48;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>Resolved</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #F1F5F9; color: #334155;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>Closed</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #F1F5F9; color: #334155; border: 1px dashed #64748B;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m15 9-6 6"></path><path d="m9 9 6 6"></path></svg>Rejected</span>
+      </div>
+      <p style="margin: 0; font-size: 14px; color: #475569;">Requesters see plain wording from the same mapping: "Waiting for your reply", "Resolved, please confirm".</p>
+      <h2 style="margin: 8px 0 0; font-size: 18px; font-weight: 600;">Priority</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <span style="display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; font-size: 12px; font-weight: 600; color: #475569;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>Low</span>
+        <span style="display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; font-size: 12px; font-weight: 600; color: #175CD3;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14"></path><path d="M5 15h14"></path></svg>Medium</span>
+        <span style="display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; background: #FFFAEB; color: #B54708;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"></path></svg>High</span>
+        <span style="display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; background: #B42318; color: #FFFFFF;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>Critical</span>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <h2 style="margin: 0; font-size: 18px; font-weight: 600;">Buttons</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+        <button type="button" style="height: 36px; padding: 0 16px; border-radius: 6px; border: 1px solid #1B3A6B; background: #1B3A6B; color: #FFFFFF; font: 600 14px 'Public Sans', sans-serif;">Submit ticket</button>
+        <button type="button" style="height: 36px; padding: 0 16px; border-radius: 6px; border: 1px solid #64748B; background: #FFFFFF; color: #0F172A; font: 600 14px 'Public Sans', sans-serif;">Cancel</button>
+        <button type="button" style="height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: #1B3A6B; font: 600 14px 'Public Sans', sans-serif;">Clear filters</button>
+        <button type="button" style="height: 36px; padding: 0 16px; border-radius: 6px; border: 1px solid #B42318; background: #B42318; color: #FFFFFF; font: 600 14px 'Public Sans', sans-serif;">Reject ticket</button>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+        <button type="button" style="height: 36px; padding: 0 16px; border-radius: 6px; border: 1px solid #1B3A6B; background: #1B3A6B; color: #FFFFFF; font: 600 14px 'Public Sans', sans-serif; outline: 2px solid #24508F; outline-offset: 2px;">Focus visible</button>
+        <button type="button" aria-disabled="true" style="height: 36px; padding: 0 16px; border-radius: 6px; border: 1px solid #1B3A6B; background: #1B3A6B; color: #FFFFFF; font: 600 14px 'Public Sans', sans-serif; opacity: 0.5;">Disabled</button>
+        <button type="button" style="height: 36px; padding: 0 16px; border-radius: 6px; border: 1px solid #1B3A6B; background: #1B3A6B; color: #FFFFFF; font: 600 14px 'Public Sans', sans-serif; display: inline-flex; align-items: center; gap: 8px;"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>Saving…</button>
+      </div>
+      <p style="margin: 0; font-size: 14px; color: #475569;">Sizes: sm 32 px (tables) · md 36 px (default) · lg 44 px (mobile primary). One primary button per view.</p>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <h2 style="margin: 0; font-size: 18px; font-weight: 600;">Form fields</h2>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <label for="ds-subject" style="font-size: 14px; font-weight: 600;">Subject <span style="font-weight: 400; color: #475569;">(required)</span></label>
+        <input id="ds-subject" value="FIIS: cannot upload scene photos" style="height: 40px; padding: 0 12px; border: 1px solid #64748B; border-radius: 6px; font: 400 14px 'Public Sans', sans-serif; color: #0F172A;">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <label for="ds-system" style="font-size: 14px; font-weight: 600;">Affected system <span style="font-weight: 400; color: #475569;">(required)</span></label>
+        <input id="ds-system" aria-invalid="true" aria-describedby="ds-system-err" value="" placeholder="Search: FIIS, Payroll, e-Leave…" style="height: 40px; padding: 0 12px; border: 2px solid #B42318; border-radius: 6px; font: 400 14px 'Public Sans', sans-serif;">
+        <span id="ds-system-err" style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #B42318;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>Choose the system, or tick "I'm not sure".</span>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 16px; grid-column: span 2;">
+      <h2 style="margin: 0; font-size: 18px; font-weight: 600;">Required view states</h2>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;">
+        <div style="border: 1px solid #E2E8F0; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 10px;">
+          <span style="font-size: 12px; font-weight: 600; color: #475569;">LOADING</span>
+          <div style="height: 14px; width: 70%; background: #E2E8F0; border-radius: 4px;"></div>
+          <div style="height: 14px; width: 90%; background: #E2E8F0; border-radius: 4px;"></div>
+          <div style="height: 14px; width: 55%; background: #E2E8F0; border-radius: 4px;"></div>
+          <div style="height: 14px; width: 80%; background: #E2E8F0; border-radius: 4px;"></div>
+        </div>
+        <div style="border: 1px solid #E2E8F0; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center;">
+          <span style="font-size: 12px; font-weight: 600; color: #475569; align-self: flex-start;">EMPTY</span>
+          <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path></svg>
+          <strong style="font-size: 14px;">No tickets yet</strong>
+          <span style="font-size: 13px; color: #475569;">When you report a concern, it'll appear here.</span>
+          <span style="font-size: 14px; font-weight: 600; color: #1B3A6B;">+ New ticket</span>
+        </div>
+        <div style="border: 1px solid #E2E8F0; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center;">
+          <span style="font-size: 12px; font-weight: 600; color: #475569; align-self: flex-start;">ERROR</span>
+          <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+          <strong style="font-size: 14px;">We couldn't load your tickets</strong>
+          <span style="font-size: 13px; color: #475569;">Check your connection and try again. Ref ERR-7F3A</span>
+          <span style="font-size: 14px; font-weight: 600; color: #1B3A6B;">Try again</span>
+        </div>
+        <div style="border: 1px solid #E2E8F0; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center;">
+          <span style="font-size: 12px; font-weight: 600; color: #475569; align-self: flex-start;">SUCCESS</span>
+          <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#027A48" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+          <strong style="font-size: 14px;">Ticket submitted</strong>
+          <span style="font-size: 13px; color: #475569;">Reference ISP-2026-000123</span>
+          <span style="font-size: 14px; font-weight: 600; color: #1B3A6B;">View ticket</span>
+        </div>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 12px; grid-column: span 2;">
+      <h2 style="margin: 0; font-size: 18px; font-weight: 600;">Spacing, shape, elevation</h2>
+      <div style="display: flex; align-items: flex-end; gap: 20px;">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;"><div style="width: 4px; height: 4px; background: #1B3A6B;"></div><span style="font-size: 12px; color: #475569;">4</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;"><div style="width: 8px; height: 8px; background: #1B3A6B;"></div><span style="font-size: 12px; color: #475569;">8</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;"><div style="width: 12px; height: 12px; background: #1B3A6B;"></div><span style="font-size: 12px; color: #475569;">12</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;"><div style="width: 16px; height: 16px; background: #1B3A6B;"></div><span style="font-size: 12px; color: #475569;">16</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;"><div style="width: 24px; height: 24px; background: #1B3A6B;"></div><span style="font-size: 12px; color: #475569;">24</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;"><div style="width: 32px; height: 32px; background: #1B3A6B;"></div><span style="font-size: 12px; color: #475569;">32</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;"><div style="width: 48px; height: 48px; background: #1B3A6B;"></div><span style="font-size: 12px; color: #475569;">48</span></div>
+        <div style="width: 1px; height: 48px; background: #E2E8F0; margin: 0 12px;"></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;"><div style="width: 64px; height: 40px; border: 1px solid #64748B; border-radius: 4px;"></div><span style="font-size: 12px; color: #475569;">radius 4</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;"><div style="width: 64px; height: 40px; border: 1px solid #64748B; border-radius: 6px;"></div><span style="font-size: 12px; color: #475569;">radius 6</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;"><div style="width: 64px; height: 40px; border: 1px solid #64748B; border-radius: 8px;"></div><span style="font-size: 12px; color: #475569;">radius 8</span></div>
+        <div style="width: 1px; height: 48px; background: #E2E8F0; margin: 0 12px;"></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;"><div style="width: 80px; height: 40px; background: #FFFFFF; border-radius: 8px; box-shadow: 0 4px 12px rgba(15,23,42,0.12);"></div><span style="font-size: 12px; color: #475569;">shadow-md (menus)</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;"><div style="width: 80px; height: 40px; background: #FFFFFF; border-radius: 8px; box-shadow: 0 16px 40px rgba(15,23,42,0.18);"></div><span style="font-size: 12px; color: #475569;">shadow-lg (dialogs)</span></div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1720}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

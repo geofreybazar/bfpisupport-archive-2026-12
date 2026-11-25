@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New ticket</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F8FAFC}
+a{color:#1B3A6B}a:hover{color:#24508F}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #24508F;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 1500px; box-sizing: border-box; background: #F8FAFC; font-family: 'Public Sans', system-ui, sans-serif; color: #0F172A; display: flex; flex-direction: column;">
+  <header style="background: #0B1F3A; color: #FFFFFF; border-bottom: 3px solid #B91C1C; padding: 0 24px; min-height: 60px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px;">
+    <div style="display: flex; align-items: center; gap: 10px; flex-grow: 1;">
+      <div style="width: 32px; height: 32px; border-radius: 50%; border: 2px solid #C9A227; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #C9A227;">BFP</div>
+      <span style="font-size: 17px; font-weight: 700;">iSUPPORT</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span style="width: 32px; height: 32px; border-radius: 50%; background: #24508F; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;">AD</span>
+      <span style="display: flex; flex-direction: column; font-size: 12px; line-height: 16px;"><strong style="font-size: 13px;">FO2 Ana Dela Cruz</strong><span style="color: #B8C7E0;">Quezon City Fire Station</span></span>
+    </div>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; flex-grow: 1;">
+    <nav aria-label="Main" style="flex: 1 1 220px; max-width: 100%; background: #0B1F3A; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px;">
+      <a href="#main" aria-current="page" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 6px; background: #FFFFFF; color: #0B1F3A; font-size: 14px; font-weight: 700; text-decoration: none; margin-bottom: 12px; box-shadow: 0 0 0 2px #C9A227;"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>New ticket</a>
+      <a href="RequesterDashboard.dc.html" style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: 6px; color: #B8C7E0; font-size: 14px; font-weight: 500; text-decoration: none;"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg>Dashboard</a>
+      <a href="RequesterDashboard.dc.html" style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: 6px; color: #B8C7E0; font-size: 14px; font-weight: 500; text-decoration: none;"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path></svg>My tickets</a>
+      <a href="#main" style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: 6px; color: #B8C7E0; font-size: 14px; font-weight: 500; text-decoration: none;"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>Help</a>
+    </nav>
+
+    <main id="main" style="flex: 999 1 560px; min-width: 0; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; max-width: 960px;">
+      <sc-if value="{{showForm}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+          <nav aria-label="Breadcrumb" style="font-size: 13px; color: #475569;"><a href="RequesterDashboard.dc.html">Dashboard</a> › New ticket</nav>
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700;">New ticket</h1>
+            <p style="margin: 0; font-size: 14px; color: #475569;">Tell us what's wrong or what you'd like improved. Fields marked (required) must be filled in.</p>
+          </div>
+
+          <sc-if value="{{hasErrors}}" hint-placeholder-val="{{ false }}">
+            <div role="alert" style="border: 2px solid #B42318; background: #FEF3F2; border-radius: 8px; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px;">
+              <strong style="font-size: 15px; color: #B42318; display: flex; align-items: center; gap: 8px;"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>There are {{errorCount}} problems with your ticket</strong>
+              <ul style="margin: 0; padding-left: 20px; font-size: 14px; display: flex; flex-direction: column; gap: 4px;">
+                <sc-for list="{{errorList}}" as="e" hint-placeholder-count="2">
+                  <li><a href="{{e.href}}" style="color: #B42318; font-weight: 600;">{{e.text}}</a></li>
+                </sc-for>
+              </ul>
+            </div>
+          </sc-if>
+
+          <section aria-labelledby="s1" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 18px;">
+            <h2 id="s1" style="margin: 0; font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 10px;"><span style="width: 26px; height: 26px; border-radius: 50%; background: #EEF3FA; color: #1B3A6B; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;">1</span>What is this about?</h2>
+            <fieldset id="f-category" style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;">
+              <legend style="font-size: 14px; font-weight: 600; margin-bottom: 10px;">Type of concern <span style="font-weight: 400; color: #475569;">(required)</span></legend>
+              <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px;">
+                <sc-for list="{{categories}}" as="c" hint-placeholder-count="8">
+                  <label style="{{c.cardStyle}}">
+                    <span style="display: flex; align-items: center; gap: 8px;"><input type="radio" name="category" checked="{{c.checked}}" onChange="{{c.pick}}" style="width: 16px; height: 16px; margin: 0; accent-color: #1B3A6B;"><strong style="font-size: 14px;">{{c.name}}</strong></span>
+                    <span style="font-size: 13px; color: #475569; line-height: 18px;">{{c.hint}}</span>
+                  </label>
+                </sc-for>
+              </div>
+              <sc-if value="{{categoryError}}" hint-placeholder-val="{{ false }}">
+                <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #B42318;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>Choose the type of concern.</span>
+              </sc-if>
+              <sc-if value="{{isComplaint}}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0; padding: 10px 14px; border-radius: 6px; background: #EFF8FF; color: #175CD3; font-size: 13px;">Complaints are about ICT systems and support service only. For concerns about personnel, use your office's grievance channel.</p>
+              </sc-if>
+            </fieldset>
+
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <label for="f-system" style="font-size: 14px; font-weight: 600;">Affected system <span style="font-weight: 400; color: #475569;">(required)</span></label>
+              <select id="f-system" value="{{system}}" onChange="{{onSystem}}" disabled="{{notSure}}" aria-invalid="{{systemError}}" style="{{systemStyle}}">
+                <option value="">Choose a system…</option>
+                <option value="FIIS">FIIS: Fire Investigation Information System</option>
+                <option value="Payroll">Payroll Portal</option>
+                <option value="e-Leave">e-Leave</option>
+                <option value="RCS">Running Card System</option>
+                <option value="Email">BFP Email</option>
+              </select>
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 14px;"><input type="checkbox" checked="{{notSure}}" onChange="{{toggleNotSure}}" style="width: 16px; height: 16px; margin: 0; accent-color: #1B3A6B;">I'm not sure which system</label>
+              <sc-if value="{{systemError}}" hint-placeholder-val="{{ false }}">
+                <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #B42318;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>Choose the system, or tick "I'm not sure".</span>
+              </sc-if>
+            </div>
+          </section>
+
+          <section aria-labelledby="s2" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 18px;">
+            <h2 id="s2" style="margin: 0; font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 10px;"><span style="width: 26px; height: 26px; border-radius: 50%; background: #EEF3FA; color: #1B3A6B; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;">2</span>Describe it</h2>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <div style="display: flex; align-items: baseline;"><label for="f-subject" style="font-size: 14px; font-weight: 600; flex-grow: 1;">Subject <span style="font-weight: 400; color: #475569;">(required)</span></label><span style="font-size: 12px; color: #475569; font-variant-numeric: tabular-nums;">{{subjectCount}}/120</span></div>
+              <input id="f-subject" maxlength="120" value="{{subject}}" onChange="{{onSubject}}" aria-invalid="{{subjectError}}" placeholder="e.g. FIIS: cannot upload scene photos" style="{{subjectStyle}}">
+              <sc-if value="{{subjectError}}" hint-placeholder-val="{{ false }}">
+                <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #B42318;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>Enter a short subject.</span>
+              </sc-if>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <label for="f-desc" style="font-size: 14px; font-weight: 600;">Description <span style="font-weight: 400; color: #475569;">(required)</span></label>
+              <span id="f-desc-hint" style="font-size: 13px; color: #475569;">{{descHint}}</span>
+              <textarea id="f-desc" rows="6" value="{{description}}" onChange="{{onDesc}}" aria-describedby="f-desc-hint" aria-invalid="{{descError}}" style="{{descStyle}}"></textarea>
+              <sc-if value="{{descError}}" hint-placeholder-val="{{ false }}">
+                <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #B42318;"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>Describe the concern so support can act on it.</span>
+              </sc-if>
+            </div>
+          </section>
+
+          <section aria-labelledby="s3" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 14px;">
+            <h2 id="s3" style="margin: 0; font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 10px;"><span style="width: 26px; height: 26px; border-radius: 50%; background: #EEF3FA; color: #1B3A6B; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;">3</span>Attachments <span style="font-weight: 400; font-size: 14px; color: #475569;">(optional)</span></h2>
+            <div style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 6px; background: #FFFAEB; border: 1px solid #FEDF89; color: #B54708; font-size: 13px; line-height: 18px;">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path></svg>
+              <span><strong>Protect personal data.</strong> Do not include passwords. Blur or crop personal information in screenshots where possible.</span>
+            </div>
+            <div style="border: 2px dashed #64748B; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;">
+              <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg>
+              <span style="font-size: 14px;">Drag files here or <button type="button" style="border: 0; background: none; padding: 0; color: #1B3A6B; font: 600 14px 'Public Sans', sans-serif; text-decoration: underline; cursor: pointer;">choose files</button></span>
+              <span style="font-size: 12px; color: #475569;">Images, PDF, Office documents, .txt · up to 10 MB each · up to 5 files</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 6px; font-size: 14px;">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>
+              <span style="flex-grow: 1;">upload-error.png <span style="color: #475569;">· 412 KB</span></span>
+              <span style="font-size: 13px; color: #027A48; font-weight: 600;">Uploaded</span>
+              <button type="button" aria-label="Remove upload-error.png" style="width: 32px; height: 32px; border-radius: 6px; border: 0; background: transparent; color: #475569; cursor: pointer; display: flex; align-items: center; justify-content: center;"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+            </div>
+          </section>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+            <p style="margin: 0; font-size: 13px; color: #475569; flex: 1 1 280px;">By submitting you agree to the <a href="#main">iSUPPORT privacy notice</a>.</p>
+            <a href="RequesterDashboard.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 6px; border: 1px solid #64748B; background: #FFFFFF; color: #0F172A; font-size: 14px; font-weight: 600; text-decoration: none;">Cancel</a>
+            <button type="button" onClick="{{submit}}" style="height: 44px; padding: 0 22px; border-radius: 6px; border: 1px solid #1B3A6B; background: #1B3A6B; color: #FFFFFF; font: 600 15px 'Public Sans', sans-serif; cursor: pointer;">Submit ticket</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{submitted}}" hint-placeholder-val="{{ false }}">
+        <section role="status" aria-labelledby="ok-h" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 40px 32px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; margin-top: 24px;">
+          <span style="width: 56px; height: 56px; border-radius: 50%; background: #ECFDF3; color: #027A48; display: flex; align-items: center; justify-content: center;"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
+          <h1 id="ok-h" style="margin: 0; font-size: 24px; font-weight: 700;">Ticket submitted</h1>
+          <p style="margin: 0; font-size: 14px; color: #475569;">Your reference number is</p>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 28px; font-weight: 700; letter-spacing: 0.5px; font-variant-numeric: tabular-nums; color: #1B3A6B;">ISP-2026-000132</span>
+            <button type="button" aria-label="Copy reference number" style="height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid #64748B; background: #FFFFFF; font: 600 13px 'Public Sans', sans-serif; cursor: pointer;">Copy</button>
+          </div>
+          <p style="margin: 0; font-size: 13px; color: #475569;">Keep this number. Support may ask for it.</p>
+          <div style="text-align: left; max-width: 460px; width: 100%; border-top: 1px solid #E2E8F0; padding-top: 16px; display: flex; flex-direction: column; gap: 10px;">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 600;">What happens next</h2>
+            <ol style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 22px; color: #334155; display: flex; flex-direction: column; gap: 6px;">
+              <li>Your ticket goes to <strong>{{routedTo}}</strong>.</li>
+              <li>You'll be notified here and by email when there's an update.</li>
+              <li>If support needs more information, you'll see "Waiting for your reply" on your dashboard.</li>
+            </ol>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px;">
+            <a href="TicketRequesterMobile.dc.html" style="display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 6px; background: #1B3A6B; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none;">View ticket</a>
+            <button type="button" onClick="{{reset}}" style="height: 40px; padding: 0 18px; border-radius: 6px; border: 1px solid #64748B; background: #FFFFFF; color: #0F172A; font: 600 14px 'Public Sans', sans-serif; cursor: pointer;">Submit another</button>
+            <a href="RequesterDashboard.dc.html" style="display: inline-flex; align-items: center; height: 40px; padding: 0 12px; font-size: 14px; font-weight: 600;">Back to dashboard</a>
+          </div>
+        </section>
+      </sc-if>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1500}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { category: '', system: '', notSure: false, subject: '', description: '', tried: false, submitted: false };
+}
+renderVals() {
+var s = this.state;
+var cats = [
+{ id: 'bug', name: 'Bug / Error', hint: 'Something shows an error or gives a wrong result', prompt: 'What were you doing? What happened? What did you expect? When did it start?' },
+{ id: 'tech', name: 'Technical issue', hint: 'Can’t access, slow, or not loading', prompt: 'What are you trying to reach? What do you see? Since when? Does it affect others at your office?' },
+{ id: 'feature', name: 'Feature request', hint: 'A new capability you need', prompt: 'What do you need to do? Why is it needed? How do you do it today?' },
+{ id: 'enh', name: 'Enhancement', hint: 'Improve something that already exists', prompt: 'What exists today? What should change? Who benefits?' },
+{ id: 'complaint', name: 'Complaint', hint: 'About an ICT system or support service', prompt: 'What happened, when, and what outcome do you expect?' },
+{ id: 'suggestion', name: 'Suggestion', hint: 'An idea to make things better', prompt: 'Describe your idea and the benefit you expect.' },
+{ id: 'inquiry', name: 'General inquiry', hint: 'A question about a system', prompt: 'What would you like to know?' },
+{ id: 'other', name: 'Other concern', hint: 'Anything else about BFP systems', prompt: 'Describe your concern.' }
+];
+var cardBase = 'display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 8px; cursor: pointer; ';
+var fieldBase = 'min-height: 44px; padding: 10px 12px; box-sizing: border-box; border-radius: 6px; font: 400 16px \'Public Sans\', sans-serif; color: #0F172A; background: #FFFFFF; width: 100%; ';
+var ok = '1px solid #64748B;';
+var bad = '2px solid #B42318;';
+var categoryError = s.tried && !s.category;
+var systemError = s.tried && !s.system && !s.notSure;
+var subjectError = s.tried && !s.subject.trim();
+var descError = s.tried && !s.description.trim();
+var errorList = [];
+if (categoryError) errorList.push({ text: 'Choose the type of concern', href: '#f-category' });
+if (systemError) errorList.push({ text: 'Choose the affected system, or tick “I’m not sure”', href: '#f-system' });
+if (subjectError) errorList.push({ text: 'Enter a subject', href: '#f-subject' });
+if (descError) errorList.push({ text: 'Enter a description', href: '#f-desc' });
+var current = cats.filter((c) => c.id === s.category)[0];
+return {
+showForm: !s.submitted,
+submitted: s.submitted,
+hasErrors: errorList.length > 0,
+errorCount: errorList.length,
+errorList: errorList,
+categories: cats.map((c) => ({
+name: c.name, hint: c.hint, checked: s.category === c.id,
+cardStyle: cardBase + (s.category === c.id ? 'border: 2px solid #1B3A6B; background: #EEF3FA;' : 'border: 1px solid ' + (categoryError ? '#B42318' : '#64748B') + '; background: #FFFFFF;'),
+pick: () => this.setState({ category: c.id })
+})),
+categoryError: categoryError,
+isComplaint: s.category === 'complaint',
+system: s.system,
+notSure: s.notSure,
+systemError: systemError,
+systemStyle: fieldBase + 'border: ' + (systemError ? bad : ok) + (s.notSure ? ' opacity: 0.5;' : ''),
+onSystem: (e) => this.setState({ system: e.target.value }),
+toggleNotSure: () => this.setState({ notSure: !s.notSure }),
+subject: s.subject,
+subjectCount: s.subject.length,
+subjectError: subjectError,
+subjectStyle: fieldBase + 'border: ' + (subjectError ? bad : ok),
+onSubject: (e) => this.setState({ subject: e.target.value }),
+description: s.description,
+descHint: current ? 'Helpful details: ' + current.prompt : 'Helpful details: what happened, what you expected, and when it started.',
+descError: descError,
+descStyle: fieldBase + 'resize: vertical; line-height: 24px; border: ' + (descError ? bad : ok),
+onDesc: (e) => this.setState({ description: e.target.value }),
+routedTo: s.notSure || !s.system ? 'the ICT Helpdesk for review' : 'the ' + s.system + ' support team',
+submit: () => {
+var valid = s.category && (s.system || s.notSure) && s.subject.trim() && s.description.trim();
+this.setState(valid ? { submitted: true, tried: false } : { tried: true });
+},
+reset: () => this.setState({ category: '', system: '', notSure: false, subject: '', description: '', tried: false, submitted: false })
+};
+}
+}
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-23
 
-**Status**: Draft, awaiting Product Owner review
+**Status**: Approved by PO 2026-11-23 (UI/UX design phase in progress)
 
 **Input**: User description: "BFP iSUPPORT (Integrated Support and Problem Resolution System): a centralized
 ticketing and concerns management platform for BFP personnel to submit, and for ICT support personnel to
@@ -413,8 +413,9 @@ matching words and verify the article is suggested.
   service. The form MUST state that complaints about personnel conduct belong to the existing BFP
   administrative or grievance channels. Anonymous submission is not supported. *(BR-A; PO decision
   2026-11-23)*
-- **FR-004**: The system MUST generate a unique, human-readable reference number at submission. It must
-  be sequential within a year and must not reveal personal data. *(BR-A)*
+- **FR-004**: The system MUST generate a unique, human-readable reference number at submission, in the
+  format `ISP-YYYY-NNNNNN` (a six-digit sequence across the Bureau that restarts each year), which reveals
+  no personal data. *(BR-A; PO decision 2026-11-23)*
 - **FR-005**: Attachments MUST be limited to an allow-list of file types and a maximum size and count per
   ticket, checked by actual file content, not only by name. *(BR-A, BR-SEC)*
 - **FR-006**: The submission form MUST show a privacy notice and guidance not to include passwords and to
@@ -549,6 +550,8 @@ matching words and verify the article is suggested.
 - **FR-068**: User identity MUST be designed so a future single sign-on or shared BFP directory can replace
   local accounts without changing roles or scope. Single sign-on itself is out of scope for this release.
   *(BR-F)*
+- **FR-069a**: The requester's view MUST show the handling support team's name, not the individual
+  assignee's name. *(BR-F; PO decision 2026-11-23)*
 - **FR-069**: A ticket, its messages and its attachments MUST be visible only to:
   - its requester
   - support staff (Triage Officers, the assigned team's Agents and Team Lead) whose scope covers it
