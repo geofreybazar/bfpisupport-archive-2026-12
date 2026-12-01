@@ -21,6 +21,8 @@ export async function startHarness(): Promise<Harness> {
   await app.init();
   const prisma = app.get(PrismaService);
   await truncateAll(prisma);
+  // Admins need MFA by default (FR-065b); suites opt back in. Written before the app first reads settings.
+  await prisma.setting.create({ data: { key: 'security.mfaRequiredForAdmins', value: false } });
   return { app, prisma, origin: process.env['APP_ORIGIN'] ?? 'http://localhost:5173' };
 }
 
@@ -133,7 +135,7 @@ export async function signInAs(
 ): Promise<Client> {
   const client = await new Client(h).init();
   const res = await client.post('/auth/sign-in', { email, password });
-  if (res.status !== 204)
+  if (res.status !== 200 || res.body.mfaRequired)
     throw new Error(`sign-in failed for ${email}: ${res.status} ${JSON.stringify(res.body)}`);
   return client;
 }

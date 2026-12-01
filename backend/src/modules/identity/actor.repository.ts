@@ -1,11 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { permissionsFor } from '@isupport/shared';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { SettingsService } from '../settings/settings.service.js';
 import type { Actor } from '../../common/security/actor.js';
 
 @Injectable()
 export class ActorRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly settings: SettingsService,
+  ) {}
 
   /**
    * Loads the actor for a session, or null when the user is deactivated or the session family was
@@ -20,7 +24,7 @@ export class ActorRepository {
           officeId: true,
           office: { select: { path: true } },
           roles: { select: { role: true } },
-          credential: { select: { mustChangePassword: true } },
+          credential: { select: { mustChangePassword: true, mfaEnabledAt: true } },
           teams: { where: { team: { isActive: true } }, select: { teamId: true } },
         },
       }),
@@ -41,6 +45,10 @@ export class ActorRepository {
       permissions: permissionsFor(roles),
       teamIds: user.teams.map((t) => t.teamId),
       mustChangePassword: user.credential?.mustChangePassword ?? true,
+      mfaEnrollmentRequired:
+        roles.includes('ADMINISTRATOR') &&
+        !user.credential?.mfaEnabledAt &&
+        (await this.settings.get('security.mfaRequiredForAdmins')),
     };
   }
 }

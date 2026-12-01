@@ -10,6 +10,8 @@ export interface Actor {
   permissions: Set<Permission>;
   teamIds: number[];
   mustChangePassword: boolean;
+  /** An administrator who must use MFA but has not enrolled yet (FR-065b). */
+  mfaEnrollmentRequired: boolean;
 }
 
 declare module 'express-serve-static-core' {

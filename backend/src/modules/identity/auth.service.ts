@@ -8,6 +8,7 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import { recordAudit } from '../audit/audit.writer.js';
 import { IdentityProvider } from './identity-provider.js';
 import { SessionRepository } from './session.repository.js';
+import { MfaService } from './mfa.service.js';
 import { SessionService, sha256 } from './session.service.js';
 
 const audit = (req: Request) => ({
@@ -22,9 +23,14 @@ export class AuthService {
     private readonly identity: IdentityProvider,
     private readonly sessions: SessionService,
     private readonly sessionRepo: SessionRepository,
+    private readonly mfa: MfaService,
   ) {}
 
-  async signIn(input: SignInInput, req: Request, res: Response): Promise<void> {
+  async signIn(
+    input: SignInInput,
+    req: Request,
+    res: Response,
+  ): Promise<{ mfaRequired: false } | { mfaRequired: true; challengeId: string }> {
     const email = input.email.trim().toLowerCase();
     const result = await this.identity.verify(email, input.password);
 
@@ -57,6 +63,15 @@ export class AuthService {
       throw new ApiError('INVALID_CREDENTIALS', 'The email or password is incorrect.');
     }
 
+    const mfa = await this.prisma.credential.findUnique({
+      where: { userId: result.userId },
+      select: { mfaEnabledAt: true },
+    });
+    if (mfa?.mfaEnabledAt) {
+      // Password step passed; the session starts only after the second factor (FR-065b).
+      return { mfaRequired: true, challengeId: await this.mfa.challengeFor(result.userId) };
+    }
+
     await this.sessions.start(res, result.userId, req.get('user-agent'));
     await this.prisma.$transaction((tx) =>
       recordAudit(tx, {
@@ -67,6 +82,7 @@ export class AuthService {
         targetId: result.userId,
       }),
     );
+    return { mfaRequired: false };
   }
 
   async me(actor: Actor) {
@@ -87,6 +103,7 @@ export class AuthService {
       roles: actor.roles,
       permissions: [...actor.permissions],
       mustChangePassword: actor.mustChangePassword,
+      mfaEnrollmentRequired: actor.mfaEnrollmentRequired,
     };
   }
 

@@ -30,7 +30,8 @@ describe('POST /auth/sign-in', () => {
     const client = await new Client(h).init();
     const res = await client.post('/auth/sign-in', { email: user.email, password: TEST_PASSWORD });
 
-    expect(res.status).toBe(204);
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ mfaRequired: false });
     expect(cookieNames(res)).toEqual(
       expect.arrayContaining(['access_token', 'refresh_token', 'csrf_token']),
     );

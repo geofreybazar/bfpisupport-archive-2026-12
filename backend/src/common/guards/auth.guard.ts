@@ -3,7 +3,7 @@ import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
 import { ApiError } from '../errors/api-error.js';
-import { ALLOW_PENDING_PASSWORD_CHANGE, IS_PUBLIC } from '../decorators/auth.decorators.js';
+import { ALLOW_DURING_ACCOUNT_SETUP, IS_PUBLIC } from '../decorators/auth.decorators.js';
 import { ActorRepository } from '../../modules/identity/actor.repository.js';
 import { env } from '../../config/env.js';
 
@@ -40,11 +40,15 @@ export class AuthGuard implements CanActivate {
     if (!actor) throw new ApiError('UNAUTHENTICATED', 'Please sign in.');
     req.actor = actor;
 
-    if (
-      actor.mustChangePassword &&
-      !this.reflector.getAllAndOverride<boolean>(ALLOW_PENDING_PASSWORD_CHANGE, targets)
-    ) {
+    const setupAllowed = this.reflector.getAllAndOverride<boolean>(
+      ALLOW_DURING_ACCOUNT_SETUP,
+      targets,
+    );
+    if (actor.mustChangePassword && !setupAllowed) {
       throw new ApiError('PASSWORD_CHANGE_REQUIRED', 'Change your password to continue.');
+    }
+    if (actor.mfaEnrollmentRequired && !setupAllowed) {
+      throw new ApiError('MFA_ENROLLMENT_REQUIRED', 'Set up two-step verification to continue.');
     }
     return true;
   }
