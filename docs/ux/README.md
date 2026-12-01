@@ -78,4 +78,4 @@ the feature that implements them, before coding, per constitution §VI.
 | 3 | Requesters see the **support team name only**, not the agent | Decided (PO decision 2026-11-23) |
 | 4 | Reference number format **`ISP-YYYY-NNNNNN`** (Bureau-wide annual sequence) | Decided (PO decision 2026-11-23) |
 | 5 | **Single-page** New ticket form, in 3 sections | Decided (PO decision 2026-11-23) |
-| 6 | Wireframes **W8–W12** (S01 sign-in/MFA/reset, S09 profile, S11 office tree, S12 teams/systems/categories, S13 settings), task T049 | **Awaiting PO approval** |
+| 6 | Wireframes **W8–W12** (S01 sign-in/MFA/reset, S09 profile, S11 office tree, S12 teams/systems/categories, S13 settings), task T049 | Decided (PO decision 2026-12-01) |

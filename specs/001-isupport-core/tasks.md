@@ -127,7 +127,7 @@ beside the files they test (`*.spec.ts`). Relative imports use `.js` suffixes (E
 
 ### Design gate
 
-- [ ] T049 [US6] 🎨 DESIGN GATE: draw the wireframes for S01 (sign-in, forgot password, reset or set password, forced change, MFA challenge), S09 (profile, change password, MFA enrolment with QR code and recovery codes), S11 (office tree with a detail pane), S12 (teams, systems and categories list → detail), and S13 (settings) as W8–W12 in `docs/ux/wireframes.md`, then get **PO approval** recorded in `docs/ux/README.md` *(constitution §VI)*
+- [X] T049 [US6] 🎨 DESIGN GATE: draw the wireframes for S01 (sign-in, forgot password, reset or set password, forced change, MFA challenge), S09 (profile, change password, MFA enrolment with QR code and recovery codes), S11 (office tree with a detail pane), S12 (teams, systems and categories list → detail), and S13 (settings) as W8–W12 in `docs/ux/wireframes.md`, then get **PO approval** recorded in `docs/ux/README.md` *(constitution §VI)*
 
 ### Tests (write first)
 

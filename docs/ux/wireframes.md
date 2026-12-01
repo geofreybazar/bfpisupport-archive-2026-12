@@ -200,7 +200,7 @@ Loading uses skeletons shaped like the final content: grey bars in table rows, c
 
 ---
 
-## W8. Sign in, MFA, forgot and reset password, forced change (S01) · **draft for PO approval (T049)**
+## W8. Sign in, MFA, forgot and reset password, forced change (S01) · approved by PO 2026-12-01 (T049)
 
 Unauthenticated pages use a centred card on the slate-50 page, with the navy header and brand rule but no
 navigation. They work at 320 px and allow paste and password managers (WCAG 3.3.8).
@@ -260,7 +260,7 @@ An expired or used link shows "This link has expired. [Request a new link]".
 **Forced change** (first sign-in, or after an administrator reset): the same form with a *Current password*
 field and the line "You need to choose a new password before you continue." Navigation is hidden.
 
-## W9. Profile, change password, MFA enrolment (S09) · **draft for PO approval (T049)**
+## W9. Profile, change password, MFA enrolment (S09) · approved by PO 2026-12-01 (T049)
 
 ```
 Dashboard › My profile
@@ -289,7 +289,7 @@ Profile details are read-only for users (administrators correct them; DPO proces
 ```
 Recovery codes are shown once. *Finish* is enabled only after "I saved them" is ticked.
 
-## W10. Admin: office tree (S11) · **draft for PO approval (T049)**
+## W10. Admin: office tree (S11) · approved by PO 2026-12-01 (T049)
 
 ```
 Administration › Offices
@@ -313,7 +313,7 @@ Offices                                                      [+ Add office]
   Otherwise a ConfirmDialog asks first (FR-082).
 - On mobile the tree and the detail pane stack; selecting an office opens its detail.
 
-## W11. Admin: teams, systems, categories (S12) · **draft for PO approval (T049)**
+## W11. Admin: teams, systems, categories (S12) · approved by PO 2026-12-01 (T049)
 
 All three use the IA §4.4 list → detail pattern with a sticky save bar and audit history.
 ```
@@ -341,7 +341,7 @@ Administration › Systems › FIIS
 - **Categories** detail: name, one-line description, handling type (Incident / Request / Inquiry), the
   description prompt shown on New ticket, "Show complaint notice", sort order, active.
 
-## W12. Admin: settings (S13) · **draft for PO approval (T049)**
+## W12. Admin: settings (S13) · approved by PO 2026-12-01 (T049)
 
 ```
 Administration › Settings
