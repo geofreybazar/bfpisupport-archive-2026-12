@@ -14,7 +14,14 @@ export default defineConfig({
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     // Requester flows must work fully on a 390 px phone (FR-081).
-    { name: 'mobile-390', use: { ...devices['iPhone 13'], browserName: 'chromium', viewport: { width: 390, height: 844 } } },
+    {
+      name: 'mobile-390',
+      use: {
+        ...devices['iPhone 13'],
+        browserName: 'chromium',
+        viewport: { width: 390, height: 844 },
+      },
+    },
   ],
   webServer: {
     command: 'npm run start:prod -w backend',
@@ -22,5 +29,7 @@ export default defineConfig({
     url: 'http://localhost:3000/api/v1/health',
     reuseExistingServer: !process.env['CI'],
     timeout: 60_000,
+    // The SPA and API share this origin in production, so CSRF origin checks must match it.
+    env: { APP_ORIGIN: 'http://localhost:3000', JOBS_DISABLED: '1' },
   },
 });

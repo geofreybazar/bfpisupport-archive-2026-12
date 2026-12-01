@@ -15,6 +15,10 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   if (me.mustChangePassword && location.pathname !== '/change-password') {
     return <Navigate to="/change-password" replace />;
   }
+  // Administrators who must use MFA set it up before anything else (W8, FR-065b).
+  if (!me.mustChangePassword && me.mfaEnrollmentRequired && location.pathname !== '/profile') {
+    return <Navigate to="/profile" replace />;
+  }
   return <>{children}</>;
 }
 
@@ -28,4 +32,13 @@ export function RequirePermission({
 }) {
   const { data: me } = useSession();
   return can(me, permission) ? <>{children}</> : <NotFoundPage />;
+}
+
+/** Public auth pages: a signed-in user goes straight to the app. */
+export function GuestOnly({ children }: { children: ReactNode }) {
+  const { data: me, isLoading } = useSession();
+  const location = useLocation();
+  if (isLoading) return null;
+  const from = (location.state as { from?: string } | null)?.from;
+  return me ? <Navigate to={from ?? '/'} replace /> : <>{children}</>;
 }

@@ -13,6 +13,7 @@ export interface Me {
   roles: Role[];
   permissions: Permission[];
   mustChangePassword: boolean;
+  mfaEnrollmentRequired: boolean;
 }
 
 export const ME_KEY = ['auth', 'me'] as const;

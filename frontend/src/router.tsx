@@ -2,7 +2,11 @@ import { createBrowserRouter } from 'react-router';
 import type { Permission } from '@isupport/shared';
 import { AppShell } from '@/components/layout/AppShell';
 import { PageHeader } from '@/components/common/PageHeader';
-import { RequireAuth, RequirePermission } from '@/features/auth/guards';
+import { GuestOnly, RequireAuth, RequirePermission } from '@/features/auth/guards';
+import { ChangePasswordPage } from '@/features/auth/pages/ChangePasswordPage';
+import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
+import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
+import { SignInPage } from '@/features/auth/pages/SignInPage';
 import { NotFoundPage } from '@/pages/system/SystemPages';
 
 // Every P1 route from IA §1. Placeholders are replaced by their story's frontend task.
@@ -27,9 +31,31 @@ const page = (path: string, title: string, permission?: Permission) => ({
 });
 
 export const router = createBrowserRouter([
-  page('/sign-in', 'Sign in'),
-  page('/forgot-password', 'Forgot password'),
-  page('/reset-password/:token', 'Set a new password'),
+  {
+    path: '/sign-in',
+    element: (
+      <GuestOnly>
+        <SignInPage />
+      </GuestOnly>
+    ),
+  },
+  {
+    path: '/forgot-password',
+    element: (
+      <GuestOnly>
+        <ForgotPasswordPage />
+      </GuestOnly>
+    ),
+  },
+  { path: '/reset-password/:token', element: <ResetPasswordPage /> },
+  {
+    path: '/change-password',
+    element: (
+      <RequireAuth>
+        <ChangePasswordPage />
+      </RequireAuth>
+    ),
+  },
   {
     element: (
       <RequireAuth>
@@ -37,7 +63,6 @@ export const router = createBrowserRouter([
       </RequireAuth>
     ),
     children: [
-      page('/change-password', 'Change your password'),
       page('/', 'Dashboard'),
       page('/tickets/new', 'New ticket', 'ticket.create'),
       page('/tickets/new/submitted/:ref', 'Ticket submitted', 'ticket.create'),

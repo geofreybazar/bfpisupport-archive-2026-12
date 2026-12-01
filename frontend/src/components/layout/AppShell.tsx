@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -228,10 +229,12 @@ function UserMenu() {
         {initials}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>
-          {me.firstName} {me.lastName}
-          <span className="block text-xs font-normal text-slate-600">{me.office.name}</span>
-        </DropdownMenuLabel>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>
+            {me.firstName} {me.lastName}
+            <span className="block text-xs font-normal text-slate-600">{me.office.name}</span>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => void navigate('/profile')}>My profile</DropdownMenuItem>
         <DropdownMenuItem onClick={() => void signOut()}>
