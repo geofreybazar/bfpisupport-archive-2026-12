@@ -70,12 +70,12 @@ beside the files they test (`*.spec.ts`). Relative imports use `.js` suffixes (E
 
 ### Shared contracts
 
-- [ ] T011 [P] Define the enums `Role`, `OfficeLevel`, `UserStatus`, `TicketStatus`, `Priority`, `HandlingType`, `MessageKind`, `RejectionReason`, `TicketEventType` and `NotificationType` in `shared/src/enums.ts`, mirroring data-model §1–4 *(FR-002, FR-021, FR-030, FR-061)*
-- [ ] T012 [P] Define the error codes and the error envelope type from contracts/conventions.md in `shared/src/errors.ts` *(constitution §IV)*
-- [ ] T013 [P] Define the `Permission` union and the `ROLE_PERMISSIONS: Record<Role, readonly Permission[]>` map from contracts/authorization-matrix.md §1 in `shared/src/auth/permissions.ts`, with a unit test asserting that the map is exhaustive in `shared/src/auth/permissions.spec.ts` *(FR-061, R-08)*
-- [ ] T014 [P] Create the single status and priority badge mapping (label, requester label, tone token, lucide icon) from design-system §6.1–6.2 in `shared/src/ticket/status-meta.ts` and `shared/src/ticket/priority-meta.ts` *(FR-083)*
-- [ ] T015 [P] Create the shared pagination and list query schemas (`page`, `pageSize` capped at 100, an allow-listed `sort`) and `Page<T>` in `shared/src/schemas/list.ts` *(NFR-003, conventions § Lists)*
-- [ ] T016 [P] Create the Manila time helpers (`formatManila`, `manilaYear`, `addManilaCalendarDays`) in `shared/src/time/manila.ts`, with unit tests for the UTC+8 day and year boundaries in `shared/src/time/manila.spec.ts` *(NFR-007, R-16)*
+- [X] T011 [P] Define the enums `Role`, `OfficeLevel`, `UserStatus`, `TicketStatus`, `Priority`, `HandlingType`, `MessageKind`, `RejectionReason`, `TicketEventType` and `NotificationType` in `shared/src/enums.ts`, mirroring data-model §1–4 *(FR-002, FR-021, FR-030, FR-061)*
+- [X] T012 [P] Define the error codes and the error envelope type from contracts/conventions.md in `shared/src/errors.ts` *(constitution §IV)*
+- [X] T013 [P] Define the `Permission` union and the `ROLE_PERMISSIONS: Record<Role, readonly Permission[]>` map from contracts/authorization-matrix.md §1 in `shared/src/auth/permissions.ts`, with a unit test asserting that the map is exhaustive in `shared/src/auth/permissions.spec.ts` *(FR-061, R-08)*
+- [X] T014 [P] Create the single status and priority badge mapping (label, requester label, tone token, lucide icon) from design-system §6.1–6.2 in `shared/src/ticket/status-meta.ts` and `shared/src/ticket/priority-meta.ts` *(FR-083)*
+- [X] T015 [P] Create the shared pagination and list query schemas (`page`, `pageSize` capped at 100, an allow-listed `sort`) and `Page<T>` in `shared/src/schemas/list.ts` *(NFR-003, conventions § Lists)*
+- [X] T016 [P] Create the Manila time helpers (`formatManila`, `manilaYear`, `addDays` with exact 24-hour days per R-16) in `shared/src/time/manila.ts`, with unit tests for the UTC+8 day and year boundaries in `shared/src/time/manila.spec.ts` *(NFR-007, R-16)*
 
 ### Backend platform
 
