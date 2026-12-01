@@ -28,6 +28,7 @@ import { SessionService } from './session.service.js';
     { provide: IdentityProvider, useClass: LocalIdentityProvider },
   ],
   exports: [
+    AccountMailer,
     ActorRepository,
     IdentityProvider,
     PasswordTokenService,

@@ -1,12 +1,11 @@
 import 'reflect-metadata';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { ROLES, type OfficeLevel, type Role } from '@isupport/shared';
+import { ROLES, type HandlingType, type OfficeLevel, type Role } from '@isupport/shared';
 import bcrypt from 'bcrypt';
 import { PrismaClient } from '../generated/prisma/client.js';
 import { env } from '../config/env.js';
 
 // Development and test seed (quickstart §4). Idempotent: upserts by office code and user email.
-// shortcut: categories, systems and teams are added here when their models land (T057).
 const DEV_PASSWORD = 'isupport dev password';
 
 const OFFICES: { code: string; name: string; level: OfficeLevel; parent?: string }[] = [
@@ -26,6 +25,65 @@ const OFFICES: { code: string; name: string; level: OfficeLevel; parent?: string
     name: 'City Fire Station 2-A-1',
     level: 'CITY_MUNICIPAL_STATION',
     parent: 'R2-D1',
+  },
+];
+
+// FR-002 categories with handling types and the per-category description prompt (IA §4.2).
+const CATEGORIES: {
+  name: string;
+  handlingType: HandlingType;
+  description: string;
+  prompt: string;
+  isComplaint?: boolean;
+}[] = [
+  {
+    name: 'System Bug / Error',
+    handlingType: 'INCIDENT',
+    description: 'Something shows an error or is wrong',
+    prompt: 'What were you doing? What happened? What did you expect? When did it start?',
+  },
+  {
+    name: 'Technical Issue',
+    handlingType: 'INCIDENT',
+    description: "Can't access, slow, not loading",
+    prompt: 'Which page or feature? Since when? Does it happen to others in your office?',
+  },
+  {
+    name: 'Feature Request',
+    handlingType: 'REQUEST',
+    description: 'A new capability you need',
+    prompt: 'What do you need to do, and why? How do you do it today?',
+  },
+  {
+    name: 'System Enhancement Recommendation',
+    handlingType: 'REQUEST',
+    description: 'Improve what exists',
+    prompt: 'What should change, and how would it help your work?',
+  },
+  {
+    name: 'Complaint',
+    handlingType: 'INCIDENT',
+    description: 'About an ICT system or ICT support service',
+    prompt: 'What happened, when, and which system or service was involved?',
+    isComplaint: true,
+  },
+  {
+    name: 'Suggestion',
+    handlingType: 'REQUEST',
+    description: 'An idea to make things better',
+    prompt: 'What is your idea and what problem does it solve?',
+  },
+  {
+    name: 'General Inquiry',
+    handlingType: 'INQUIRY',
+    description: 'A question about a system',
+    prompt: 'What would you like to know?',
+  },
+  {
+    name: 'Other Concern',
+    handlingType: 'INQUIRY',
+    description: 'Anything else',
+    prompt: 'Tell us what you need.',
   },
 ];
 
@@ -95,8 +153,75 @@ async function main(): Promise<void> {
         });
       }
     }
+    for (const [i, c] of CATEGORIES.entries()) {
+      await prisma.category.upsert({
+        where: { name: c.name },
+        create: {
+          name: c.name,
+          handlingType: c.handlingType,
+          description: c.description,
+          descriptionPrompt: c.prompt,
+          isComplaint: !!c.isComplaint,
+          sortOrder: i,
+        },
+        update: {},
+      });
+    }
+
+    // Two teams at NHQ: tier 1 helpdesk and tier 2 systems team, with the NHQ agent and lead as members.
+    const nhqId = paths.get('NHQ')!.id;
+    const byEmail = async (local: string) =>
+      (await prisma.user.findUniqueOrThrow({ where: { email: `${local}.test@isupport.local` } }))
+        .id;
+    const agentId = await byEmail('agent');
+    const leadId = await byEmail('lead');
+    const teams = [];
+    for (const t of [
+      { name: 'ICT Helpdesk', tier: 1 },
+      { name: 'ICT Systems Team', tier: 2 },
+    ]) {
+      const team = await prisma.supportTeam.upsert({
+        where: { name: t.name },
+        create: { name: t.name, tier: t.tier, officeId: nhqId },
+        update: {},
+      });
+      await prisma.teamMember.createMany({
+        data: [agentId, leadId].map((userId) => ({ teamId: team.id, userId })),
+        skipDuplicates: true,
+      });
+      await prisma.supportTeam.update({ where: { id: team.id }, data: { leadUserId: leadId } });
+      teams.push(team);
+    }
+
+    // Four systems; e-Leave has no default team, so its tickets go to Triage (FR-023).
+    const systems = [
+      {
+        name: 'FIIS',
+        description: 'Fire Investigation and Suppression System',
+        defaultTeamId: teams[1]!.id,
+      },
+      {
+        name: 'Running Card System',
+        description: 'Running cards and response records',
+        defaultTeamId: teams[1]!.id,
+      },
+      {
+        name: 'BFP Website',
+        description: 'Public website and content',
+        defaultTeamId: teams[0]!.id,
+      },
+      { name: 'e-Leave', description: 'Leave applications', defaultTeamId: null },
+    ];
+    for (const sys of systems) {
+      await prisma.informationSystem.upsert({
+        where: { name: sys.name },
+        create: { ...sys, ownerOfficeId: nhqId },
+        update: {},
+      });
+    }
+
     process.stdout.write(
-      `Seeded ${OFFICES.length} offices and users. Dev password: "${DEV_PASSWORD}"\n`,
+      `Seeded ${OFFICES.length} offices, users, ${CATEGORIES.length} categories, 2 teams and 4 systems. Dev password: "${DEV_PASSWORD}"\n`,
     );
   } finally {
     await prisma.$disconnect();

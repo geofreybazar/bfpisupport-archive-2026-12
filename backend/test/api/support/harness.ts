@@ -91,7 +91,7 @@ export async function createUser(
 /** A supertest agent that keeps cookies and sends the CSRF header and Origin on every request. */
 export class Client {
   readonly agent: ReturnType<typeof request.agent>;
-  private csrf = '';
+  csrf = '';
 
   constructor(private readonly h: Harness) {
     this.agent = request.agent(h.app.getHttpServer());
