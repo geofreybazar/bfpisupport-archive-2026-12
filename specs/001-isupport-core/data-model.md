@@ -127,6 +127,7 @@ seeded.
 - `ticket.submissionRateLimitPerHour` (10)
 - `attachment.maxBytes` (10485760)
 - `attachment.maxPerMessage` (5)
+- `attachment.maxPerTicket` (20)
 - `attachment.allowedKinds`
 - `security.lockoutThreshold` (5)
 - `security.lockoutMinutes` (15)
@@ -151,6 +152,7 @@ seeded.
 | status | enum `TicketStatus` | `SUBMITTED`, `ASSIGNED`, `IN_PROGRESS`, `PENDING_USER_RESPONSE`, `RESOLVED`, `CLOSED`, `REJECTED` |
 | teamId? → SupportTeam, assigneeId? → User | | The assignee must be a member of the team |
 | needsTriage | bool | True when there is no default team, or a triage officer flagged it |
+| needsReassignment | bool, default false | Set when the assignee is deactivated or changes office; cleared on reassign (edge case: assignee leaves) |
 | rejectionReason? | enum `RejectionReason` + `rejectionNote?` | `DUPLICATE`, `OUT_OF_SCOPE`, `INSUFFICIENT_INFORMATION`, `SPAM`, `OTHER`. Required when `REJECTED` |
 | resolutionSummary? | text | Required to enter `RESOLVED` (FR-025, US-3 scenario 4); 10–5,000 characters |
 | decision? (P2), decisionRationale? (P2) | enum `RequestDecision` | FR-072 |
@@ -167,6 +169,7 @@ seeded.
 - `(assigneeId, status)`
 - `(officeId, status)`
 - `(needsTriage) where needsTriage`
+- `(teamId) where needsReassignment`
 - `(status, resolvedAt)`
 - `(status, pendingSince)`
 - `(systemId, submittedAt)`

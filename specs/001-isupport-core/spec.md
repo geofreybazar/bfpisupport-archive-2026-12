@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-23
 
-**Status**: Approved by PO 2026-11-23 (UI/UX design phase in progress)
+**Status**: Approved by PO 2026-11-23; UX package approved 2026-11-25
 
 **Input**: User description: "BFP iSUPPORT (Integrated Support and Problem Resolution System): a centralized
 ticketing and concerns management platform for BFP personnel to submit, and for ICT support personnel to
@@ -58,6 +58,13 @@ A user may hold several roles. Role permissions apply within the user's **office
   password reset goes by email, and administrators can always reset a password. (FR-065a, Assumptions)
 - Q: When should response and resolution deadlines count time? → A: Office hours (Mon–Fri 08:00–17:00
   PHT), excluding a configurable holiday calendar. Critical tickets count 24/7. (FR-070)
+
+### Session 2026-12-01 (/speckit-analyze follow-up)
+
+- Q: What is the minimum password policy? → A: At least 12 characters, no composition rules, rejected if
+  on a common or breached password list or equal to the user's email (NIST SP 800-63B). (FR-065)
+- Q: Are attachment limits per message or per ticket? → A: Both: 5 files per message and 20 per ticket,
+  each configurable. (FR-005, Assumptions)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -416,8 +423,8 @@ matching words and verify the article is suggested.
 - **FR-004**: The system MUST generate a unique, human-readable reference number at submission, in the
   format `ISP-YYYY-NNNNNN` (a six-digit sequence across the Bureau that restarts each year), which reveals
   no personal data. *(BR-A; PO decision 2026-11-23)*
-- **FR-005**: Attachments MUST be limited to an allow-list of file types and a maximum size and count per
-  ticket, checked by actual file content, not only by name. *(BR-A, BR-SEC)*
+- **FR-005**: Attachments MUST be limited to an allow-list of file types, a maximum size per file, and a
+  maximum count per message and per ticket, checked by actual file content, not only by name. *(BR-A, BR-SEC)*
 - **FR-006**: The submission form MUST show a privacy notice and guidance not to include passwords and to
   redact personal data where possible. *(BR-SEC)*
 - **FR-007**: Requesters MUST be able to list, filter and search their own tickets and view the status,
@@ -533,7 +540,8 @@ matching words and verify the article is suggested.
   supported. *(BR-F; PO decision 2026-11-23)*
 - **FR-065**: Accounts MUST:
   - be forced to change the initial password at first sign-in
-  - meet a minimum password policy
+  - meet a minimum password policy: at least 12 characters, no composition rules, and not on a common or
+    breached password list or equal to the user's email
   - lock temporarily after repeated failed sign-ins
   - be deactivatable without deleting history *(BR-F, BR-SEC)*
 - **FR-065a**: Users MUST be able to reset a forgotten password themselves through a single-use,
@@ -670,7 +678,7 @@ matching words and verify the article is suggested.
 - Default auto-close periods: 7 days after Resolved, and 14 days in Pending User Response (FR-035), both
   configurable.
 - Default attachment limits: images, PDF, common office documents and plain-text logs, up to 10 MB per file
-  and 5 files per message. Configurable, with the final values to be confirmed.
+  and 5 files per message, 20 per ticket. Configurable, with the final values to be confirmed.
 - Retention: tickets and attachments are retained until a retention schedule is confirmed with the BFP
   records officer and DPO. No automatic deletion happens in release 1.
 - Interface language is English. Filipino support may be added later.
