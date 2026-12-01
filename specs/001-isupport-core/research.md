@@ -61,6 +61,22 @@ versions as of 2026-11-25.
 | Test/quality | vitest 4.1.11 · supertest 7.2.2 · oxlint 1.83.0 (backend) · eslint 10.10.0 (frontend) · prettier 3.9.7 | — | FIIS |
 | **New** | see R-04 | | registry |
 
+**Security patch bumps at install (2026-12-01).** `npm audit` reported high-severity advisories against
+some FIIS-pinned versions, so these were raised to the nearest patched release, still pinned exactly:
+- `@nestjs/common`, `core`, `platform-express`, `testing` 12.0.3 → **12.6.3** (multer DoS)
+- `prisma`, `@prisma/client`, `@prisma/adapter-pg` 7.10.0 → **7.10.1**
+- `zod` 4.6.5 → **4.6.7** (memory exhaustion on oversized collections)
+- `vite` 8.3.0 → **8.4.0**; `react-router` 8.4.0 → **8.5.3**
+- dev only: `vitest` 4.1.12, `eslint` 10.16.0, `typescript-eslint` 8.74.0, `@nestjs/cli` 12.0.15
+- `effect` (a transitive dependency of Prisma's config loader and `@hookform/resolvers`) is overridden to
+  **3.22.5** in the root `package.json`, because Prisma pins a vulnerable 3.20.0. Remove the override once
+  Prisma ships a fixed pin.
+
+Small supporting packages not listed in R-04, all standard companions of approved ones: `jsdom`,
+`@testing-library/jest-dom` and `@testing-library/user-event` (component tests), `@types/nodemailer`,
+`@types/qrcode`. `npm install` runs install scripts only for `bcrypt`, `prisma` and `@prisma/engines`
+(root `allowScripts`).
+
 ## R-04 New dependencies **[PO]** (significant ones need approval, §VII)
 
 | Package | Version | Need | Health / licence | Alternative rejected |

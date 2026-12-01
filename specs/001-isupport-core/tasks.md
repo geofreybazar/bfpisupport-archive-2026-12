@@ -49,16 +49,16 @@ beside the files they test (`*.spec.ts`). Relative imports use `.js` suffixes (E
 
 **Purpose**: create the workspace, tooling and local infrastructure *(constitution: Technology Baseline; research R-01, R-03)*
 
-- [ ] T001 Create the root `package.json` with npm workspaces `backend`, `frontend`, `shared` and `e2e`; root scripts `dev`, `build`, `lint`, `typecheck`, `test`, `test:api`, `test:e2e`, `db:migrate`, `db:seed` and `jobs:run`; `.nvmrc` (24); and `.gitignore` (node_modules, dist, .env, uploads, coverage, playwright-report) at the repository root *(R-01)*
-- [ ] T002 Scaffold the NestJS 12 ESM backend in `backend/` (`package.json` with `"type": "module"` and exact versions from research R-03; `nest-cli.json`; `tsconfig.json` with `strict`; `tsconfig.build.json`; `vitest.config.ts`; `vitest.config.api.ts`), modelled on the FIIS backend *(R-03)*
-- [ ] T003 [P] Scaffold the React 19 + Vite 8 frontend in `frontend/` (`package.json` with the exact R-03 versions; `vite.config.ts` proxying `/api` to :3000 with the `@/` alias; strict `tsconfig.json`; `vitest.config.ts` with jsdom; `index.html`) *(R-03, R-22)*
-- [ ] T004 [P] Scaffold the `@isupport/shared` package in `shared/` (`package.json` with zod 4.6.5 as its only dependency, `tsconfig.json` emitting ESM and declarations, `src/index.ts`) *(R-01, constitution §IV)*
-- [ ] T005 [P] Scaffold the Playwright workspace in `e2e/` (`package.json` with `@playwright/test` 1.65.1 and `@axe-core/playwright` 4.14.1, `playwright.config.ts` with a chromium project, a 390 px mobile project and a webServer pointing at the built app) *(R-21)*
-- [ ] T006 [P] Configure linting and formatting: `backend/.oxlintrc.json`, `frontend/eslint.config.js`, a root `.prettierrc` (single quotes, trailing commas, as in FIIS) and `.editorconfig`, and enforce Conventional Commits in the `CONTRIBUTING.md` notes *(constitution: Conventions)*
-- [ ] T007 [P] Create `docker/compose.dev.yml` with postgres:16 (databases `isupport_dev` and `isupport_test`), clamav/clamav (clamd on 3310) and axllent/mailpit (SMTP 1025, UI 8025), for development and test only *(quickstart §2, R-11, R-20)*
-- [ ] T008 [P] Create `.env.example` with placeholder values for every variable in quickstart §2, and no real secrets *(constitution §II)*
-- [ ] T009 [P] Add the CI workflow `.github/workflows/ci.yml`: install, lint, typecheck, unit, API tests (postgres service), build, and e2e (postgres, clamav and mailpit services) *(constitution: Quality Gates)*
-- [ ] T010 [P] Write ADRs `docs/adr/ADR-001-workspace-layout.md`, `ADR-002-outbox-and-in-process-jobs.md`, `ADR-003-materialised-office-path.md` and `ADR-004-clamav-malware-scanning.md`, based on research R-01, R-02/R-12, R-09 and R-11 *(constitution §VIII)*
+- [X] T001 Create the root `package.json` with npm workspaces `backend`, `frontend`, `shared` and `e2e`; root scripts `dev`, `build`, `lint`, `typecheck`, `test`, `test:api`, `test:e2e`, `db:migrate`, `db:seed` and `jobs:run`; `.nvmrc` (24); and `.gitignore` (node_modules, dist, .env, uploads, coverage, playwright-report) at the repository root *(R-01)*
+- [X] T002 Scaffold the NestJS 12 ESM backend in `backend/` (`package.json` with `"type": "module"` and exact versions from research R-03; `nest-cli.json`; `tsconfig.json` with `strict`; `tsconfig.build.json`; `vitest.config.ts`; `vitest.config.api.ts`), modelled on the FIIS backend *(R-03)*
+- [X] T003 [P] Scaffold the React 19 + Vite 8 frontend in `frontend/` (`package.json` with the exact R-03 versions; `vite.config.ts` proxying `/api` to :3000 with the `@/` alias; strict `tsconfig.json`; `vitest.config.ts` with jsdom; `index.html`) *(R-03, R-22)*
+- [X] T004 [P] Scaffold the `@isupport/shared` package in `shared/` (`package.json` with zod 4.6.5 as its only dependency, `tsconfig.json` emitting ESM and declarations, `src/index.ts`) *(R-01, constitution §IV)*
+- [X] T005 [P] Scaffold the Playwright workspace in `e2e/` (`package.json` with `@playwright/test` 1.65.1 and `@axe-core/playwright` 4.14.1, `playwright.config.ts` with a chromium project, a 390 px mobile project and a webServer pointing at the built app) *(R-21)*
+- [X] T006 [P] Configure linting and formatting: `backend/.oxlintrc.json`, `frontend/eslint.config.js`, a root `.prettierrc` (single quotes, trailing commas, as in FIIS) and `.editorconfig`, and enforce Conventional Commits in the `CONTRIBUTING.md` notes *(constitution: Conventions)*
+- [X] T007 [P] Create `docker/compose.dev.yml` with postgres:16 (databases `isupport_dev` and `isupport_test`), clamav/clamav (clamd on 3310) and axllent/mailpit (SMTP 1025, UI 8025), for development and test only *(quickstart §2, R-11, R-20)*
+- [X] T008 [P] Create `.env.example` with placeholder values for every variable in quickstart §2, and no real secrets *(constitution §II)*
+- [X] T009 [P] Add the CI workflow `.github/workflows/ci.yml`: install, lint, typecheck, unit, API tests (postgres service), build, and e2e (postgres, clamav and mailpit services) *(constitution: Quality Gates)*
+- [X] T010 [P] Write ADRs `docs/adr/ADR-001-workspace-layout.md`, `ADR-002-outbox-and-in-process-jobs.md`, `ADR-003-materialised-office-path.md` and `ADR-004-clamav-malware-scanning.md`, based on research R-01, R-02/R-12, R-09 and R-11 *(constitution §VIII)*
 
 ---
 

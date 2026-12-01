@@ -1,0 +1,26 @@
+import { defineConfig, devices } from '@playwright/test';
+
+// Runs against the built app (one process serving API + SPA), as in production.
+export default defineConfig({
+  testDir: './tests',
+  fullyParallel: false,
+  forbidOnly: !!process.env['CI'],
+  retries: process.env['CI'] ? 1 : 0,
+  reporter: process.env['CI'] ? 'github' : 'list',
+  use: {
+    baseURL: process.env['E2E_BASE_URL'] ?? 'http://localhost:3000',
+    trace: 'retain-on-failure',
+  },
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // Requester flows must work fully on a 390 px phone (FR-081).
+    { name: 'mobile-390', use: { ...devices['iPhone 13'], browserName: 'chromium', viewport: { width: 390, height: 844 } } },
+  ],
+  webServer: {
+    command: 'npm run start:prod -w backend',
+    cwd: '..',
+    url: 'http://localhost:3000/api/v1/health',
+    reuseExistingServer: !process.env['CI'],
+    timeout: 60_000,
+  },
+});

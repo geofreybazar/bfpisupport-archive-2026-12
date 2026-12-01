@@ -1,0 +1,56 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: isupport
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: isupport_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U isupport" --health-interval 5s --health-retries 10
+      clamav:
+        image: clamav/clamav:stable
+        ports: ['3310:3310']
+      mailpit:
+        image: axllent/mailpit:latest
+        ports: ['1025:1025', '8025:8025']
+    env:
+      NODE_ENV: test
+      APP_ORIGIN: http://localhost:3000
+      DATABASE_URL: postgresql://isupport:ci-only@localhost:5432/isupport_test
+      DATABASE_URL_TEST: postgresql://isupport:ci-only@localhost:5432/isupport_test
+      JWT_SECRET: ci-only-jwt-secret-not-for-production-use
+      REFRESH_SECRET: ci-only-refresh-secret-not-for-production
+      MFA_ENCRYPTION_KEY: Y2ktb25seS1tZmEta2V5LTMyLWJ5dGVzLWxvbmchISE=
+      COOKIE_SECURE: 'false'
+      SMTP_HOST: localhost
+      SMTP_PORT: '1025'
+      SMTP_FROM: iSUPPORT CI <ci@isupport.local>
+      UPLOAD_DIR: ./uploads
+      CLAMD_HOST: localhost
+      CLAMD_PORT: '3310'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build -w shared
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:api
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+        working-directory: e2e
+      - run: npm run test:e2e

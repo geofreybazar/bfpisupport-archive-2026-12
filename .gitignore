@@ -16,3 +16,9 @@ uploads/
 # OS / editor
 .DS_Store
 *.log
+
+# Tooling output
+playwright-report/
+test-results/
+*.tsbuildinfo
+backend/src/generated/
