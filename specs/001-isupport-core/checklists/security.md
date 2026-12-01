@@ -10,44 +10,44 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is the "minimum password policy" defined with concrete rules (length, composition or deny-list, reuse)? [Gap, Spec §FR-065]
-- [ ] CHK002 - Are the lockout threshold and duration specified in the requirements, not only as settings defaults? [Completeness, Spec §FR-065, data-model §Setting]
-- [ ] CHK003 - Are session lifetimes (access and refresh token, idle and absolute timeout) specified as requirements? [Gap, Spec §FR-065]
-- [ ] CHK004 - Is the credential delivery channel for individually created accounts specified ("the agreed channel")? [Ambiguity, Spec §US6 scenario 1]
-- [ ] CHK005 - Are password-reset and initial-set link lifetimes and single-use rules specified? [Completeness, Spec §FR-065a]
-- [ ] CHK006 - Is the second factor's method (TOTP, recovery codes) and the recovery path for a lost factor specified? [Gap, Spec §FR-065b]
-- [ ] CHK007 - Are the rate-limit thresholds for sign-in, reset and ticket submission quantified? [Clarity, Spec §FR-010, §FR-065b]
-- [ ] CHK008 - Is the attachment allow-list (types) and limit (size, count) fixed, and is "count per ticket" vs "per message" consistent? [Conflict, Spec §FR-005 vs Assumptions]
-- [ ] CHK009 - Is the required behaviour defined when malware scanning is unavailable (block, quarantine, or pending)? [Gap, Spec §Edge Cases "Malicious attachments"]
-- [ ] CHK010 - Is the list of audited events complete for MFA enrolment/reset, unlocks, session revocation and bulk import? [Completeness, Spec §FR-060]
-- [ ] CHK011 - Are "non-sensitive before/after values" defined per audited target (what is excluded)? [Clarity, Spec §FR-060]
+- [x] CHK001 - Is the "minimum password policy" defined with concrete rules (length, composition or deny-list, reuse)? [Gap, Spec §FR-065]
+- [x] CHK002 - Are the lockout threshold and duration specified in the requirements, not only as settings defaults? [Completeness, Spec §FR-065, data-model §Setting]
+- [x] CHK003 - Are session lifetimes (access and refresh token, idle and absolute timeout) specified as requirements? [Gap, Spec §FR-065]
+- [x] CHK004 - Is the credential delivery channel for individually created accounts specified ("the agreed channel")? [Ambiguity, Spec §US6 scenario 1]
+- [x] CHK005 - Are password-reset and initial-set link lifetimes and single-use rules specified? [Completeness, Spec §FR-065a]
+- [x] CHK006 - Is the second factor's method (TOTP, recovery codes) and the recovery path for a lost factor specified? [Gap, Spec §FR-065b]
+- [x] CHK007 - Are the rate-limit thresholds for sign-in, reset and ticket submission quantified? [Clarity, Spec §FR-010, §FR-065b]
+- [x] CHK008 - Is the attachment allow-list (types) and limit (size, count) fixed, and is "count per ticket" vs "per message" consistent? [Conflict, Spec §FR-005 vs Assumptions]
+- [x] CHK009 - Is the required behaviour defined when malware scanning is unavailable (block, quarantine, or pending)? [Gap, Spec §Edge Cases "Malicious attachments"]
+- [x] CHK010 - Is the list of audited events complete for MFA enrolment/reset, unlocks, session revocation and bulk import? [Completeness, Spec §FR-060]
+- [x] CHK011 - Are "non-sensitive before/after values" defined per audited target (what is excluded)? [Clarity, Spec §FR-060]
 
 ## Requirement Clarity
 
-- [ ] CHK012 - Is "hardened security" for internet exposure translated into specific requirements (TLS version, HSTS, CSP, headers)? [Clarity, Spec §NFR-002]
-- [ ] CHK013 - Is the scope of the pre-release VAPT (who performs it, standard, pass criteria) defined? [Clarity, Spec §NFR-002]
-- [ ] CHK014 - Is "minimum ticket information" for email bodies enumerated as an allow-list? [Clarity, Spec §FR-042]
-- [ ] CHK015 - Are redaction rights (who may redact, what can be redacted, on which statuses) stated in the spec, matching PO-4? [Consistency, Spec §FR-034, research R-18]
+- [x] CHK012 - Is "hardened security" for internet exposure translated into specific requirements (TLS version, HSTS, CSP, headers)? [Clarity, Spec §NFR-002]
+- [x] CHK013 - Is the scope of the pre-release VAPT (who performs it, standard, pass criteria) defined? [Clarity, Spec §NFR-002]
+- [x] CHK014 - Is "minimum ticket information" for email bodies enumerated as an allow-list? [Clarity, Spec §FR-042]
+- [x] CHK015 - Are redaction rights (who may redact, what can be redacted, on which statuses) stated in the spec, matching PO-4? [Consistency, Spec §FR-034, research R-18]
 
 ## Privacy (Data Privacy Act)
 
-- [ ] CHK016 - Is the personal-data inventory (profile fields, ticket content, attachments, logs) documented for the PIA? [Completeness, Spec §FR-066, §NFR-001]
-- [ ] CHK017 - Are requirements defined for data-subject requests (access, correction) under RA 10173? [Gap, Spec §NFR-001]
-- [ ] CHK018 - Is the retention requirement explicit about what happens before a schedule is agreed, and who owns that decision? [Assumption, Spec §Assumptions "Retention"]
-- [ ] CHK019 - Are requirements defined to keep personal data out of logs, error responses and audit snapshots? [Completeness, constitution §II]
-- [ ] CHK020 - Is the content of the privacy notice on the submission form specified or owned by the DPO? [Clarity, Spec §FR-006]
+- [x] CHK016 - Is the personal-data inventory (profile fields, ticket content, attachments, logs) documented for the PIA? [Completeness, Spec §FR-066, §NFR-001]
+- [x] CHK017 - Are requirements defined for data-subject requests (access, correction) under RA 10173? [Gap, Spec §NFR-001]
+- [x] CHK018 - Is the retention requirement explicit about what happens before a schedule is agreed, and who owns that decision? [Assumption, Spec §Assumptions "Retention"]
+- [x] CHK019 - Are requirements defined to keep personal data out of logs, error responses and audit snapshots? [Completeness, constitution §II]
+- [x] CHK020 - Is the content of the privacy notice on the submission form specified or owned by the DPO? [Clarity, Spec §FR-006]
 
 ## Scenario & Edge Case Coverage
 
-- [ ] CHK021 - Are refresh-token reuse (theft) and forced session revocation on deactivation or password change specified? [Coverage, Spec §FR-065]
-- [ ] CHK022 - Is behaviour defined for a user whose role or office changes mid-session (lost access)? [Coverage, Spec §Edge Cases "Lost access"]
-- [ ] CHK023 - Is the "404 not 403" rule consistently stated for tickets, attachments, notifications, audit and admin records? [Consistency, Spec §FR-063, constitution §II]
-- [ ] CHK024 - Are security incident or breach response requirements (notification to DPO/NPC) defined or explicitly out of scope? [Gap, Exception Flow]
+- [x] CHK021 - Are refresh-token reuse (theft) and forced session revocation on deactivation or password change specified? [Coverage, Spec §FR-065]
+- [x] CHK022 - Is behaviour defined for a user whose role or office changes mid-session (lost access)? [Coverage, Spec §Edge Cases "Lost access"]
+- [x] CHK023 - Is the "404 not 403" rule consistently stated for tickets, attachments, notifications, audit and admin records? [Consistency, Spec §FR-063, constitution §II]
+- [x] CHK024 - Are security incident or breach response requirements (notification to DPO/NPC) defined or explicitly out of scope? [Gap, Exception Flow]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK025 - Are the hosting-dependent controls (malware scanner, SMTP relay, backups) listed as release blockers with owners (PO-2, PO-3)? [Dependency, plan §Risks]
-- [ ] CHK026 - Is the assumption that personal devices may be used reflected in session or download requirements? [Assumption, Spec §Assumptions]
+- [x] CHK025 - Are the hosting-dependent controls (malware scanner, SMTP relay, backups) listed as release blockers with owners (PO-2, PO-3)? [Dependency, plan §Risks]
+- [x] CHK026 - Is the assumption that personal devices may be used reflected in session or download requirements? [Assumption, Spec §Assumptions]
 
 ## Notes
 

@@ -10,45 +10,45 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is every screen in IA §5 either in the approved UX package or covered by a design-gate task? [Coverage, tasks §Design gates]
-- [ ] CHK002 - Are loading, empty, error and success states specified for every data-driven view, including dashboards and the notification centre? [Completeness, Spec §FR-082]
-- [ ] CHK003 - Is the list of destructive or irreversible actions that need confirmation enumerated (reject, bulk reject, deactivate, redact, resolve, confirm close)? [Gap, Spec §FR-082]
-- [ ] CHK004 - Are the "this ticket changed" (concurrent edit) message and recovery options specified? [Completeness, Spec §Edge Cases "Concurrent edits"]
-- [ ] CHK005 - Are requirements defined for how a requester is guided after the reopen window expires? [Completeness, Spec §Edge Cases "Stale reopen"]
-- [ ] CHK006 - Is the upload-failure retry experience (no retyping, per-file retry) specified? [Completeness, Spec §Edge Cases "Upload failure"]
-- [ ] CHK007 - Are text alternatives ("view as table") required for every chart in dashboards and reports? [Coverage, Spec §FR-080, §FR-051]
+- [x] CHK001 - Is every screen in IA §5 either in the approved UX package or covered by a design-gate task? [Coverage, tasks §Design gates]
+- [x] CHK002 - Are loading, empty, error and success states specified for every data-driven view, including dashboards and the notification centre? [Completeness, Spec §FR-082]
+- [x] CHK003 - Is the list of destructive or irreversible actions that need confirmation enumerated (reject, bulk reject, deactivate, redact, resolve, confirm close)? [Gap, Spec §FR-082]
+- [x] CHK004 - Are the "this ticket changed" (concurrent edit) message and recovery options specified? [Completeness, Spec §Edge Cases "Concurrent edits"]
+- [x] CHK005 - Are requirements defined for how a requester is guided after the reopen window expires? [Completeness, Spec §Edge Cases "Stale reopen"]
+- [x] CHK006 - Is the upload-failure retry experience (no retyping, per-file retry) specified? [Completeness, Spec §Edge Cases "Upload failure"]
+- [x] CHK007 - Are text alternatives ("view as table") required for every chart in dashboards and reports? [Coverage, Spec §FR-080, §FR-051]
 
 ## Requirement Clarity
 
-- [ ] CHK008 - Is "fully usable on a mobile phone" defined with a reference width and which flows it covers? [Clarity, Spec §FR-081]
-- [ ] CHK009 - Is "remain functional on tablet and mobile" for staff screens defined (which features may degrade)? [Ambiguity, Spec §FR-081]
-- [ ] CHK010 - Are the requester-facing labels for each status defined where they differ from staff labels? [Clarity, Spec §FR-083, design-system §6.1]
-- [ ] CHK011 - Is the visual distinction of internal notes defined so it does not rely on colour alone? [Clarity, Spec §FR-041, §FR-080]
-- [ ] CHK012 - Is "shown first as needing their response" on the requester dashboard specified (position, emphasis)? [Clarity, Spec §US8 scenario 1]
+- [x] CHK008 - Is "fully usable on a mobile phone" defined with a reference width and which flows it covers? [Clarity, Spec §FR-081]
+- [x] CHK009 - Is "remain functional on tablet and mobile" for staff screens defined (which features may degrade)? [Ambiguity, Spec §FR-081]
+- [x] CHK010 - Are the requester-facing labels for each status defined where they differ from staff labels? [Clarity, Spec §FR-083, design-system §6.1]
+- [x] CHK011 - Is the visual distinction of internal notes defined so it does not rely on colour alone? [Clarity, Spec §FR-041, §FR-080]
+- [x] CHK012 - Is "shown first as needing their response" on the requester dashboard specified (position, emphasis)? [Clarity, Spec §US8 scenario 1]
 
 ## Requirement Consistency
 
-- [ ] CHK013 - Is a single status/priority mapping (text, icon, colour) the only source referenced by all screens and emails? [Consistency, Spec §FR-083]
-- [ ] CHK014 - Are SLA indicators (P2) consistent with the status badge rules for colour-independence? [Consistency, Spec §FR-071, §FR-083]
-- [ ] CHK015 - Do the requester's views consistently show the team name and never the individual assignee? [Consistency, Spec §FR-069a]
+- [x] CHK013 - Is a single status/priority mapping (text, icon, colour) the only source referenced by all screens and emails? [Consistency, Spec §FR-083]
+- [x] CHK014 - Are SLA indicators (P2) consistent with the status badge rules for colour-independence? [Consistency, Spec §FR-071, §FR-083]
+- [x] CHK015 - Do the requester's views consistently show the team name and never the individual assignee? [Consistency, Spec §FR-069a]
 
 ## Accessibility (WCAG 2.2 AA)
 
-- [ ] CHK016 - Are WCAG 2.2-specific criteria (focus not obscured, target size, dragging alternatives, accessible authentication) addressed for relevant screens? [Coverage, Spec §FR-080]
-- [ ] CHK017 - Is accessible authentication specified for sign-in and MFA (paste allowed, no cognitive tests)? [Gap, Spec §FR-080, §FR-065b]
-- [ ] CHK018 - Are focus-management requirements specified for dialogs, the error summary and route changes? [Completeness, Spec §FR-080]
-- [ ] CHK019 - Are status-change and notification announcements to assistive technology (live regions) specified? [Gap, Spec §FR-080]
-- [ ] CHK020 - Is the scope and method of the independent accessibility review defined (who, which flows, pass criteria)? [Measurability, Spec §SC-007]
+- [x] CHK016 - Are WCAG 2.2-specific criteria (focus not obscured, target size, dragging alternatives, accessible authentication) addressed for relevant screens? [Coverage, Spec §FR-080]
+- [x] CHK017 - Is accessible authentication specified for sign-in and MFA (paste allowed, no cognitive tests)? [Gap, Spec §FR-080, §FR-065b]
+- [x] CHK018 - Are focus-management requirements specified for dialogs, the error summary and route changes? [Completeness, Spec §FR-080]
+- [x] CHK019 - Are status-change and notification announcements to assistive technology (live regions) specified? [Gap, Spec §FR-080]
+- [x] CHK020 - Is the scope and method of the independent accessibility review defined (who, which flows, pass criteria)? [Measurability, Spec §SC-007]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK021 - Is SC-001 (submit in under 3 minutes) backed by a defined usability-test protocol and participant profile? [Measurability, Spec §SC-001]
-- [ ] CHK022 - Are UI/UX checks named in each story's acceptance criteria, as constitution §VI requires? [Traceability, constitution §VI]
+- [x] CHK021 - Is SC-001 (submit in under 3 minutes) backed by a defined usability-test protocol and participant profile? [Measurability, Spec §SC-001]
+- [x] CHK022 - Are UI/UX checks named in each story's acceptance criteria, as constitution §VI requires? [Traceability, constitution §VI]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK023 - Is the English-only interface assumption confirmed, and is copy kept extractable for later Filipino support? [Assumption, Spec §NFR-008]
-- [ ] CHK024 - Is PO approval recorded for every design gate before its frontend task, with a named location? [Dependency, tasks §Design gates]
+- [x] CHK023 - Is the English-only interface assumption confirmed, and is copy kept extractable for later Filipino support? [Assumption, Spec §NFR-008]
+- [x] CHK024 - Is PO approval recorded for every design gate before its frontend task, with a named location? [Dependency, tasks §Design gates]
 
 ## Notes
 

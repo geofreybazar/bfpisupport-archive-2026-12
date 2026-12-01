@@ -10,47 +10,47 @@
 
 ## Authorization Completeness
 
-- [ ] CHK001 - Does every endpoint in contracts/rest-api.md declare its permission and the relation it requires to the record? [Completeness, contracts/authorization-matrix.md]
-- [ ] CHK002 - Is each of the nine FR-031 transitions mapped to exactly one action, actor relation and required input? [Consistency, Spec §FR-031, data-model §State transitions]
-- [ ] CHK003 - Are actions not in the FR-031 matrix (reassign, escalate, setPriority, reclassify, link, redact) given explicit role rules in the spec, not only in the data model? [Gap, Spec §FR-022, §FR-031]
-- [ ] CHK004 - Is it specified who may escalate (FR-022 names leads and triage; data-model adds the assignee)? [Conflict, Spec §FR-022 vs data-model]
-- [ ] CHK005 - Is "office scope" defined for each role, including System Owners whose system belongs to another office's subtree? [Clarity, Spec §FR-052, §FR-069]
-- [ ] CHK006 - Are rules for granting roles defined (an admin cannot grant roles or scope beyond their own)? [Completeness, Spec §FR-064, US6 scenario 3]
-- [ ] CHK007 - Is the visibility of tickets for users holding several roles defined as the union of their relations? [Clarity, Spec §FR-061, §FR-069]
+- [x] CHK001 - Does every endpoint in contracts/rest-api.md declare its permission and the relation it requires to the record? [Completeness, contracts/authorization-matrix.md]
+- [x] CHK002 - Is each of the nine FR-031 transitions mapped to exactly one action, actor relation and required input? [Consistency, Spec §FR-031, data-model §State transitions]
+- [x] CHK003 - Are actions not in the FR-031 matrix (reassign, escalate, setPriority, reclassify, link, redact) given explicit role rules in the spec, not only in the data model? [Gap, Spec §FR-022, §FR-031]
+- [x] CHK004 - Is it specified who may escalate (FR-022 names leads and triage; data-model adds the assignee)? [Conflict, Spec §FR-022 vs data-model]
+- [x] CHK005 - Is "office scope" defined for each role, including System Owners whose system belongs to another office's subtree? [Clarity, Spec §FR-052, §FR-069]
+- [x] CHK006 - Are rules for granting roles defined (an admin cannot grant roles or scope beyond their own)? [Completeness, Spec §FR-064, US6 scenario 3]
+- [x] CHK007 - Is the visibility of tickets for users holding several roles defined as the union of their relations? [Clarity, Spec §FR-061, §FR-069]
 
 ## Validation & Data Rules
 
-- [ ] CHK008 - Are length and format limits defined for every user-entered field (subject, description, messages, resolution summary, rejection note, rationale, comment)? [Completeness, data-model §3]
-- [ ] CHK009 - Are the constraints for `User.contactNumber`, `User.unitId`, `Ticket.assigneeId` and `TeamMember` roles stated and traceable to tasks? [Traceability, data-model §1–3]
-- [ ] CHK010 - Is requester urgency (FR-021) part of the submission contract, with its relation to official priority defined? [Gap, Spec §FR-021]
-- [ ] CHK011 - Is a `needsReassignment` flag (or equivalent) defined in the data model for the "assignee leaves" edge case? [Gap, Spec §Edge Cases "Assignee leaves"]
-- [ ] CHK012 - Is the moment `firstResponseAt` is set unambiguous (does `assign` count as visible to the requester)? [Ambiguity, Spec §FR-033, US3 scenario 1]
+- [x] CHK008 - Are length and format limits defined for every user-entered field (subject, description, messages, resolution summary, rejection note, rationale, comment)? [Completeness, data-model §3]
+- [x] CHK009 - Are the constraints for `User.contactNumber`, `User.unitId`, `Ticket.assigneeId` and `TeamMember` roles stated and traceable to tasks? [Traceability, data-model §1–3]
+- [x] CHK010 - Is requester urgency (FR-021) part of the submission contract, with its relation to official priority defined? [Gap, Spec §FR-021]
+- [x] CHK011 - Is a `needsReassignment` flag (or equivalent) defined in the data model for the "assignee leaves" edge case? [Gap, Spec §Edge Cases "Assignee leaves"]
+- [x] CHK012 - Is the moment `firstResponseAt` is set unambiguous (does `assign` count as visible to the requester)? [Ambiguity, Spec §FR-033, US3 scenario 1]
 
 ## Error & Exception Flows
 
-- [ ] CHK013 - Is the error envelope and every stable error code listed, with the HTTP status for each? [Completeness, contracts/conventions.md, constitution §IV]
-- [ ] CHK014 - Are 404-versus-403 rules defined for a denied role on an in-scope record versus any out-of-scope record? [Clarity, Spec §FR-063]
-- [ ] CHK015 - Is the optimistic-concurrency contract (expected version, 409 payload with current state) specified for every state-changing ticket action? [Coverage, Spec §Edge Cases "Concurrent edits"]
-- [ ] CHK016 - Are per-item result semantics for bulk actions (partial success, maximum batch size) defined? [Clarity, Spec §FR-024]
-- [ ] CHK017 - Is idempotency for ticket submission (duplicate submit on retry) specified? [Coverage, Spec §Edge Cases "Upload failure"]
-- [ ] CHK018 - Is the behaviour of the reopen window boundary (inclusive or exclusive, Manila calendar days) defined? [Edge Case, Spec §FR-035]
+- [x] CHK013 - Is the error envelope and every stable error code listed, with the HTTP status for each? [Completeness, contracts/conventions.md, constitution §IV]
+- [x] CHK014 - Are 404-versus-403 rules defined for a denied role on an in-scope record versus any out-of-scope record? [Clarity, Spec §FR-063]
+- [x] CHK015 - Is the optimistic-concurrency contract (expected version, 409 payload with current state) specified for every state-changing ticket action? [Coverage, Spec §Edge Cases "Concurrent edits"]
+- [x] CHK016 - Are per-item result semantics for bulk actions (partial success, maximum batch size) defined? [Clarity, Spec §FR-024]
+- [x] CHK017 - Is idempotency for ticket submission (duplicate submit on retry) specified? [Coverage, Spec §Edge Cases "Upload failure"]
+- [x] CHK018 - Is the behaviour of the reopen window boundary (inclusive or exclusive, Manila calendar days) defined? [Edge Case, Spec §FR-035]
 
 ## Lists, Pagination & Performance
 
-- [ ] CHK019 - Are pagination limits, sort allow-lists and filter sets defined for every list endpoint? [Completeness, Spec §NFR-003, contracts/conventions.md]
-- [ ] CHK020 - Do the NFR-003 targets state the measurement conditions (data volume, concurrency, percentile, endpoints)? [Measurability, Spec §NFR-003]
-- [ ] CHK021 - Is the requirement that dashboard counts equal their linked list totals stated as a contract? [Consistency, Spec §FR-050, §US8]
+- [x] CHK019 - Are pagination limits, sort allow-lists and filter sets defined for every list endpoint? [Completeness, Spec §NFR-003, contracts/conventions.md]
+- [x] CHK020 - Do the NFR-003 targets state the measurement conditions (data volume, concurrency, percentile, endpoints)? [Measurability, Spec §NFR-003]
+- [x] CHK021 - Is the requirement that dashboard counts equal their linked list totals stated as a contract? [Consistency, Spec §FR-050, §US8]
 
 ## Test Discipline (constitution §V)
 
-- [ ] CHK022 - Is it a stated requirement that every route has allowed, denied and out-of-scope tests, and is a test task planned for each route before implementation? [Traceability, constitution §V; analyze C3]
-- [ ] CHK023 - Do the critical end-to-end flows include attachment download permissions? [Coverage, constitution §V; analyze C2]
-- [ ] CHK024 - Is every FR-060 audit event traceable to a test? [Traceability, Spec §FR-060]
+- [x] CHK022 - Is it a stated requirement that every route has allowed, denied and out-of-scope tests, and is a test task planned for each route before implementation? [Traceability, constitution §V; analyze C3]
+- [x] CHK023 - Do the critical end-to-end flows include attachment download permissions? [Coverage, constitution §V; analyze C2]
+- [x] CHK024 - Is every FR-060 audit event traceable to a test? [Traceability, Spec §FR-060]
 
 ## Notifications Contract
 
-- [ ] CHK025 - Is each FR-040 event mapped to recipients, channels and suppression rules (actor, inactive users, internal notes)? [Completeness, contracts/notification-events.md]
-- [ ] CHK026 - Are retry, backoff, expiry and de-duplication rules for email quantified? [Clarity, Spec §FR-043, §Edge Cases "Notification backlog"]
+- [x] CHK025 - Is each FR-040 event mapped to recipients, channels and suppression rules (actor, inactive users, internal notes)? [Completeness, contracts/notification-events.md]
+- [x] CHK026 - Are retry, backoff, expiry and de-duplication rules for email quantified? [Clarity, Spec §FR-043, §Edge Cases "Notification backlog"]
 
 ## Notes
 

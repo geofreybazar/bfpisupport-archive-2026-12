@@ -91,7 +91,9 @@ versions as of 2026-11-25.
   - refresh tokens are stored as SHA-256 hashes in token **families**; reuse of a rotated token revokes the whole family
   - an account locks for 15 minutes after 5 failed sign-ins (both values configurable)
   - a forced change of the initial password (`mustChangePassword`, as in FIIS)
-  - sessions are revoked when a password changes or an account is deactivated
+  - a refresh-token family has an absolute lifetime of 7 days from sign-in; rotation does not extend it
+  - sessions are revoked when a password changes, an account is deactivated, or the user's roles or office
+    change, so a removed role stops working at the next request
 - **Identity port (FR-068):** `IdentityProvider` is an interface whose only implementation is
   `LocalIdentityProvider`. Roles and scope sit in iSUPPORT tables keyed by `userId`, not by the credential
   source, so an SSO provider can replace the local one without touching authorization.
@@ -255,7 +257,9 @@ versions as of 2026-11-25.
 - **Decision:**
   - All timestamps are stored as `timestamptz` UTC.
   - Display uses `Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila' })` through one shared formatter.
-  - Calendar-day periods (auto-close after 7 days, Pending after 14 days) are calendar days in Manila.
+  - Day periods (reopen window, auto-close after Resolved, auto-close after Pending) are exact durations of
+    N × 24 hours from the triggering timestamp, so reopen and auto-close share one cut-off and need no
+    timezone arithmetic (Manila has no DST).
   - The P2 office-hours calculator `businessDuration(start, end, calendar)` is a pure function in `shared/` (UTC+8 fixed, Monday to Friday 08:00–17:00, with holidays from the database). Its unit tests cover weekend and holiday boundaries.
 
 ## R-17 Audit trail (FR-060, US-7)

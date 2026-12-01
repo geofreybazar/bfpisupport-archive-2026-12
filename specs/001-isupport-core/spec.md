@@ -65,6 +65,11 @@ A user may hold several roles. Role permissions apply within the user's **office
   on a common or breached password list or equal to the user's email (NIST SP 800-63B). (FR-065)
 - Q: Are attachment limits per message or per ticket? → A: Both: 5 files per message and 20 per ticket,
   each configurable. (FR-005, Assumptions)
+- Q: Who handles data-subject requests, the privacy notice wording and breach response? → A: BFP's Data
+  Protection Officer, outside the app. (Assumptions)
+- Q: Who performs the pre-release penetration test and accessibility review? → A: An independent third
+  party for both. (NFR-002, SC-007)
+- Q: What must staff screens support on a phone? → A: Every action, with simpler layouts. (FR-081)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -479,9 +484,10 @@ matching words and verify the article is suggested.
 - **FR-033**: The first-response time MUST be recorded when support first acts on a ticket in a way the
   requester can see. A separate "Acknowledged" status is not used. *(BR-C, BR-G)*
 - **FR-034**: Closed and Rejected tickets MUST be read-only except for audit-logged administrative
-  redaction. *(BR-C, BR-SEC)*
-- **FR-035**: Auto-close and reopen periods MUST be configurable. Defaults: 7 calendar days after
-  *Resolved*, and 14 calendar days without a reply in *Pending User Response*, with a reminder sent before
+  redaction. Only Administrators, and Team Leads for their own team's tickets, may redact a description,
+  message or attachment, on any status. *(BR-C, BR-SEC; PO-4)*
+- **FR-035**: Auto-close and reopen periods MUST be configurable. Defaults: 7 days (exact 24-hour periods) after
+  *Resolved*, and 14 days without a reply in *Pending User Response*, with a reminder sent before
   closing. *(BR-C)*
 
 **Communication and notifications (BR-D)**
@@ -523,9 +529,10 @@ matching words and verify the article is suggested.
 **Users, organization and access (BR-F)**
 
 - **FR-060**: The system MUST keep an append-only audit trail of:
-  - sign-in success and failure, lockouts, and password changes or resets
+  - sign-in success and failure, lockouts and unlocks, password changes or resets, MFA enrolment and
+    reset, and session revocation
   - user, role, office, team, catalog, category and setting changes
-  - ticket workflow actions, attachment downloads and redactions
+  - ticket workflow actions, attachment downloads, redactions and bulk user imports
 
   Each entry has actor, time, action, target and non-sensitive before/after values. *(BR-G, BR-SEC)*
 - **FR-061**: Access MUST be role-based with the roles listed above. A user MAY hold several roles. Every
@@ -588,11 +595,14 @@ matching words and verify the article is suggested.
 **Usability and accessibility (BR-UX)**
 
 - **FR-080**: All screens MUST meet WCAG 2.2 Level AA, including keyboard operation, visible focus, labelled
-  controls and status not conveyed by colour alone. *(BR-UX)*
-- **FR-081**: All requester screens MUST be fully usable on a mobile phone. Staff screens MUST remain
-  functional on tablet and mobile, with desktop as the primary target. *(BR-UX)*
+  controls and status not conveyed by colour alone. On navigation to a new page, focus MUST move to the
+  page's main heading. *(BR-UX)*
+- **FR-081**: All requester screens MUST be fully usable on a mobile phone. Staff screens MUST offer every
+  action on tablet and mobile, with desktop as the primary target. On phones, layouts MAY simplify: tables
+  become cards, and charts show their table alternative. *(BR-UX; clarified 2026-12-01)*
 - **FR-082**: Every list and detail view MUST present loading, empty, error and success states. Destructive
-  or irreversible actions MUST ask for confirmation. *(BR-UX)*
+  or irreversible actions MUST ask for confirmation: reject (single and bulk), resolve, confirm-close,
+  reopen, redact, deactivate a user or office, reset a user's MFA, and commit a bulk import. *(BR-UX)*
 - **FR-083**: Ticket statuses and priorities MUST look the same everywhere, each with text, icon and colour.
   *(BR-UX)*
 
@@ -603,7 +613,8 @@ matching words and verify the article is suggested.
 - **NFR-002 Security**: iSUPPORT is **internet-facing over HTTPS only**. Protection against injection,
   XSS, CSRF, broken access control, brute force and session attacks MUST be verified by tests and by a
   pre-release security review (including a vulnerability assessment or penetration test). Security headers
-  and TLS MUST be enforced. *(BR-SEC; clarified 2026-11-23)*
+  and TLS 1.2 or later MUST be enforced. The penetration test MUST be performed by an independent third
+  party. *(BR-SEC; clarified 2026-11-23)*
 - **NFR-003 Performance**: The design load is about **35,000 accounts, 500 concurrent users and 5,000 new
   tickets a month**. At that load, ticket lists and detail pages MUST appear in under 2 seconds for 95% of
   requests, and standard reports covering 12 months MUST complete in under 10 seconds. All lists MUST be
@@ -659,7 +670,7 @@ matching words and verify the article is suggested.
   within 6 months of rollout, measured by survey of ICT staff. *[ASSUMPTION]*
 - **SC-006**: Authorization tests show zero cases of a user viewing or changing a ticket, attachment or
   report outside their role or office scope.
-- **SC-007**: An independent accessibility review of the key flows (sign-in, new ticket, ticket detail,
+- **SC-007**: An independent third-party accessibility review of the key flows (sign-in, new ticket, ticket detail,
   work queue) finds no WCAG 2.2 AA blocking issues.
 - **SC-008**: Management can produce the monthly ICT support report in under 5 minutes, without manual
   data compilation.
@@ -684,6 +695,10 @@ matching words and verify the article is suggested.
 - Interface language is English. Filipino support may be added later.
 - External vendors are not given access in release 1.
 - The applicable NPC circulars will be confirmed with the BFP Data Protection Officer.
+- Data-subject requests (access, correction), the privacy notice wording (FR-006) and personal-data breach
+  response are handled by the BFP Data Protection Officer outside iSUPPORT. Users can view their own
+  profile, administrators correct records, and the audit trail supports breach investigation. The form
+  shows placeholder notice text until the DPO supplies the final wording (PO decision 2026-12-01).
 - **Out of scope for this release**: SMS notifications, a public (non-personnel) portal, single sign-on,
   automatic ticket creation from email, integration with source systems beyond a pre-filled link, and
   asset or hardware inventory management.

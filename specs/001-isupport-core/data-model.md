@@ -153,9 +153,9 @@ seeded.
 | teamId? → SupportTeam, assigneeId? → User | | The assignee must be a member of the team |
 | needsTriage | bool | True when there is no default team, or a triage officer flagged it |
 | needsReassignment | bool, default false | Set when the assignee is deactivated or changes office; cleared on reassign (edge case: assignee leaves) |
-| rejectionReason? | enum `RejectionReason` + `rejectionNote?` | `DUPLICATE`, `OUT_OF_SCOPE`, `INSUFFICIENT_INFORMATION`, `SPAM`, `OTHER`. Required when `REJECTED` |
+| rejectionReason? | enum `RejectionReason` + `rejectionNote?` (1–1,000 characters) | `DUPLICATE`, `OUT_OF_SCOPE`, `INSUFFICIENT_INFORMATION`, `SPAM`, `OTHER`. Required when `REJECTED` |
 | resolutionSummary? | text | Required to enter `RESOLVED` (FR-025, US-3 scenario 4); 10–5,000 characters |
-| decision? (P2), decisionRationale? (P2) | enum `RequestDecision` | FR-072 |
+| decision? (P2), decisionRationale? (P2) | enum `RequestDecision` | FR-072. `decisionRationale` 1–1,000 characters |
 | reopenCount | int, default 0 | FR-032 |
 | relatedToTicketId? → Ticket | | Set when the ticket is created from a Closed one (US-4 scenario 4) |
 | submittedAt, firstResponseAt?, resolvedAt?, closedAt?, pendingSince? | timestamptz | `firstResponseAt` is set once (FR-033) |
@@ -204,6 +204,14 @@ SUBMITTED ─assign─► ASSIGNED ─start─► IN_PROGRESS ─await_requester
 | `autoClosePending` | PENDING → CLOSED | system, after `autoClosePendingDays` | | A reminder is sent `pendingReminderDaysBefore` days earlier |
 
 - `firstResponseAt` is also set by the **first public reply from support** in any status (FR-033).
+  `assign`, `reassign`, `setPriority` and `reclassify` do **not** set it: they are not requester-visible
+  support actions.
+- The `reason` inputs of `reassign`, `escalate` and `reopen` are 1–1,000 characters.
+- Day periods are exact: `reopen` is allowed while `now < resolvedAt + reopenWindowDays × 24 h`, and
+  `autoClose` runs when `now ≥ resolvedAt + autoCloseResolvedDays × 24 h` (R-16).
+- **Bulk actions** take at most 100 tickets. Each item is checked on its own; failures (stale version,
+  invalid transition, out of scope) are reported per item and skipped, and the successful items are
+  committed together.
 - **Closed and Rejected tickets are read-only**: no messages, attachments or transitions, only redaction
   (FR-034, R-18).
 
