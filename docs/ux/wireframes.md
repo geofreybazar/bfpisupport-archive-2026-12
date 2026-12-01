@@ -197,3 +197,176 @@ it'll appear here.                 again.                              access to
 ```
 
 Loading uses skeletons shaped like the final content: grey bars in table rows, card outlines.
+
+---
+
+## W8. Sign in, MFA, forgot and reset password, forced change (S01) · **draft for PO approval (T049)**
+
+Unauthenticated pages use a centred card on the slate-50 page, with the navy header and brand rule but no
+navigation. They work at 320 px and allow paste and password managers (WCAG 3.3.8).
+
+```
+┌───────────────────────────────────────────────┐
+│ ▬▬▬ (navy header, 3px red rule) iSUPPORT      │
+└───────────────────────────────────────────────┘
+          ┌─ Sign in to iSUPPORT ──────────────┐
+          │ Bureau of Fire Protection           │
+          │ Official email (required)           │
+          │ [ juan.cruz@bfp.gov.ph            ] │
+          │ Password (required)      [Show]     │
+          │ [ ••••••••••••                    ] │
+          │                     Forgot password?│
+          │ [          Sign in           ]      │
+          │ ⓘ For BFP personnel. Accounts are   │
+          │   created by your administrator.    │
+          └─────────────────────────────────────┘
+```
+- **Wrong email or password:** an error summary at the top reads "The email or password is incorrect." The
+  same message is used for unknown accounts (FR-065a).
+- **Locked:** "This account is locked for 15 minutes after too many attempts. Try again at 2:45 PM, or ask
+  your administrator to unlock it."
+- **Rate limited:** "Too many attempts from this device. Wait a minute and try again."
+
+**MFA challenge (administrators, FR-065b)**, shown after a correct password:
+```
+          ┌─ Enter your verification code ──────┐
+          │ Open your authenticator app and      │
+          │ enter the 6-digit code.              │
+          │ Code (required) [ 123 456 ]          │
+          │ [          Verify            ]       │
+          │ Lost your device? [Use a recovery code]
+          └──────────────────────────────────────┘
+```
+An administrator who must use MFA but has not set it up is sent to **MFA enrolment** (W9) before anything else.
+
+**Forgot password** → "Enter your official email. If an account exists, we'll send a link valid for 30
+minutes." After submit the page always shows the same confirmation, whether or not the account exists.
+
+**Set or reset password** (from the email link; also the first-time "set your password" link):
+```
+          ┌─ Set a new password ────────────────┐
+          │ New password (required)    [Show]    │
+          │ [                                  ] │
+          │ ✓ At least 12 characters             │
+          │ ✓ Not a common password              │
+          │ Tip: a few unrelated words work well.│
+          │ Confirm new password (required)      │
+          │ [                                  ] │
+          │ [       Save password        ]       │
+          └──────────────────────────────────────┘
+```
+An expired or used link shows "This link has expired. [Request a new link]".
+
+**Forced change** (first sign-in, or after an administrator reset): the same form with a *Current password*
+field and the line "You need to choose a new password before you continue." Navigation is hidden.
+
+## W9. Profile, change password, MFA enrolment (S09) · **draft for PO approval (T049)**
+
+```
+Dashboard › My profile
+My profile
+┌─ Details ───────────────────────────────────┐  ┌─ Security ───────────────────────────┐
+│ Name        FO2 Juan D. Cruz                │  │ Password   Changed 3 Nov 2026        │
+│ Office      City Fire Station 1-A-1         │  │            [Change password]         │
+│ Email       juan.cruz@bfp.gov.ph            │  │ Two-step verification                 │
+│ Contact     0917 123 4567                   │  │  ● On since 3 Nov 2026               │
+│ Roles       Requester, Support Agent        │  │  (or) ○ Off  [Set up]                │
+│ ⓘ To correct these details, contact your    │  │ Signed-in devices: [Sign out of all  │
+│   administrator.                            │  │   other devices]                     │
+└─────────────────────────────────────────────┘  └──────────────────────────────────────┘
+```
+Profile details are read-only for users (administrators correct them; DPO process, spec Assumptions).
+
+**MFA enrolment** (dialog, 3 steps):
+```
+1 Scan this code with an authenticator app      2 Enter the 6-digit code       3 Save your recovery codes
+  ┌────────┐  Can't scan? Enter this key:          [ 123 456 ] [Verify]         ┌──────────────────────┐
+  │ QR     │  JBSW Y3DP EHPK 3PXP [Copy]                                        │ 4F7K-2M9Q  8TZD-1QWE │
+  └────────┘                                                                     │ … (10 codes)         │
+                                                                                 └──────────────────────┘
+                                                                     [Download] [Copy]  ☐ I saved them
+                                                                                        [Finish]
+```
+Recovery codes are shown once. *Finish* is enabled only after "I saved them" is ticked.
+
+## W10. Admin: office tree (S11) · **draft for PO approval (T049)**
+
+```
+Administration › Offices
+Offices                                                      [+ Add office]
+┌─ Tree ─────────────────────────┐ ┌─ Regional Office 1 ──────────────────────────────┐
+│ [🔍 Find office or code      ] │ │ Code     R1            Level   Regional          │
+│ ▾ BFP National Headquarters    │ │ Name     [ Regional Office 1                   ] │
+│   ▾ Regional Office 1    ◀ sel │ │ Parent   BFP National Headquarters  [Move…]      │
+│     ▸ District Office 1-A      │ │ Status   ● Active                                │
+│   ▸ Regional Office 2          │ │ Units    ICT Section · Admin Section  [+ Add unit]│
+│   ▸ …                          │ │ People   124 active users  [View users]          │
+│ ☐ Show inactive                │ │ ───────────────────────────────────────────────── │
+└────────────────────────────────┘ │ [Deactivate office]                               │
+                                   │ ▸ History (audit)                                 │
+                                   └──────────────────────────────── [Save changes] ───┘
+```
+- The tree is a keyboard-operable ARIA tree (arrow keys expand and collapse, Enter selects).
+- **Move…** opens a dialog to pick the new parent; only valid parents (one level up) are offered. It warns
+  that scope for every office and user beneath it changes.
+- **Deactivate** is blocked while the office has active child offices or users, with the reason shown.
+  Otherwise a ConfirmDialog asks first (FR-082).
+- On mobile the tree and the detail pane stack; selecting an office opens its detail.
+
+## W11. Admin: teams, systems, categories (S12) · **draft for PO approval (T049)**
+
+All three use the IA §4.4 list → detail pattern with a sticky save bar and audit history.
+```
+Administration › Systems
+Systems                                       [🔍 Search ] [Status ▾]      [+ Add system]
+│ Name             │ Owner office        │ Default team        │ Status   │
+│ FIIS             │ NHQ ICT Division    │ ICT Systems Team    │ ● Active │
+│ e-Leave          │ NHQ HR Division     │ — (goes to Triage)  │ ● Active │
+│ Legacy Payroll   │ NHQ Finance         │ Finance Apps Team   │ ○ Inactive│
+
+Administration › Systems › FIIS
+┌─ Details ─────────────────────────────────────────────────────────────────────┐
+│ Name (required)            [ FIIS                                           ] │
+│ Description                [ Fire Investigation and Suppression System      ] │
+│ Owner office (required)    [ NHQ ICT Division                            ▾] │
+│ Default support team       [ ICT Systems Team                            ▾] │
+│   Empty means new tickets for this system go to the Triage queue.            │
+│ Active                     [●]  Inactive systems can't be chosen on new tickets│
+└───────────────────────────────────────────────────────────────────────────────┘
+▸ History
+                                           ┌ Unsaved changes  [Discard] [Save] ┐
+```
+- **Teams** detail: name, office, tier (1 Helpdesk, 2, 3), Team Lead (only members holding Team Lead), and a
+  **Members** table with [+ Add member] (searchable people picker; only Support Agents and Team Leads).
+- **Categories** detail: name, one-line description, handling type (Incident / Request / Inquiry), the
+  description prompt shown on New ticket, "Show complaint notice", sort order, active.
+
+## W12. Admin: settings (S13) · **draft for PO approval (T049)**
+
+```
+Administration › Settings
+Settings
+┌─ Ticket lifecycle ───────────────────────────────────────────────────────────┐
+│ Close resolved tickets after            [  7 ] days                          │
+│ Close tickets waiting for the requester [ 14 ] days                          │
+│ Send a reminder before that             [  2 ] days                          │
+│ Requesters can reopen within            [  7 ] days of resolution            │
+│ Ticket submissions per person           [ 10 ] per hour                      │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌─ Attachments ────────────────────────────────────────────────────────────────┐
+│ Maximum file size [ 10 ] MB · per message [ 5 ] · per ticket [ 20 ]          │
+│ Allowed types  ☑ PNG ☑ JPEG ☑ WebP ☑ PDF ☑ Word ☑ Excel ☑ PowerPoint ☑ TXT/LOG│
+└──────────────────────────────────────────────────────────────────────────────┘
+┌─ Sign-in security ───────────────────────────────────────────────────────────┐
+│ Lock an account after [ 5 ] failed attempts for [ 15 ] minutes                │
+│ Require two-step verification for administrators   [●]                       │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌─ Priority definitions ───────────────────────────────────────────────────────┐
+│ Low      [ Minor inconvenience; a workaround exists…                      ]  │
+│ Medium / High / Critical  [ … ]                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+SLA targets and holidays (P2) are added here later (W19).
+▸ History                                  ┌ Unsaved changes  [Discard] [Save] ┐
+```
+Each field shows its allowed range on error ("Enter a number from 1 to 365"). Turning off MFA for
+administrators asks for confirmation.
