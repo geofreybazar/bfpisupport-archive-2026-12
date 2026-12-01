@@ -21,6 +21,11 @@ npm run db:seed                      # offices (NHQ + 1 region tree), 8 categori
 npm run dev                          # API on :3000, Vite on :5173 (proxies /api)
 ```
 
+**Without Docker:** a local PostgreSQL 16+ works too. Create `isupport_dev` and `isupport_test`, and
+point the URLs at the socket, e.g. `postgresql://<you>@localhost/isupport_dev?host=/var/run/postgresql`.
+Leave `CLAMD_HOST` empty in development to use the no-op scanner. Mailpit is needed only once email
+notifications land (US5). Seeded users share the password `isupport dev password` (development only).
+
 The required environment variables (validated by Zod at boot, which fails fast) are:
 - `DATABASE_URL`, `DATABASE_URL_TEST`
 - `JWT_SECRET`, `REFRESH_SECRET`, `MFA_ENCRYPTION_KEY`
