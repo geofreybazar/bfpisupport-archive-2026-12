@@ -1,0 +1,7 @@
+// Values are validated by per-key Zod schemas in @isupport/shared (data-model §2, Setting).
+model Setting {
+  key         String   @id @db.VarChar(100)
+  value       Json
+  updatedById String?  @db.Uuid
+  updatedAt   DateTime @updatedAt @db.Timestamptz
+}

@@ -1,0 +1,9 @@
+// Models live in prisma/models/*.prisma, one file per module (FIIS layout).
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

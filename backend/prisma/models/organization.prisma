@@ -1,0 +1,43 @@
+enum OfficeLevel {
+  NHQ
+  REGIONAL
+  DISTRICT_PROVINCIAL
+  CITY_MUNICIPAL_STATION
+}
+
+// FR-062. `path` is the materialised ancestor path, e.g. /1/7/23/ (R-09, ADR-003); the service keeps it.
+model Office {
+  id            Int         @id @default(autoincrement())
+  code          String      @unique @db.VarChar(20)
+  name          String      @db.VarChar(150)
+  level         OfficeLevel
+  parentId      Int?
+  parent        Office?     @relation("OfficeTree", fields: [parentId], references: [id])
+  children      Office[]    @relation("OfficeTree")
+  path          String
+  isActive      Boolean     @default(true)
+  deactivatedAt DateTime?   @db.Timestamptz
+  createdAt     DateTime    @default(now()) @db.Timestamptz
+  updatedAt     DateTime    @updatedAt @db.Timestamptz
+
+  units Unit[]
+  users User[]
+
+  @@index([parentId])
+}
+
+// Labels inside an office; they do not affect scope.
+model Unit {
+  id            Int       @id @default(autoincrement())
+  officeId      Int
+  office        Office    @relation(fields: [officeId], references: [id])
+  name          String    @db.VarChar(150)
+  isActive      Boolean   @default(true)
+  deactivatedAt DateTime? @db.Timestamptz
+  createdAt     DateTime  @default(now()) @db.Timestamptz
+  updatedAt     DateTime  @updatedAt @db.Timestamptz
+
+  users User[]
+
+  @@unique([officeId, name])
+}

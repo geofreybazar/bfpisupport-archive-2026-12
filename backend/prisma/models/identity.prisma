@@ -1,0 +1,83 @@
+enum Role {
+  REQUESTER
+  TRIAGE_OFFICER
+  SUPPORT_AGENT
+  TEAM_LEAD
+  SYSTEM_OWNER
+  ADMINISTRATOR
+  MANAGEMENT
+  AUDITOR
+}
+
+enum UserStatus {
+  ACTIVE
+  DEACTIVATED
+}
+
+// FR-066 allows no other personal fields.
+model User {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  email          String     @unique @db.Citext
+  firstName      String     @db.VarChar(100)
+  middleName     String?    @db.VarChar(100)
+  lastName       String     @db.VarChar(100)
+  rankOrPosition String     @db.VarChar(100)
+  officeId       Int
+  office         Office     @relation(fields: [officeId], references: [id])
+  unitId         Int?
+  unit           Unit?      @relation(fields: [unitId], references: [id])
+  contactNumber  String?    @db.VarChar(20)
+  status         UserStatus @default(ACTIVE)
+  deactivatedAt  DateTime?  @db.Timestamptz
+  createdAt      DateTime   @default(now()) @db.Timestamptz
+  updatedAt      DateTime   @updatedAt @db.Timestamptz
+
+  credential    Credential?
+  roles         UserRole[]
+  refreshTokens RefreshToken[]
+
+  @@index([officeId])
+}
+
+// Separate from User so an SSO provider can drop it without touching User (FR-068, R-05).
+model Credential {
+  userId             String    @id @db.Uuid
+  user               User      @relation(fields: [userId], references: [id])
+  passwordHash       String
+  mustChangePassword Boolean   @default(true)
+  failedAttempts     Int       @default(0)
+  lockedUntil        DateTime? @db.Timestamptz
+  passwordChangedAt  DateTime? @db.Timestamptz
+  mfaSecretEnc       String?
+  mfaEnabledAt       DateTime? @db.Timestamptz
+  updatedAt          DateTime  @updatedAt @db.Timestamptz
+}
+
+model UserRole {
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id])
+  role      Role
+  createdAt DateTime @default(now()) @db.Timestamptz
+
+  @@id([userId, role])
+  @@index([role])
+}
+
+// Token families: reuse of a rotated token revokes the whole family (R-05).
+// The family expires 7 days after sign-in; rotation never extends `familyExpiresAt`.
+model RefreshToken {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  userId          String    @db.Uuid
+  user            User      @relation(fields: [userId], references: [id])
+  familyId        String    @db.Uuid
+  tokenHash       String    @unique
+  expiresAt       DateTime  @db.Timestamptz
+  familyExpiresAt DateTime  @db.Timestamptz
+  rotatedAt       DateTime? @db.Timestamptz
+  revokedAt       DateTime? @db.Timestamptz
+  userAgent       String?   @db.VarChar(300)
+  createdAt       DateTime  @default(now()) @db.Timestamptz
+
+  @@index([userId])
+  @@index([familyId])
+}

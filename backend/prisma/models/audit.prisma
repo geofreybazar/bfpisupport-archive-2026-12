@@ -1,0 +1,76 @@
+enum AuditAction {
+  AUTH_LOGIN_SUCCESS
+  AUTH_LOGIN_FAILED
+  AUTH_LOCKED
+  AUTH_UNLOCKED
+  AUTH_PASSWORD_CHANGED
+  AUTH_PASSWORD_RESET_REQUESTED
+  AUTH_PASSWORD_RESET
+  AUTH_SESSIONS_REVOKED
+  AUTH_MFA_ENROLLED
+  AUTH_MFA_RESET
+  AUTH_MFA_FAILED
+  USER_CREATED
+  USER_UPDATED
+  USER_ROLES_CHANGED
+  USER_DEACTIVATED
+  USER_REACTIVATED
+  USER_IMPORT_BATCH
+  OFFICE_CREATED
+  OFFICE_UPDATED
+  OFFICE_MOVED
+  OFFICE_DEACTIVATED
+  UNIT_CREATED
+  UNIT_UPDATED
+  UNIT_DEACTIVATED
+  TEAM_CREATED
+  TEAM_UPDATED
+  TEAM_MEMBERS_CHANGED
+  TEAM_DEACTIVATED
+  SYSTEM_CREATED
+  SYSTEM_UPDATED
+  SYSTEM_DEACTIVATED
+  CATEGORY_CREATED
+  CATEGORY_UPDATED
+  CATEGORY_DEACTIVATED
+  SETTING_CHANGED
+  TICKET_CREATED
+  TICKET_ASSIGNED
+  TICKET_REASSIGNED
+  TICKET_RECLASSIFIED
+  TICKET_PRIORITY_CHANGED
+  TICKET_ESCALATED
+  TICKET_REJECTED
+  TICKET_LINKED
+  TICKET_STARTED
+  TICKET_AWAITING_REQUESTER
+  TICKET_RESUMED
+  TICKET_RESOLVED
+  TICKET_CONFIRMED
+  TICKET_REOPENED
+  TICKET_AUTO_CLOSED
+  ATTACHMENT_DOWNLOADED
+  CONTENT_REDACTED
+}
+
+// Append-only (FR-060, R-17): UPDATE and DELETE are revoked and blocked by a trigger (migration 0001).
+// actorId and officeId are plain ids so entries outlive the rows they point to.
+model AuditEntry {
+  id             BigInt      @id @default(autoincrement())
+  occurredAt     DateTime    @default(now()) @db.Timestamptz
+  actorId        String?     @db.Uuid
+  actorEmailHash String?     @db.VarChar(64)
+  action         AuditAction
+  targetType     String      @db.VarChar(50)
+  targetId       String      @db.VarChar(100)
+  officeId       Int?
+  before         Json?
+  after          Json?
+  ipAddress      String?     @db.VarChar(45)
+  requestId      String      @db.VarChar(64)
+
+  @@index([occurredAt(sort: Desc)])
+  @@index([actorId, occurredAt])
+  @@index([action, occurredAt])
+  @@index([targetType, targetId])
+}
