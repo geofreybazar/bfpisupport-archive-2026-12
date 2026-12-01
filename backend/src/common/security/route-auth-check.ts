@@ -1,7 +1,11 @@
 import { RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants.js';
 import type { DiscoveryService, Reflector } from '@nestjs/core';
-import { IS_PUBLIC, REQUIRED_PERMISSIONS } from '../decorators/auth.decorators.js';
+import {
+  IS_AUTHENTICATED,
+  IS_PUBLIC,
+  REQUIRED_PERMISSIONS,
+} from '../decorators/auth.decorators.js';
 
 export interface RouteAuth {
   route: string;
@@ -23,6 +27,7 @@ export function collectRouteAuth(discovery: DiscoveryService, reflector: Reflect
       const targets = [handler, metatype];
       const declared =
         reflector.getAllAndOverride<boolean>(IS_PUBLIC, targets) === true ||
+        reflector.getAllAndOverride<boolean>(IS_AUTHENTICATED, targets) === true ||
         (reflector.getAllAndOverride<unknown[]>(REQUIRED_PERMISSIONS, targets)?.length ?? 0) > 0;
       const path = `${String(reflector.get(PATH_METADATA, metatype) ?? '')}/${String(reflector.get(PATH_METADATA, handler) ?? '')}`;
       routes.push({ route: `${RequestMethod[method]} ${path}`, declared });

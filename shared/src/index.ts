@@ -6,3 +6,4 @@ export * from './ticket/priority-meta.js';
 export * from './schemas/list.js';
 export * from './time/manila.js';
 export * from './settings.js';
+export * from './schemas/auth.js';

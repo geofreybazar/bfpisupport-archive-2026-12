@@ -1,10 +1,14 @@
-import 'reflect-metadata';
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module.js';
+import { createApp } from './app.factory.js';
+import { env } from './config/env.js';
+import { logger } from './common/logging/logger.js';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
-  await app.listen(Number(process.env['PORT'] ?? 3000));
+  const app = await createApp();
+  await app.listen(env().PORT);
+  logger.info('iSUPPORT API listening', { port: env().PORT });
 }
 
-void bootstrap();
+bootstrap().catch((error: unknown) => {
+  logger.error('failed to start', { error });
+  process.exit(1);
+});
