@@ -74,7 +74,12 @@ some FIIS-pinned versions, so these were raised to the nearest patched release, 
 
 Small supporting packages not listed in R-04, all standard companions of approved ones: `jsdom`,
 `@testing-library/jest-dom` and `@testing-library/user-event` (component tests), `@types/nodemailer`,
-`@types/qrcode`. `@nestjs/schedule` was dropped (2026-12-01): the job runner uses plain timers plus a PostgreSQL advisory
+`@types/qrcode`. Frontend additions (2026-12-01): `tailwind-merge` 3.7.2 for the shadcn `cn()` helper; the shadcn
+`tailwind.css` variants are **vendored** into `frontend/src/styles/shadcn-variants.css` (MIT) instead of
+depending on the shadcn CLI, whose dependency tree carried advisories; `@testing-library/jest-dom` is
+pinned to 7.0.1 because 8.x needs Vitest 5; `vitest` is declared at the root so it hoists.
+
+`@nestjs/schedule` was dropped (2026-12-01): the job runner uses plain timers plus a PostgreSQL advisory
 lock (`backend/src/modules/jobs/job-runner.ts`), which is all R-02 needs. `npm install` runs install scripts only for `bcrypt`, `prisma` and `@prisma/engines`
 (root `allowScripts`).
 

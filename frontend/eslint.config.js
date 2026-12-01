@@ -20,8 +20,16 @@ export default defineConfig([
       // XSS (constitution §II): user content is always rendered as text.
       'no-restricted-syntax': [
         'error',
-        { selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']", message: 'Render user content as text.' },
+        {
+          selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+          message: 'Render user content as text.',
+        },
       ],
     },
+  },
+  {
+    // shadcn primitives export variants beside components, and the router module exports a config.
+    files: ['src/components/ui/**', 'src/router.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
   },
 ]);

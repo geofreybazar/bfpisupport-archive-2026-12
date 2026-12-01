@@ -1,0 +1,70 @@
+/*
+ * iSUPPORT design tokens (docs/ux/design-system.md v1.0, §2–§4). The ONLY place hex values may appear.
+ * Tokens are named by role so a dark theme can remap them later (§2.4); release 1 is light only.
+ */
+:root {
+  /* §2.1 Brand */
+  --navy-900: #0b1f3a;
+  --navy-800: #12294d;
+  --navy-700: #1b3a6b;
+  --navy-600: #24508f;
+  --navy-200: #b8c7e0;
+  --navy-100: #d9e3f2;
+  --navy-50: #eef3fa;
+  --brand-red: #b91c1c;
+  --brand-gold: #c9a227; /* on navy only; fails on white */
+
+  /* §2.2 Neutrals */
+  --slate-900: #0f172a;
+  --slate-700: #334155;
+  --slate-600: #475569;
+  --slate-500: #64748b;
+  --slate-300: #cbd5e1;
+  --slate-200: #e2e8f0;
+  --slate-100: #f1f5f9;
+  --slate-50: #f8fafc;
+  --white: #ffffff;
+
+  /* §2.3 Semantic (text 700 / background 50 / border 200) */
+  --success-700: #027a48;
+  --success-50: #ecfdf3;
+  --success-200: #abefc6;
+  --warning-700: #b54708;
+  --warning-50: #fffaeb;
+  --warning-200: #fedf89;
+  --danger-700: #b42318;
+  --danger-50: #fef3f2;
+  --danger-200: #fecdca;
+  --info-700: #175cd3;
+  --info-50: #eff8ff;
+  --info-200: #b2ddff;
+  --internal-700: #93370d;
+  --internal-50: #fffaeb;
+  --internal-200: #fedf89;
+
+  /* Role tokens consumed by the shadcn primitives */
+  --background: var(--slate-50);
+  --foreground: var(--slate-900);
+  --card: var(--white);
+  --card-foreground: var(--slate-900);
+  --popover: var(--white);
+  --popover-foreground: var(--slate-900);
+  --primary: var(--navy-700);
+  --primary-foreground: var(--white);
+  --secondary: var(--white);
+  --secondary-foreground: var(--slate-900);
+  --muted: var(--slate-100);
+  --muted-foreground: var(--slate-600);
+  --accent: var(--navy-50);
+  --accent-foreground: var(--navy-700);
+  --destructive: var(--danger-700);
+  --success: var(--success-700);
+  --warning: var(--warning-700);
+  --info: var(--info-700);
+  --border: var(--slate-200);
+  --input: var(--slate-500); /* control boundaries need 3:1 (§2.2 rule) */
+  --ring: var(--navy-600);
+
+  /* §4 Shape */
+  --radius: 0.5rem; /* radius-lg 8px; md 6px; sm 4px via @theme */
+}

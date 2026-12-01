@@ -27,7 +27,8 @@
     "format": "prettier --write ."
   },
   "devDependencies": {
-    "prettier": "3.9.7"
+    "prettier": "3.9.7",
+    "vitest": "4.1.12"
   },
   "allowScripts": {
     "bcrypt@6.0.0": true,
