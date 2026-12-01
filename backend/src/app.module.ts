@@ -11,6 +11,8 @@ import { PolicyGuard } from './common/guards/policy.guard.js';
 import { requestIdMiddleware } from './common/middleware/request-id.middleware.js';
 import { env } from './config/env.js';
 import { HealthController } from './health.controller.js';
+import { AuditModule } from './modules/audit/audit.module.js';
+import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
 import { JobsModule } from './modules/jobs/jobs.module.js';
 import { OrganizationModule } from './modules/organization/organization.module.js';
@@ -37,6 +39,8 @@ const spaDir = resolve(import.meta.dirname, '../../frontend/dist');
     IdentityModule,
     JobsModule,
     OrganizationModule,
+    CatalogModule,
+    AuditModule,
   ],
   controllers: [HealthController],
   providers: [
