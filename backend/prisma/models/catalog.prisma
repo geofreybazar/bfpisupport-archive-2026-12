@@ -1,0 +1,69 @@
+enum HandlingType {
+  INCIDENT
+  REQUEST
+  INQUIRY
+}
+
+// FR-067. Tier 1 is the helpdesk; the lead must be a member holding TEAM_LEAD (service rule).
+model SupportTeam {
+  id            Int       @id @default(autoincrement())
+  name          String    @unique @db.VarChar(120)
+  officeId      Int
+  office        Office    @relation(fields: [officeId], references: [id])
+  tier          Int       @default(1) @db.SmallInt
+  leadUserId    String?   @db.Uuid
+  lead          User?     @relation("TeamLead", fields: [leadUserId], references: [id])
+  isActive      Boolean   @default(true)
+  deactivatedAt DateTime? @db.Timestamptz
+  createdAt     DateTime  @default(now()) @db.Timestamptz
+  updatedAt     DateTime  @updatedAt @db.Timestamptz
+
+  members        TeamMember[]
+  defaultSystems InformationSystem[]
+
+  @@index([officeId])
+}
+
+// Members must hold SUPPORT_AGENT or TEAM_LEAD (service rule).
+model TeamMember {
+  teamId   Int
+  team     SupportTeam @relation(fields: [teamId], references: [id])
+  userId   String      @db.Uuid
+  user     User        @relation(fields: [userId], references: [id])
+  joinedAt DateTime    @default(now()) @db.Timestamptz
+
+  @@id([teamId, userId])
+  @@index([userId])
+}
+
+// The catalog entry tickets are raised against. A null default team routes tickets to Triage (FR-023).
+model InformationSystem {
+  id            Int          @id @default(autoincrement())
+  name          String       @unique @db.VarChar(120)
+  description   String       @default("") @db.VarChar(500)
+  ownerOfficeId Int
+  ownerOffice   Office       @relation(fields: [ownerOfficeId], references: [id])
+  defaultTeamId Int?
+  defaultTeam   SupportTeam? @relation(fields: [defaultTeamId], references: [id])
+  isActive      Boolean      @default(true)
+  deactivatedAt DateTime?    @db.Timestamptz
+  createdAt     DateTime     @default(now()) @db.Timestamptz
+  updatedAt     DateTime     @updatedAt @db.Timestamptz
+
+  @@index([ownerOfficeId])
+}
+
+// FR-002. `isComplaint` shows the FR-003 scope notice on the form.
+model Category {
+  id                Int          @id @default(autoincrement())
+  name              String       @unique @db.VarChar(80)
+  description       String       @default("") @db.VarChar(200)
+  handlingType      HandlingType
+  descriptionPrompt String       @default("") @db.VarChar(500)
+  isComplaint       Boolean      @default(false)
+  sortOrder         Int          @default(0)
+  isActive          Boolean      @default(true)
+  deactivatedAt     DateTime?    @db.Timestamptz
+  createdAt         DateTime     @default(now()) @db.Timestamptz
+  updatedAt         DateTime     @updatedAt @db.Timestamptz
+}

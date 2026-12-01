@@ -13,6 +13,7 @@ import { env } from './config/env.js';
 import { HealthController } from './health.controller.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
 import { JobsModule } from './modules/jobs/jobs.module.js';
+import { OrganizationModule } from './modules/organization/organization.module.js';
 import { SettingsModule } from './modules/settings/settings.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
@@ -35,6 +36,7 @@ const spaDir = resolve(import.meta.dirname, '../../frontend/dist');
     SettingsModule,
     IdentityModule,
     JobsModule,
+    OrganizationModule,
   ],
   controllers: [HealthController],
   providers: [

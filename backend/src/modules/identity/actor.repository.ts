@@ -21,6 +21,7 @@ export class ActorRepository {
           office: { select: { path: true } },
           roles: { select: { role: true } },
           credential: { select: { mustChangePassword: true } },
+          teams: { where: { team: { isActive: true } }, select: { teamId: true } },
         },
       }),
       this.prisma.refreshToken.findFirst({
@@ -38,8 +39,7 @@ export class ActorRepository {
       officePath: user.office.path,
       roles,
       permissions: permissionsFor(roles),
-      // shortcut: team membership arrives with the catalog models (T057); load it here then.
-      teamIds: [],
+      teamIds: user.teams.map((t) => t.teamId),
       mustChangePassword: user.credential?.mustChangePassword ?? true,
     };
   }

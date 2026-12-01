@@ -32,9 +32,13 @@ model User {
   createdAt      DateTime   @default(now()) @db.Timestamptz
   updatedAt      DateTime   @updatedAt @db.Timestamptz
 
-  credential    Credential?
-  roles         UserRole[]
-  refreshTokens RefreshToken[]
+  credential     Credential?
+  roles          UserRole[]
+  refreshTokens  RefreshToken[]
+  passwordTokens PasswordToken[]
+  recoveryCodes  MfaRecoveryCode[]
+  teams          TeamMember[]
+  ledTeams       SupportTeam[]     @relation("TeamLead")
 
   @@index([officeId])
 }
@@ -80,4 +84,34 @@ model RefreshToken {
 
   @@index([userId])
   @@index([familyId])
+}
+
+enum PasswordTokenPurpose {
+  RESET
+  INITIAL_SET
+}
+
+// Single-use links: RESET lasts 30 minutes, INITIAL_SET 72 hours (R-06, R-19). Stored hashed.
+model PasswordToken {
+  id        String               @id @default(uuid(7)) @db.Uuid
+  userId    String               @db.Uuid
+  user      User                 @relation(fields: [userId], references: [id])
+  purpose   PasswordTokenPurpose
+  tokenHash String               @unique
+  expiresAt DateTime             @db.Timestamptz
+  usedAt    DateTime?            @db.Timestamptz
+  createdAt DateTime             @default(now()) @db.Timestamptz
+
+  @@index([userId])
+}
+
+model MfaRecoveryCode {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id])
+  codeHash  String
+  usedAt    DateTime? @db.Timestamptz
+  createdAt DateTime  @default(now()) @db.Timestamptz
+
+  @@index([userId])
 }
