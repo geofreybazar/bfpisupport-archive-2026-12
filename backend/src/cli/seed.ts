@@ -149,7 +149,22 @@ async function main(): Promise<void> {
             credential: { create: { passwordHash, mustChangePassword: false } },
             roles: { create: roles.map((r) => ({ role: r })) },
           },
-          update: {},
+          // Re-seeding restores the known sign-in state, so E2E runs repeat (MFA off, unlocked, active).
+          update: {
+            status: 'ACTIVE',
+            deactivatedAt: null,
+            recoveryCodes: { deleteMany: {} },
+            credential: {
+              update: {
+                passwordHash,
+                mustChangePassword: false,
+                failedAttempts: 0,
+                lockedUntil: null,
+                mfaSecretEnc: null,
+                mfaEnabledAt: null,
+              },
+            },
+          },
         });
       }
     }

@@ -4,6 +4,8 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './tests',
   fullyParallel: false,
+  // One shared database and seeded accounts: run one test at a time.
+  workers: 1,
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? 'github' : 'list',
@@ -30,6 +32,7 @@ export default defineConfig({
     reuseExistingServer: !process.env['CI'],
     timeout: 60_000,
     // The SPA and API share this origin in production, so CSRF origin checks must match it.
-    env: { APP_ORIGIN: 'http://localhost:3000', JOBS_DISABLED: '1' },
+    // NODE_ENV=test skips IP throttling (covered by its own API test) and keeps account mail in memory.
+    env: { APP_ORIGIN: 'http://localhost:3000', JOBS_DISABLED: '1', NODE_ENV: 'test' },
   },
 });

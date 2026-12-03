@@ -157,7 +157,7 @@ beside the files they test (`*.spec.ts`). Relative imports use `.js` suffixes (E
 - [X] T070 [US6] Frontend S10: the users list, detail with roles and actions, and the bulk import wizard per wireframe W6, in `frontend/src/features/admin/users/` *(FR-064)*
 - [X] T071 [US6] Frontend S11: the office tree with a detail pane, move, and deactivate with confirmation, in `frontend/src/features/admin/offices/` (depends on T049) *(FR-062)*
 - [X] T072 [US6] Frontend S12 and S13: teams, systems, categories and settings using list → detail with a sticky save bar and audit history, in `frontend/src/features/admin/{teams,systems,categories,settings}/` (depends on T049) *(FR-067, FR-035)*
-- [ ] T073 [US6] E2E: an admin creates an office, a user, a team membership and a system, then deactivates the user, who can no longer sign in; plus a lockout flow and forced first password change, in `e2e/tests/admin-and-auth.spec.ts` *(constitution §V, quickstart V10, V12)*
+- [X] T073 [US6] E2E: an admin creates an office, a user, a team membership and a system, then deactivates the user, who can no longer sign in; plus a lockout flow and forced first password change, in `e2e/tests/admin-and-auth.spec.ts` *(constitution §V, quickstart V10, V12)*
 
 **Checkpoint**: US6 passes quickstart V10–V12 on its own.
 
