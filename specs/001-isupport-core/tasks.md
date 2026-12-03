@@ -257,13 +257,13 @@ beside the files they test (`*.spec.ts`). Relative imports use `.js` suffixes (E
 
 ### Tests (write first)
 
-- [ ] T111 [P] [US4] API tests for `confirm` (makes the ticket read-only; later messages and actions are rejected), `reopen` (with a reason, the same assignee, DM:Ticket.reopenCount incremented, 410 `REOPEN_WINDOW_EXPIRED` after `ticket.reopenWindowDays`), and creating a ticket with `relatedToReference` to a closed ticket, in `backend/test/api/workflow/close-reopen.api.spec.ts` *(FR-032, FR-034, FR-035, US4 scenarios 1, 2 and 4)*
-- [ ] T112 [P] [US4] Job tests for auto-close of Resolved tickets after `ticket.autoCloseResolvedDays`, the Pending reminder `pendingReminderDaysBefore` days before closing, auto-close of Pending tickets after `autoClosePendingDays`, idempotence when run twice, and `SKIP LOCKED` under two concurrent runners, in `backend/test/api/jobs/auto-close.api.spec.ts` *(FR-035, US4 scenario 3)*
+- [X] T111 [P] [US4] API tests for `confirm` (makes the ticket read-only; later messages and actions are rejected), `reopen` (with a reason, the same assignee, DM:Ticket.reopenCount incremented, 410 `REOPEN_WINDOW_EXPIRED` after `ticket.reopenWindowDays`), and creating a ticket with `relatedToReference` to a closed ticket, in `backend/test/api/workflow/close-reopen.api.spec.ts` *(FR-032, FR-034, FR-035, US4 scenarios 1, 2 and 4)*
+- [X] T112 [P] [US4] Job tests for auto-close of Resolved tickets after `ticket.autoCloseResolvedDays`, the Pending reminder `pendingReminderDaysBefore` days before closing, auto-close of Pending tickets after `autoClosePendingDays`, idempotence when run twice, and `SKIP LOCKED` under two concurrent runners, in `backend/test/api/jobs/auto-close.api.spec.ts` *(FR-035, US4 scenario 3)*
 
 ### Implementation
 
-- [ ] T113 [US4] Implement `confirm` and `reopen` (window check, DM:Ticket.closedBy, the `REOPENED` event), plus the creation link via DM:Ticket.relatedToTicketId, in `backend/src/modules/workflow/workflow.service.ts` and `tickets.service.ts` *(FR-032, US4)*
-- [ ] T114 [US4] Implement the auto-close and reminder jobs (exact N × 24 h periods per research R-16, the `AUTO_CLOSED` event, notifications), registered every 15 minutes, in `backend/src/modules/workflow/jobs/auto-close.job.ts` *(FR-035, R-02)*
+- [X] T113 [US4] Implement `confirm` and `reopen` (window check, DM:Ticket.closedBy, the `REOPENED` event), plus the creation link via DM:Ticket.relatedToTicketId, in `backend/src/modules/workflow/workflow.service.ts` and `tickets.service.ts` *(FR-032, US4)*
+- [X] T114 [US4] Implement the auto-close and reminder jobs (exact N × 24 h periods per research R-16, the `AUTO_CLOSED` event, notifications), registered every 15 minutes, in `backend/src/modules/workflow/jobs/auto-close.job.ts` *(FR-035, R-02)*
 - [ ] T115 [US4] Frontend: the requester Resolved banner with Confirm fixed, Still a problem (a reason dialog) and the expired-window guidance to "Create related ticket"; the read-only banner on Closed and Rejected tickets, in `frontend/src/features/tickets/detail/requester/` (the requester dashboard's confirm actions are built in T136) *(FR-032, FR-034, edge case: stale reopen)*
 - [ ] T116 [US4] E2E: confirm one ticket, reopen another, and run `jobs:run auto-close --now=+8d` for a third, in `e2e/tests/close-reopen.spec.ts` *(quickstart V7, constitution §V)*
 

@@ -203,3 +203,13 @@ export type ResolveInput = z.infer<typeof resolveInput>;
 export type ReassignInput = z.infer<typeof reassignInput>;
 export type EscalateInput = z.infer<typeof escalateInput>;
 export type RedactionInput = z.infer<typeof redactionInput>;
+
+export const reopenInput = z.strictObject({
+  expectedVersion,
+  reason: z
+    .string()
+    .trim()
+    .min(1, 'Tell support what is still wrong.')
+    .max(1000, 'Keep the reason to 1,000 characters or fewer.'),
+});
+export type ReopenInput = z.infer<typeof reopenInput>;

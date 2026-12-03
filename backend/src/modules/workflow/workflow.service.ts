@@ -6,6 +6,7 @@ import type {
   EscalateInput,
   ReassignInput,
   ResolveInput,
+  ReopenInput,
   BulkAssignInput,
   BulkRejectInput,
   BulkResult,
@@ -21,6 +22,7 @@ import type { Actor } from '../../common/security/actor.js';
 import type { AuditContext } from '../../common/security/audit-context.js';
 import { PrismaService, type Tx } from '../../prisma/prisma.service.js';
 import { recordAudit } from '../audit/audit.writer.js';
+import { SettingsService } from '../settings/settings.service.js';
 import { toStaffDetail } from '../tickets/domain/ticket-projections.js';
 import { canSeeTicket } from '../tickets/domain/ticket-visibility.js';
 import { TicketsRepository } from '../tickets/tickets.repository.js';
@@ -45,6 +47,7 @@ export class WorkflowService {
     private readonly prisma: PrismaService,
     private readonly tickets: TicketsRepository,
     private readonly repo: WorkflowRepository,
+    private readonly settings: SettingsService,
   ) {}
 
   /** Visible or 404 (FR-063): checked before anything that could reveal the ticket's state. */
@@ -416,7 +419,7 @@ export class WorkflowService {
 
   awaitRequester(actor: Actor, ctx: AuditContext, reference: string, input: AwaitRequesterInput) {
     return this.single(actor, ctx, reference, input.expectedVersion, 'awaitRequester', (t) => ({
-      data: { ...this.firstResponse(t), pendingSince: new Date() },
+      data: { ...this.firstResponse(t), pendingSince: new Date(), pendingReminderSentAt: null },
       events: [{ type: 'STATUS_CHANGED', visibleToRequester: true }],
       audit: 'TICKET_AWAITING_REQUESTER',
       after: {},
@@ -545,6 +548,37 @@ export class WorkflowService {
         ],
         audit: 'TICKET_ESCALATED',
         after: { reason: input.reason, ...data },
+      };
+    });
+  }
+
+  // ── Requester closes or reopens (US4, FR-032) ─────────────────────────────
+
+  confirm(actor: Actor, ctx: AuditContext, reference: string, expectedVersion: number) {
+    return this.single(actor, ctx, reference, expectedVersion, 'confirm', () => ({
+      data: { closedAt: new Date(), closedBy: 'REQUESTER' },
+      events: [{ type: 'STATUS_CHANGED', visibleToRequester: true }],
+      audit: 'TICKET_CONFIRMED',
+      after: { closedBy: 'REQUESTER' },
+    }));
+  }
+
+  reopen(actor: Actor, ctx: AuditContext, reference: string, input: ReopenInput) {
+    return this.single(actor, ctx, reference, input.expectedVersion, 'reopen', async (t) => {
+      const days = await this.settings.get('ticket.reopenWindowDays');
+      // Exact N × 24 h from resolution (R-16); the same cut-off as auto-close.
+      if (!t.resolvedAt || Date.now() >= t.resolvedAt.getTime() + days * 86_400_000) {
+        throw new ApiError(
+          'REOPEN_WINDOW_EXPIRED',
+          `Tickets can be reopened within ${days} days of being resolved. Submit a new, related ticket instead.`,
+        );
+      }
+      return {
+        // The same assignee keeps it (FR-032); the resolution summary stays in history.
+        data: { reopenCount: { increment: 1 }, resolvedAt: null },
+        events: [{ type: 'REOPENED', data: { reason: input.reason }, visibleToRequester: true }],
+        audit: 'TICKET_REOPENED',
+        after: { reason: input.reason, reopenCount: t.reopenCount + 1 },
       };
     });
   }

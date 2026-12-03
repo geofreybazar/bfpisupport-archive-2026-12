@@ -71,6 +71,19 @@ export class TicketsService {
       throw invalidField('categoryId', 'Choose one of the listed categories.');
     if (input.systemId !== null && !system?.isActive)
       throw invalidField('systemId', 'Choose one of the listed systems, or "I\'m not sure".');
+    // US4 scenario 4: a follow-up to one of the requester's own closed tickets.
+    const related = input.relatedToReference
+      ? await this.prisma.ticket.findFirst({
+          where: {
+            referenceNumber: input.relatedToReference,
+            requesterId: actor.userId,
+            status: 'CLOSED',
+          },
+          select: { id: true },
+        })
+      : null;
+    if (input.relatedToReference && !related)
+      throw invalidField('relatedToReference', 'Choose one of your closed tickets.');
     // FR-023: the system's default team, otherwise the triage queue.
     const team = system?.defaultTeam?.isActive ? system.defaultTeam : null;
 
@@ -92,6 +105,7 @@ export class TicketsService {
             teamId: team?.id ?? null,
             needsTriage: !team,
             submittedAt: now,
+            relatedToTicketId: related?.id ?? null,
           },
         });
         await this.attachments.attachStaged(tx, actor, input.attachmentIds, {
@@ -178,7 +192,8 @@ export class TicketsService {
 
   async detail(actor: Actor, referenceNumber: string) {
     const { t, staff } = await this.visible(actor, referenceNumber);
-    return staff ? toStaffDetail(t) : toRequesterDetail(t);
+    const days = await this.settings.get('ticket.reopenWindowDays');
+    return staff ? toStaffDetail(t, days) : toRequesterDetail(t, days);
   }
 
   async timeline(actor: Actor, referenceNumber: string, page: number, pageSize: number) {

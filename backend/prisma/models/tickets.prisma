@@ -65,49 +65,51 @@ enum TicketLinkType {
 }
 
 model Ticket {
-  id                   String                   @id @default(uuid(7)) @db.Uuid
-  referenceNumber      String                   @unique @db.VarChar(20)
-  requesterId          String                   @db.Uuid
-  requester            User                     @relation("TicketRequester", fields: [requesterId], references: [id])
+  id                    String                   @id @default(uuid(7)) @db.Uuid
+  referenceNumber       String                   @unique @db.VarChar(20)
+  requesterId           String                   @db.Uuid
+  requester             User                     @relation("TicketRequester", fields: [requesterId], references: [id])
   // The requester's office at submission; never changes (edge case: requester moves office).
-  officeId             Int
-  office               Office                   @relation(fields: [officeId], references: [id])
-  categoryId           Int
-  category             Category                 @relation(fields: [categoryId], references: [id])
-  categoryNameSnapshot String                   @db.VarChar(80)
+  officeId              Int
+  office                Office                   @relation(fields: [officeId], references: [id])
+  categoryId            Int
+  category              Category                 @relation(fields: [categoryId], references: [id])
+  categoryNameSnapshot  String                   @db.VarChar(80)
   // Null means "I'm not sure"; the ticket goes to triage (FR-023).
-  systemId             Int?
-  system               InformationSystem?       @relation(fields: [systemId], references: [id])
-  systemNameSnapshot   String?                  @db.VarChar(120)
-  subject              String                   @db.VarChar(120)
-  description          String                   @db.VarChar(5000)
-  requesterUrgency     Priority?
-  priority             Priority?
-  status               TicketStatus             @default(SUBMITTED)
-  teamId               Int?
-  team                 SupportTeam?             @relation(fields: [teamId], references: [id])
-  assigneeId           String?                  @db.Uuid
-  assignee             User?                    @relation("TicketAssignee", fields: [assigneeId], references: [id])
-  needsTriage          Boolean                  @default(false)
-  needsReassignment    Boolean                  @default(false)
-  rejectionReason      RejectionReason?
-  rejectionNote        String?                  @db.VarChar(1000)
-  resolutionSummary    String?                  @db.VarChar(5000)
-  reopenCount          Int                      @default(0)
-  relatedToTicketId    String?                  @db.Uuid
-  relatedTo            Ticket?                  @relation("RelatedTicket", fields: [relatedToTicketId], references: [id])
-  relatedFrom          Ticket[]                 @relation("RelatedTicket")
-  submittedAt          DateTime                 @default(now()) @db.Timestamptz
-  firstResponseAt      DateTime?                @db.Timestamptz
-  resolvedAt           DateTime?                @db.Timestamptz
-  closedAt             DateTime?                @db.Timestamptz
-  pendingSince         DateTime?                @db.Timestamptz
-  closedBy             ClosedBy?
-  version              Int                      @default(1)
-  createdAt            DateTime                 @default(now()) @db.Timestamptz
-  updatedAt            DateTime                 @updatedAt @db.Timestamptz
+  systemId              Int?
+  system                InformationSystem?       @relation(fields: [systemId], references: [id])
+  systemNameSnapshot    String?                  @db.VarChar(120)
+  subject               String                   @db.VarChar(120)
+  description           String                   @db.VarChar(5000)
+  requesterUrgency      Priority?
+  priority              Priority?
+  status                TicketStatus             @default(SUBMITTED)
+  teamId                Int?
+  team                  SupportTeam?             @relation(fields: [teamId], references: [id])
+  assigneeId            String?                  @db.Uuid
+  assignee              User?                    @relation("TicketAssignee", fields: [assigneeId], references: [id])
+  needsTriage           Boolean                  @default(false)
+  needsReassignment     Boolean                  @default(false)
+  rejectionReason       RejectionReason?
+  rejectionNote         String?                  @db.VarChar(1000)
+  resolutionSummary     String?                  @db.VarChar(5000)
+  reopenCount           Int                      @default(0)
+  relatedToTicketId     String?                  @db.Uuid
+  relatedTo             Ticket?                  @relation("RelatedTicket", fields: [relatedToTicketId], references: [id])
+  relatedFrom           Ticket[]                 @relation("RelatedTicket")
+  submittedAt           DateTime                 @default(now()) @db.Timestamptz
+  firstResponseAt       DateTime?                @db.Timestamptz
+  resolvedAt            DateTime?                @db.Timestamptz
+  closedAt              DateTime?                @db.Timestamptz
+  pendingSince          DateTime?                @db.Timestamptz
+  // Set when the pending auto-close reminder was sent; cleared when the ticket waits again (FR-035).
+  pendingReminderSentAt DateTime?                @db.Timestamptz
+  closedBy              ClosedBy?
+  version               Int                      @default(1)
+  createdAt             DateTime                 @default(now()) @db.Timestamptz
+  updatedAt             DateTime                 @updatedAt @db.Timestamptz
   // Generated tsvector over subject and description, GIN-indexed (R-15); added in raw SQL.
-  searchVector         Unsupported("tsvector")?
+  searchVector          Unsupported("tsvector")?
 
   events      TicketEvent[]
   messages    Message[]

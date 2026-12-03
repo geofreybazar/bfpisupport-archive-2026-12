@@ -25,6 +25,7 @@ export const ticketDetailInclude = {
   office: { select: { path: true, name: true } },
   system: { select: { ownerOfficeId: true } },
   attachments: { ...fileSelect, where: { ...fileSelect.where, messageId: null } },
+  relatedTo: { select: { referenceNumber: true } },
   linksFrom: {
     where: { type: 'DUPLICATE_OF' },
     select: { to: { select: { referenceNumber: true } } },
@@ -76,7 +77,8 @@ export function toRequesterSummary(t: SummaryRow): TicketSummaryRequester {
   };
 }
 
-export function toRequesterDetail(t: DetailRow): TicketDetailRequester {
+/** `reopenWindowDays` comes from settings; the window is exact N × 24 h from resolution (R-16). */
+export function toRequesterDetail(t: DetailRow, reopenWindowDays = 7): TicketDetailRequester {
   return {
     ...toRequesterSummary(t),
     description: t.description,
@@ -89,15 +91,20 @@ export function toRequesterDetail(t: DetailRow): TicketDetailRequester {
     rejectionReason: t.rejectionReason,
     rejectionNote: t.rejectionNote,
     duplicateOf: t.linksFrom[0]?.to.referenceNumber ?? null,
+    relatedTo: t.relatedTo?.referenceNumber ?? null,
+    reopenUntil:
+      t.status === 'RESOLVED' && t.resolvedAt
+        ? new Date(t.resolvedAt.getTime() + reopenWindowDays * 86_400_000).toISOString()
+        : null,
     version: t.version,
     attachments: files(t.attachments),
   };
 }
 
 /** Staff see who asked, who holds it and the routing flags. US3 (T109) extends this view. */
-export function toStaffDetail(t: DetailRow) {
+export function toStaffDetail(t: DetailRow, reopenWindowDays = 7) {
   return {
-    ...toRequesterDetail(t),
+    ...toRequesterDetail(t, reopenWindowDays),
     view: 'staff' as const,
     team: t.team,
     assignee: t.assignee ? { id: t.assignee.id, name: name(t.assignee) } : null,

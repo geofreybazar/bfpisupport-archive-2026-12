@@ -29,6 +29,13 @@ export const createTicketInput = z.strictObject({
   description: text(10, 5000, 'description'),
   requesterUrgency: z.enum(PRIORITIES).optional(),
   attachmentIds,
+  /** A closed ticket this one follows up (US4 scenario 4, after the reopen window). */
+  relatedToReference: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(REFERENCE_PATTERN, 'Enter a reference like ISP-2026-000123.')
+    .optional(),
 });
 export type CreateTicketInput = z.infer<typeof createTicketInput>;
 
@@ -82,6 +89,10 @@ export interface TicketDetailRequester extends TicketSummaryRequester {
   rejectionNote: string | null;
   /** The original ticket's reference when this one was rejected as its duplicate (FR-024). */
   duplicateOf: string | null;
+  /** The closed ticket this one follows up, if any (US4 scenario 4). */
+  relatedTo: string | null;
+  /** While Resolved: the last moment the requester can reopen (FR-032). */
+  reopenUntil: string | null;
   version: number;
   attachments: TicketAttachmentDto[];
 }

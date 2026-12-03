@@ -7,6 +7,8 @@ import {
   escalateInput,
   reassignInput,
   resolveInput,
+  reopenInput,
+  type ReopenInput,
   versionOnlyInput,
   type AwaitRequesterInput,
   type EscalateInput,
@@ -142,6 +144,31 @@ export class WorkflowController {
     @Body({ schema: escalateInput }) body: EscalateInput,
   ) {
     return this.workflow.escalate(actor, auditContext(req, actor), ref, body);
+  }
+
+  // ── Requester: confirm or reopen (relation is checked in the service) ──
+  @RequirePermission('ticket.read.own')
+  @Post(':ref/actions/confirm')
+  @HttpCode(200)
+  confirm(
+    @CurrentUser() actor: Actor,
+    @Req() req: Request,
+    @Param('ref') ref: string,
+    @Body({ schema: versionOnlyInput }) body: { expectedVersion: number },
+  ) {
+    return this.workflow.confirm(actor, auditContext(req, actor), ref, body.expectedVersion);
+  }
+
+  @RequirePermission('ticket.read.own')
+  @Post(':ref/actions/reopen')
+  @HttpCode(200)
+  reopen(
+    @CurrentUser() actor: Actor,
+    @Req() req: Request,
+    @Param('ref') ref: string,
+    @Body({ schema: reopenInput }) body: ReopenInput,
+  ) {
+    return this.workflow.reopen(actor, auditContext(req, actor), ref, body);
   }
 
   @RequirePermission('ticket.set-priority')
