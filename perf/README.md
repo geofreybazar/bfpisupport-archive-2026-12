@@ -35,10 +35,12 @@ rest team leads, triage officers and management. Management users load the year-
 They belong to 30k requesters in 847 offices and are worked by 41 teams. 10% are "not sure" tickets
 that go to triage. Each ticket has 10 events and 2 messages.
 
-## Results, 2026-12-03
+## Results on the development machine, 2026-12-03
 
-These were measured on one 12-core, 11 GB WSL2 machine running Postgres, the app and k6 together,
-with one Node process.
+These numbers hold only for the machine they were measured on: one 12-core, 11 GB WSL2 machine
+running Postgres, the app and k6 together, with one Node process. They show the code is fast enough;
+they do not show the production server is. NFR-003 is accepted by the rerun on the deployment
+server (below).
 
 | Run (500 virtual users)                    | p95                           | Target   | Errors      |
 | ------------------------------------------ | ----------------------------- | -------- | ----------- |
@@ -52,6 +54,16 @@ Bureau-wide all-tickets list (0.75 s) and word search (0.65 s). Each one scans t
 
 The stress run saturates at about 115 requests a second. Both Postgres CPU and the one Node process
 are the limit there.
+
+## Rerun on the deployment server
+
+Before go-live, repeat the three steps on the production server (or an identical one), against a
+`*_perf` database there, never the live one. Run k6 from a second machine on the same network, so
+k6 does not compete with the app for CPU: `k6 run -e BASE_URL=https://<server> perf/lists.js`.
+Record the p95 figures in the release checklist (T147). If they miss the targets, tune Postgres
+memory first (`shared_buffers` about a quarter of RAM), then the pool size and the number of Node
+processes. Each process opens up to 30 connections, so processes × 30 must stay under Postgres's
+`max_connections`.
 
 ## What tuning changed
 
