@@ -528,3 +528,42 @@ Do not reply to this email; replies are not read. Sign in to respond.
 ```
 Never included: the ticket subject or description, message text, other people's names, attachments.
 Account emails (set or reset password) use the same frame with the one-time link and its expiry.
+
+## W16. Audit log (S14) · awaiting PO approval (T128)
+
+`/admin/audit`, for Administrators and Auditors, scoped to their office subtree.
+```
+Administration › Audit log
+Audit log                                                              [Export CSV] (P2)
+┌─ Filters ─────────────────────────────────────────────────────────────────────────────┐
+│ From (required) [ 2026-11-03 ]  To (required) [ 2026-12-03 ]   (up to 366 days)        │
+│ Action  [ Any action                ▾]   Person [ Search name or email          ]      │
+│ Target  [ Any ▾ ] [ ID or reference   ]                    [Apply]  [Reset]            │
+└───────────────────────────────────────────────────────────────────────────────────────┘
+│ When (PHT)          │ Who                        │ Action               │ Target                    │
+│ 3 Dec 2026, 2:15 PM │ FO2 J. Cruz · NHQ ICT      │ Ticket assigned      │ Ticket ISP-2026-000123  ▸ │
+│ 3 Dec 2026, 2:02 PM │ (unknown · 3f9a…)          │ Sign-in failed       │ User —                  ▸ │
+│ 3 Dec 2026, 1:40 PM │ Admin A. Reyes · NHQ       │ Setting changed      │ Setting ticket.reopen…  ▸ │
+Showing 1–50 of 1,284                                              [‹] 1 2 3 … [›]
+```
+- The date range is required; the default is the last 30 days. Over 366 days shows "Choose a range of
+  up to 366 days".
+- Unknown-user sign-in failures show only the start of the email hash, never an address.
+
+**Detail drawer** (opens from a row; a side sheet on desktop, full screen on mobile)
+```
+┌ Setting changed ───────────────────────────────── [✕] ┐
+│ When       3 Dec 2026, 1:40:12 PM PHT                   │
+│ Who        Admin A. Reyes (admin@bfp.gov.ph)            │
+│ Target     Setting · ticket.reopenWindowDays            │
+│ From IP    10.2.3.4        Request ID  9c1f…            │
+│ ┌ Field ──────────┬ Before ───────┬ After ───────────┐ │
+│ │ value           │ 7             │ 10               │ │
+│ └─────────────────┴───────────────┴──────────────────┘ │
+│ Only allow-listed fields are recorded; ticket text and  │
+│ removed content are never in the audit log.             │
+└────────────────────────────────────────────────────────┘
+```
+- Read only: there are no edit, delete or export-and-delete controls anywhere (US7 scenario 2).
+- Scope: a regional auditor sees entries whose office is in their region. Entries with no office
+  (Bureau-wide settings, catalog, unknown-user sign-ins) are visible only to NHQ-level users.
