@@ -12,7 +12,7 @@ export interface JobDefinition {
   run(now: Date): Promise<void>;
 }
 
-const lockKey = (name: string): bigint =>
+export const lockKey = (name: string): bigint =>
   BigInt.asIntN(
     64,
     BigInt(`0x${createHash('sha256').update(`job:${name}`).digest('hex').slice(0, 16)}`),
@@ -38,19 +38,25 @@ export class JobRunner implements OnApplicationBootstrap, OnModuleDestroy {
     return [...this.jobs.keys()];
   }
 
-  /** Runs one job now. Returns false when another runner holds its lock. */
+  /**
+   * Runs one job now. Returns false when another runner holds its lock. The lock is transaction-scoped
+   * and held by one connection for the whole run, so it is always released (a session lock taken and
+   * released through the pool could land on different connections and leak).
+   */
   async run(name: string, now = new Date()): Promise<boolean> {
     const job = this.jobs.get(name);
     if (!job) throw new Error(`Unknown job ${name}. Known: ${this.names().join(', ') || 'none'}`);
-    const [{ locked }] = await this.prisma.$queryRaw<{ locked: boolean }[]>`
-      SELECT pg_try_advisory_lock(${lockKey(name)}) AS locked`;
-    if (!locked) return false;
-    try {
-      await job.run(now);
-      return true;
-    } finally {
-      await this.prisma.$queryRaw`SELECT pg_advisory_unlock(${lockKey(name)})`;
-    }
+    return this.prisma.$transaction(
+      async (tx) => {
+        const [{ locked }] = await tx.$queryRaw<{ locked: boolean }[]>`
+          SELECT pg_try_advisory_xact_lock(${lockKey(name)}) AS locked`;
+        if (!locked) return false;
+        // The job does its own work on other connections; this one only holds the lock.
+        await job.run(now);
+        return true;
+      },
+      { timeout: 10 * 60_000, maxWait: 10_000 },
+    );
   }
 
   onApplicationBootstrap(): void {
