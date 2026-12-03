@@ -119,6 +119,8 @@ model Ticket {
   linksTo       TicketLink[]   @relation("LinkTo")
 
   @@index([requesterId, submittedAt(sort: Desc)])
+  // Default list sort (-updatedAt): broad lists read the first page off the index (T142).
+  @@index([updatedAt(sort: Desc)])
   @@index([teamId, status, updatedAt(sort: Desc)])
   @@index([assigneeId, status])
   @@index([officeId, status])

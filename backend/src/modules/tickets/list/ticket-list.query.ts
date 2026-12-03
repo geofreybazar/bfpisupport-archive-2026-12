@@ -69,8 +69,7 @@ export class TicketListQueryBuilder {
     if (q.assignee) and.push({ assigneeId: q.assignee === 'none' ? null : q.assignee });
     if (q.needsReassignment !== undefined) and.push({ needsReassignment: q.needsReassignment });
     if (q.from) and.push({ submittedAt: { gte: manilaDayStart(q.from) } });
-    if (q.to)
-      and.push({ submittedAt: { lt: new Date(manilaDayStart(q.to).getTime() + DAY_MS) } });
+    if (q.to) and.push({ submittedAt: { lt: new Date(manilaDayStart(q.to).getTime() + DAY_MS) } });
 
     if (q.q) {
       const ref = q.q.toUpperCase();
@@ -103,7 +102,8 @@ export class TicketListQueryBuilder {
         : { [field]: direction },
       { submittedAt: 'desc' },
     ];
-    const [items, total] = await this.prisma.$transaction([
+    // Page and total in parallel on separate pooled connections, not one transaction (NFR-003).
+    const [items, total] = await Promise.all([
       this.prisma.ticket.findMany({
         where,
         select: rowSelect,

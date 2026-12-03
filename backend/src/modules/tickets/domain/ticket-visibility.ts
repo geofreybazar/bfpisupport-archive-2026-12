@@ -1,4 +1,5 @@
 import type { Role } from '@isupport/shared';
+import { Prisma } from '../../../generated/prisma/client.js';
 import type { Actor } from '../../../common/security/actor.js';
 
 // The one place that decides who sees a ticket (FR-069, R-08, authorization-matrix §2). Every ticket,
@@ -27,6 +28,21 @@ export function ticketVisibilityWhere(actor: Actor): { OR: Clause[] } {
   if (has(actor, OVERSIGHT)) OR.push({ office: { path: { startsWith: actor.officePath } } });
   if (has(actor, ['SYSTEM_OWNER'])) OR.push({ system: { ownerOfficeId: actor.officeId } });
   return { OR };
+}
+
+/** `ticketVisibilityWhere` as SQL over `"Ticket" t`, for aggregates Prisma cannot express. */
+export function ticketVisibilitySql(actor: Actor): Prisma.Sql {
+  const or = [Prisma.sql`t."requesterId" = ${actor.userId}::uuid`];
+  if (actor.teamIds.length) or.push(Prisma.sql`t."teamId" IN (${Prisma.join(actor.teamIds)})`);
+  if (has(actor, OVERSIGHT))
+    or.push(
+      Prisma.sql`t."officeId" IN (SELECT id FROM "Office" WHERE path LIKE ${`${actor.officePath}%`})`,
+    );
+  if (has(actor, ['SYSTEM_OWNER']))
+    or.push(
+      Prisma.sql`t."systemId" IN (SELECT id FROM "InformationSystem" WHERE "ownerOfficeId" = ${actor.officeId})`,
+    );
+  return Prisma.sql`(${Prisma.join(or, ' OR ')})`;
 }
 
 /** Any relation other than being the requester: sees internal notes and the staff projection. */

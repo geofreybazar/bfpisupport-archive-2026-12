@@ -45,7 +45,7 @@ export class TicketsRepository {
         { description: { contains: q.q, mode: 'insensitive' } },
       ];
     }
-    const [items, total] = await this.prisma.$transaction([
+    const [items, total] = await Promise.all([
       this.prisma.ticket.findMany({
         where,
         select: summarySelect,

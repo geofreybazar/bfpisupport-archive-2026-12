@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   AGE_BANDS,
   manilaDate,
+  manilaDayStart,
   myTicketsQuery,
   OPEN_TICKET_STATUSES,
   PRIORITIES,
@@ -18,14 +19,14 @@ import {
   type TeamLeadDashboard,
   type TriageDashboard,
 } from '@isupport/shared';
-import type { Prisma } from '../../generated/prisma/client.js';
+import { Prisma } from '../../generated/prisma/client.js';
 import type { Actor } from '../../common/security/actor.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { ticketVisibilitySql } from '../tickets/domain/ticket-visibility.js';
 import { TicketListQueryBuilder } from '../tickets/list/ticket-list.query.js';
 import { TicketsService } from '../tickets/tickets.service.js';
 
 const ROWS = '10';
-const MINUTE = 60_000;
 
 /**
  * Role dashboards (US8, FR-050, W17–W18). Every count goes through the same code as the list it links
@@ -134,43 +135,41 @@ export class DashboardsService {
   async management(actor: Actor, q: ManagementDashboardQuery): Promise<ManagementDashboard> {
     const { from, to } = periodDates(q.period, manilaDate(new Date()));
     const base: ListQuery = { from, to, ...(q.officeId && { officeId: String(q.officeId) }) };
-    const where = await this.lists.where(actor, ticketListQuery.parse(base));
-    // shortcut: medians and weekly buckets are computed in memory from the period's tickets (a year is
-    // ~15k rows); move to percentile_cont and date_trunc in SQL if volumes grow past that.
-    const [submitted, closed, stillOpen, timings, topSystems, topCategories] = await Promise.all([
-      this.figure(actor, base),
-      this.figure(actor, { ...base, status: 'CLOSED' }),
-      this.figure(actor, { ...base, status: OPEN_TICKET_STATUSES.join(',') }),
-      this.prisma.ticket.findMany({
-        where,
-        select: { submittedAt: true, firstResponseAt: true, resolvedAt: true },
-      }),
-      this.named(actor, base, 'systemId', 8),
-      this.named(actor, base, 'categoryId', 8),
-    ]);
-    const perDay = new Map<string, number>();
-    for (const t of timings) {
-      const day = manilaDate(t.submittedAt);
-      perDay.set(day, (perDay.get(day) ?? 0) + 1);
-    }
+    // Day buckets and medians in SQL: a year is ~60k tickets at the design load (NFR-003, T142).
+    const scope = Prisma.sql`${ticketVisibilitySql(actor)}
+      AND t."submittedAt" >= ${manilaDayStart(from)}
+      AND t."submittedAt" < ${manilaDayStart(shiftDate(to, 1))}
+      ${q.officeId ? Prisma.sql`AND t."officeId" IN (SELECT id FROM "Office" WHERE path LIKE ${`%/${q.officeId}/%`})` : Prisma.empty}`;
+    const minutes = (end: 'firstResponseAt' | 'resolvedAt') =>
+      // floor(x + 0.5) rounds halves up, as Math.round did; percentile_cont skips the nulls.
+      Prisma.sql`floor(percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM t.${Prisma.raw(`"${end}"`)} - t."submittedAt") / 60) + 0.5)::int`;
+    const [submitted, closed, stillOpen, days, [medians], topSystems, topCategories] =
+      await Promise.all([
+        this.figure(actor, base),
+        this.figure(actor, { ...base, status: 'CLOSED' }),
+        this.figure(actor, { ...base, status: OPEN_TICKET_STATUSES.join(',') }),
+        this.prisma.$queryRaw<{ day: string; n: number }[]>`
+          SELECT to_char(t."submittedAt" AT TIME ZONE 'Asia/Manila', 'YYYY-MM-DD') AS day, count(*)::int AS n
+          FROM "Ticket" t WHERE ${scope} GROUP BY 1`,
+        this.prisma.$queryRaw<{ firstResponse: number | null; resolution: number | null }[]>`
+          SELECT ${minutes('firstResponseAt')} AS "firstResponse", ${minutes('resolvedAt')} AS resolution
+          FROM "Ticket" t WHERE ${scope}`,
+        this.named(actor, base, 'systemId', 8),
+        this.named(actor, base, 'categoryId', 8),
+      ]);
+    const perDay = new Map(days.map((d) => [d.day, d.n]));
     const perWeek = weeks(from, to).map((w) => {
       let count = 0;
       for (let d = w.from; d <= w.to; d = shiftDate(d, 1)) count += perDay.get(d) ?? 0;
       return { ...w, figure: { count, listQuery: { ...base, ...w } } };
     });
-    const minutes = (end: 'firstResponseAt' | 'resolvedAt') =>
-      median(
-        timings.flatMap((t) =>
-          t[end] ? [(t[end].getTime() - t.submittedAt.getTime()) / MINUTE] : [],
-        ),
-      );
     return {
       period: { from, to },
       submitted,
       closed,
       stillOpen,
-      medianFirstResponse: { minutes: minutes('firstResponseAt'), listQuery: base },
-      medianResolution: { minutes: minutes('resolvedAt'), listQuery: base },
+      medianFirstResponse: { minutes: medians?.firstResponse ?? null, listQuery: base },
+      medianResolution: { minutes: medians?.resolution ?? null, listQuery: base },
       perWeek,
       topSystems,
       topCategories,
@@ -290,11 +289,4 @@ export function weeks(from: string, to: string): { from: string; to: string }[] 
     start = shiftDate(end, 1);
   }
   return out;
-}
-
-export function median(values: number[]): number | null {
-  if (!values.length) return null;
-  const s = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(s.length / 2);
-  return Math.round(s.length % 2 ? s[mid]! : (s[mid - 1]! + s[mid]!) / 2);
 }

@@ -21,7 +21,7 @@ export class NotificationsController {
     @Query({ schema: listQuery }) q: z.infer<typeof listQuery>,
   ) {
     const where = { userId: actor.userId, ...(q.unread && { readAt: null }) };
-    const [rows, total] = await this.prisma.$transaction([
+    const [rows, total] = await Promise.all([
       this.prisma.notification.findMany({
         where,
         orderBy: { createdAt: 'desc' },

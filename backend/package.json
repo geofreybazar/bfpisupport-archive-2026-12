@@ -14,7 +14,8 @@
     "test:api": "vitest run --config ./vitest.config.api.ts",
     "db:migrate": "prisma migrate dev",
     "db:seed": "npm run build && node dist/cli/seed.js",
-    "jobs:run": "node dist/cli/run-job.js"
+    "jobs:run": "node dist/cli/run-job.js",
+    "perf:seed": "node prisma/perf-seed.ts"
   },
   "dependencies": {
     "@isupport/shared": "*",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { median, periodDates, weeks } from './dashboards.service.js';
+import { periodDates, weeks } from './dashboards.service.js';
 
 describe('periodDates (Manila calendar)', () => {
   it('covers this month, last month across a year end, the quarter and the year', () => {
@@ -31,13 +31,5 @@ describe('weeks', () => {
       { from: '2026-12-14', to: '2026-12-15' },
     ]);
     expect(weeks('2026-12-06', '2026-12-06')).toEqual([{ from: '2026-12-06', to: '2026-12-06' }]);
-  });
-});
-
-describe('median', () => {
-  it('handles empty, odd and even inputs', () => {
-    expect(median([])).toBeNull();
-    expect(median([5, 1, 3])).toBe(3);
-    expect(median([1, 2, 3, 10])).toBe(3);
   });
 });

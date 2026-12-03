@@ -265,7 +265,9 @@ describe('GET /dashboards/management', () => {
     expect(res.body.closed.count).toBe(1);
     expect(res.body.submitted.count).toBe(res.body.closed.count + res.body.stillOpen.count);
     expect(res.body.submitted.count).toBeGreaterThanOrEqual(5);
-    expect(res.body.medianFirstResponse.minutes).toBeGreaterThanOrEqual(0);
+    // Only mineHigh has a first response (1 minute); only mineResolved is resolved (at once).
+    expect(res.body.medianFirstResponse.minutes).toBe(1);
+    expect(res.body.medianResolution.minutes).toBe(0);
     expect(res.body.topSystems.length).toBe(2);
     expect(res.body.perWeek.length).toBeGreaterThan(50);
     await expectCountsMatchLists(management, res.body);
