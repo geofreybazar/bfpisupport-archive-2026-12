@@ -40,3 +40,17 @@ export const useTicket = (ref: string) =>
     queryKey: ticketKey(ref),
     queryFn: async () => (await http.get<TicketDetailRequester>(`/tickets/${ref}`)).data,
   });
+
+/** The staff projection of GET /tickets/:ref (backend toStaffDetail). */
+export interface StaffTicket extends TicketDetailRequester {
+  view: 'staff';
+  team: { id: number; name: string; leadUserId: string | null } | null;
+  assignee: { id: string; name: string } | null;
+  requester: { id: string; name: string; office: string };
+  office: { name: string };
+  needsTriage: boolean;
+  needsReassignment: boolean;
+}
+
+export const isStaffView = (t: TicketDetailRequester | StaffTicket): t is StaffTicket =>
+  'view' in t && t.view === 'staff';

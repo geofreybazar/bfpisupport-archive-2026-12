@@ -551,3 +551,273 @@ export function RejectDialog({ open, onOpenChange, targets, onDone }: Base) {
     </Shell>
   );
 }
+
+/** W3 "Mark resolved": the summary is required and shown to the requester (FR-025). */
+export function ResolveDialog({ open, onOpenChange, targets, onDone }: Base) {
+  const first = targets[0]!;
+  const s = useDialogState(targets, onDone);
+  const [summary, setSummary] = useState('');
+  return (
+    <Shell
+      title={`Mark ${first.referenceNumber} resolved`}
+      description="The requester sees this summary and can confirm or reopen."
+      open={open}
+      onOpenChange={onOpenChange}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (summary.trim().length < 10)
+          return s.setErrors({ resolutionSummary: 'Describe the fix in at least 10 characters.' });
+        void s.run(
+          () =>
+            postAction(`/tickets/${first.referenceNumber}/actions/resolve`, {
+              expectedVersion: s.version,
+              resolutionSummary: summary.trim(),
+            }),
+          () => Promise.resolve([]),
+        );
+      }}
+      submitLabel="Mark resolved"
+      busy={s.busy}
+      error={s.error}
+      changed={s.changed}
+      onReview={s.review}
+    >
+      <FormField
+        name="resolutionSummary"
+        label="What was done"
+        required
+        hint={`${summary.length}/5000`}
+        error={s.errors['resolutionSummary']}
+      >
+        <Textarea
+          rows={5}
+          maxLength={5000}
+          value={summary}
+          onChange={(e) => setSummary(e.target.value)}
+        />
+      </FormField>
+    </Shell>
+  );
+}
+
+/** W13 Reassign: a new team and/or assignee, with a reason. */
+export function ReassignDialog({ open, onOpenChange, targets, onDone }: Base) {
+  const first = targets[0]!;
+  const teams = useAssignable(first.referenceNumber);
+  const s = useDialogState(targets, onDone);
+  const [teamId, setTeamId] = useState('');
+  const [assigneeId, setAssigneeId] = useState('');
+  const [reason, setReason] = useState('');
+  const team = teams.data?.find((t) => String(t.id) === teamId);
+
+  return (
+    <Shell
+      title={`Reassign ${first.referenceNumber}`}
+      open={open}
+      onOpenChange={onOpenChange}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const local: Record<string, string> = {};
+        if (!teamId && !assigneeId) local['teamId'] = 'Choose a new team or assignee.';
+        if (!reason.trim()) local['reason'] = 'Give a reason.';
+        s.setErrors(local);
+        if (Object.keys(local).length) return;
+        void s.run(
+          () =>
+            postAction(`/tickets/${first.referenceNumber}/actions/reassign`, {
+              expectedVersion: s.version,
+              ...(teamId && { teamId: Number(teamId) }),
+              ...(assigneeId && { assigneeId: assigneeId === 'none' ? null : assigneeId }),
+              reason: reason.trim(),
+            }),
+          () => Promise.resolve([]),
+        );
+      }}
+      submitLabel="Reassign"
+      busy={s.busy}
+      error={s.error}
+      changed={s.changed}
+      onReview={s.review}
+    >
+      <FormField name="teamId" label="Team" error={s.errors['teamId']}>
+        <NativeSelect
+          value={teamId}
+          onChange={(e) => {
+            setTeamId(e.target.value);
+            setAssigneeId('');
+          }}
+        >
+          <option value="">Keep the current team</option>
+          {teams.data?.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.name} (Tier {t.tier})
+            </option>
+          ))}
+        </NativeSelect>
+      </FormField>
+      <FormField
+        name="assigneeId"
+        label="Assignee"
+        hint="Numbers are open tickets."
+        error={s.errors['assigneeId']}
+      >
+        <NativeSelect value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)}>
+          <option value="">{teamId ? 'Anyone in the team' : 'Keep the current assignee'}</option>
+          {!teamId && <option value="none">Nobody (back to the team queue)</option>}
+          {(team ?? teams.data?.find((t) => t.members.length))?.members.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.name} ({m.openCount}){m.isLead ? ' · Team Lead' : ''}
+            </option>
+          ))}
+        </NativeSelect>
+      </FormField>
+      <FormField
+        name="reason"
+        label="Reason"
+        required
+        hint={`${reason.length}/1000`}
+        error={s.errors['reason']}
+      >
+        <Input value={reason} maxLength={1000} onChange={(e) => setReason(e.target.value)} />
+      </FormField>
+    </Shell>
+  );
+}
+
+/** W13 Escalate: at least one of a higher priority, a higher-tier team or the Team Lead. */
+export function EscalateDialog({ open, onOpenChange, targets, onDone }: Base) {
+  const first = targets[0]!;
+  const teams = useAssignable(first.referenceNumber);
+  const s = useDialogState(targets, onDone);
+  const current = first.priority ? PRIORITIES.indexOf(first.priority) : -1;
+  const higher = PRIORITIES.filter((_, i) => i > current);
+  const [priority, setPriority] = useState<Priority | ''>('');
+  const [teamId, setTeamId] = useState('');
+  const [toLead, setToLead] = useState(false);
+  const [reason, setReason] = useState('');
+
+  return (
+    <Shell
+      title={`Escalate ${first.referenceNumber}`}
+      open={open}
+      onOpenChange={onOpenChange}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const local: Record<string, string> = {};
+        if (!priority && !teamId && !toLead) local['priority'] = 'Choose at least one.';
+        if (!reason.trim()) local['reason'] = 'Give a reason.';
+        s.setErrors(local);
+        if (Object.keys(local).length) return;
+        void s.run(
+          () =>
+            postAction(`/tickets/${first.referenceNumber}/actions/escalate`, {
+              expectedVersion: s.version,
+              reason: reason.trim(),
+              ...(priority && { priority }),
+              ...(teamId && { teamId: Number(teamId) }),
+              ...(toLead && { toLead: true }),
+            }),
+          () => Promise.resolve([]),
+        );
+      }}
+      submitLabel="Escalate"
+      busy={s.busy}
+      error={s.error}
+      changed={s.changed}
+      onReview={s.review}
+    >
+      <fieldset id="field-priority" tabIndex={-1} className="space-y-3">
+        <legend className="font-medium">Choose at least one</legend>
+        <FormField name="escalatePriority" label="Raise priority to">
+          <NativeSelect
+            value={priority}
+            onChange={(e) => setPriority(e.target.value as Priority | '')}
+          >
+            <option value="">Keep the priority</option>
+            {higher.map((p) => (
+              <option key={p} value={p}>
+                {PRIORITY_META[p].label}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
+        <FormField name="escalateTeam" label="Move to a higher tier">
+          <NativeSelect value={teamId} onChange={(e) => setTeamId(e.target.value)}>
+            <option value="">Keep the team</option>
+            {teams.data
+              ?.filter((t) => t.tier > 1)
+              .map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name} (Tier {t.tier})
+                </option>
+              ))}
+          </NativeSelect>
+        </FormField>
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={toLead}
+            onChange={(e) => setToLead(e.target.checked)}
+            className="size-4 accent-navy-700"
+          />
+          Ask the Team Lead to take over
+        </label>
+        {s.errors['priority'] && <p className="text-danger-700">{s.errors['priority']}</p>}
+      </fieldset>
+      <FormField name="reason" label="Reason" required error={s.errors['reason']}>
+        <Input value={reason} maxLength={1000} onChange={(e) => setReason(e.target.value)} />
+      </FormField>
+    </Shell>
+  );
+}
+
+/** Redaction (FR-034, R-18): what to remove, and why. Cannot be undone. */
+export function RedactDialog({
+  open,
+  onOpenChange,
+  targets,
+  onDone,
+  what,
+}: Base & {
+  what: { target: 'description' | 'message' | 'attachment'; id?: string; label: string };
+}) {
+  const first = targets[0]!;
+  const s = useDialogState(targets, onDone);
+  const [reason, setReason] = useState('');
+  return (
+    <Shell
+      title={`Remove ${what.label}?`}
+      description="The content is replaced with a note that support removed it. This cannot be undone. The history records that it was removed and why, not what it said."
+      open={open}
+      onOpenChange={onOpenChange}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!reason.trim()) return s.setErrors({ reason: 'Give a reason.' });
+        void s.run(
+          () =>
+            postAction(`/tickets/${first.referenceNumber}/redactions`, {
+              target: what.target,
+              ...(what.id && { targetId: what.id }),
+              reason: reason.trim(),
+            }),
+          () => Promise.resolve([]),
+        );
+      }}
+      submitLabel="Remove content"
+      danger
+      busy={s.busy}
+      error={s.error}
+      changed={false}
+      onReview={s.review}
+    >
+      <FormField name="reason" label="Reason" required error={s.errors['reason']}>
+        <Input
+          value={reason}
+          maxLength={1000}
+          placeholder="Contains a password"
+          onChange={(e) => setReason(e.target.value)}
+        />
+      </FormField>
+    </Shell>
+  );
+}

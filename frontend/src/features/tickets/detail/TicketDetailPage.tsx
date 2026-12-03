@@ -25,7 +25,8 @@ import { errorsFrom, toSummary } from '@/features/auth/pages/form-errors';
 import { NotFoundPage } from '@/pages/system/SystemPages';
 import { ApiClientError } from '@/service/http';
 import { formatSize } from '@/components/common/file-rules';
-import { ticketKey, useTicket } from '../api';
+import { isStaffView, ticketKey, useTicket } from '../api';
+import { StaffDetail } from './staff/StaffDetail';
 import { eventText } from '../timeline-text';
 
 const CLOSED = ['CLOSED', 'REJECTED'];
@@ -71,7 +72,7 @@ export function TicketDetailPage() {
       data={ticket.data}
       onRetry={() => void ticket.refetch()}
     >
-      {(t) => <Detail t={t} />}
+      {(t) => (isStaffView(t) ? <StaffDetail t={t} /> : <Detail t={t} />)}
     </DataView>
   );
 }

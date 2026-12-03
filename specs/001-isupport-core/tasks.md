@@ -244,8 +244,8 @@ beside the files they test (`*.spec.ts`). Relative imports use `.js` suffixes (E
 - [X] T106 [US3] Implement staff messages: internal note or public reply chosen by permission, attachments, an automatic `resume` on a requester reply via a guarded update, and `firstResponseAt` on the first staff public reply, in `backend/src/modules/tickets/messages.service.ts` *(FR-009, FR-033, FR-041)*
 - [X] T107 [US3] Implement redaction (description, message or attachment; storage deletion; event plus audit; allowed on closed and rejected tickets) in `backend/src/modules/workflow/redaction.service.ts` *(FR-034, R-18)*
 - [X] T108 [US3] Implement `GET /tickets/:ref/assignable` (the in-scope teams and their active members) in `backend/src/modules/workflow/workflow.controller.ts` *(FR-022)*
-- [ ] T109 [US3] Frontend S06 staff ticket detail per W3: two columns, the timeline with amber internal notes, a composer starting in Internal note, the "Wait for the requester's reply" toggle, a Mark resolved dialog requiring a summary, a side panel (priority, team, assignee, reassign and escalate dialogs from T092), a redact action with confirmation, and 409 handling, in `frontend/src/features/tickets/detail/staff/` *(FR-022, FR-025, FR-041, FR-082)*
-- [ ] T110 [US3] E2E: the work loop with a visibility check from both views, plus two-session concurrent assignment conflicting, in `e2e/tests/work-loop.spec.ts` *(quickstart V6, V8, constitution §V)*
+- [X] T109 [US3] Frontend S06 staff ticket detail per W3: two columns, the timeline with amber internal notes, a composer starting in Internal note, the "Wait for the requester's reply" toggle, a Mark resolved dialog requiring a summary, a side panel (priority, team, assignee, reassign and escalate dialogs from T092), a redact action with confirmation, and 409 handling, in `frontend/src/features/tickets/detail/staff/` *(FR-022, FR-025, FR-041, FR-082)*
+- [X] T110 [US3] E2E: the work loop with a visibility check from both views, plus two-session concurrent assignment conflicting, in `e2e/tests/work-loop.spec.ts` *(quickstart V6, V8, constitution §V)*
 
 ---
 
