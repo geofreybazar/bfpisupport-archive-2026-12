@@ -13,6 +13,7 @@ import { env } from './config/env.js';
 import { HealthController } from './health.controller.js';
 import { AttachmentsModule } from './modules/attachments/attachments.module.js';
 import { AuditModule } from './modules/audit/audit.module.js';
+import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
 import { JobsModule } from './modules/jobs/jobs.module.js';
@@ -41,6 +42,7 @@ const spaDir = resolve(import.meta.dirname, '../../frontend/dist');
     SettingsModule,
     IdentityModule,
     JobsModule,
+    NotificationsModule,
     OrganizationModule,
     CatalogModule,
     AuditModule,

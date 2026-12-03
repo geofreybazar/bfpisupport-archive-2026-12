@@ -22,6 +22,7 @@ import type { Actor } from '../../common/security/actor.js';
 import type { AuditContext } from '../../common/security/audit-context.js';
 import { PrismaService, type Tx } from '../../prisma/prisma.service.js';
 import { recordAudit } from '../audit/audit.writer.js';
+import { NotificationsService, type TicketNotice } from '../notifications/notifications.service.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { toStaffDetail } from '../tickets/domain/ticket-projections.js';
 import { canSeeTicket } from '../tickets/domain/ticket-visibility.js';
@@ -38,6 +39,8 @@ interface Change {
   after: Record<string, unknown>;
   /** Extra writes in the same transaction (links, events on other tickets). */
   also?: (tx: Tx) => Promise<void>;
+  /** Notifications to emit after the change (contracts/notification-events.md). */
+  notify?: Omit<TicketNotice, 'ticketId' | 'actorId' | 'dedupeKey'>[];
 }
 
 /** Triage and assignment actions (US2, FR-020–FR-024, R-13, R-14). */
@@ -48,6 +51,7 @@ export class WorkflowService {
     private readonly tickets: TicketsRepository,
     private readonly repo: WorkflowRepository,
     private readonly settings: SettingsService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** Visible or 404 (FR-063): checked before anything that could reveal the ticket's state. */
@@ -108,7 +112,15 @@ export class WorkflowService {
       before: { status: t.status, version: t.version },
       after: { ...change.after, status: next, version: t.version + 1 },
     });
-    // Outbox hook point: US5 (T1xx) writes assignment, routing and rejection notifications here.
+    await this.notifications.emit(
+      tx,
+      (change.notify ?? []).map((n) => ({
+        ...n,
+        ticketId: t.id,
+        actorId: actor.userId,
+        dedupeKey: `${action}:${t.id}:${t.version + 1}:${n.type}`,
+      })),
+    );
   }
 
   private async single(
@@ -158,6 +170,7 @@ export class WorkflowService {
       ],
       audit: 'TICKET_ASSIGNED',
       after: { teamId, assigneeId, priority },
+      notify: [{ type: 'TICKET_ASSIGNED' }, { type: 'TICKET_STATUS_CHANGED' }],
     };
   }
 
@@ -259,6 +272,7 @@ export class WorkflowService {
           },
         ],
         audit: 'TICKET_REJECTED',
+        notify: [{ type: 'TICKET_STATUS_CHANGED' }],
         after: { reason: input.reason, duplicateOf: original?.referenceNumber ?? null },
         also: original
           ? async (tx) => {
@@ -414,6 +428,7 @@ export class WorkflowService {
       events: [{ type: 'STATUS_CHANGED', visibleToRequester: true }],
       audit: 'TICKET_STARTED',
       after: {},
+      notify: [{ type: 'TICKET_STATUS_CHANGED' }],
     }));
   }
 
@@ -423,6 +438,7 @@ export class WorkflowService {
       events: [{ type: 'STATUS_CHANGED', visibleToRequester: true }],
       audit: 'TICKET_AWAITING_REQUESTER',
       after: {},
+      notify: [{ type: 'TICKET_STATUS_CHANGED' }],
       // The question is posted as a public reply (data-model § State transitions).
       also: async (tx) => {
         const m = await tx.message.create({
@@ -452,6 +468,7 @@ export class WorkflowService {
       events: [{ type: 'STATUS_CHANGED', visibleToRequester: true }],
       audit: 'TICKET_RESUMED',
       after: {},
+      notify: [{ type: 'TICKET_STATUS_CHANGED' }],
     }));
   }
 
@@ -465,6 +482,7 @@ export class WorkflowService {
       events: [{ type: 'STATUS_CHANGED', visibleToRequester: true }],
       audit: 'TICKET_RESOLVED',
       after: { resolutionSummary: input.resolutionSummary },
+      notify: [{ type: 'TICKET_RESOLVED' }],
     }));
   }
 
@@ -505,6 +523,12 @@ export class WorkflowService {
         ],
         audit: 'TICKET_REASSIGNED',
         after: { teamId: team.id, assigneeId, reason: input.reason },
+        notify: [
+          { type: 'TICKET_ASSIGNED' },
+          ...(t.assigneeId && t.assigneeId !== assigneeId
+            ? [{ type: 'TICKET_REASSIGNED_AWAY' as const, previousAssigneeId: t.assigneeId }]
+            : []),
+        ],
       };
     });
   }
@@ -548,6 +572,7 @@ export class WorkflowService {
         ],
         audit: 'TICKET_ESCALATED',
         after: { reason: input.reason, ...data },
+        notify: [{ type: 'TICKET_ESCALATED', newTeamId: input.teamId ?? null }],
       };
     });
   }
@@ -579,6 +604,7 @@ export class WorkflowService {
         events: [{ type: 'REOPENED', data: { reason: input.reason }, visibleToRequester: true }],
         audit: 'TICKET_REOPENED',
         after: { reason: input.reason, reopenCount: t.reopenCount + 1 },
+        notify: [{ type: 'TICKET_REOPENED' }],
       };
     });
   }

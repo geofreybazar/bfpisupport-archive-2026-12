@@ -277,21 +277,21 @@ beside the files they test (`*.spec.ts`). Relative imports use `.js` suffixes (E
 
 ### Design gate
 
-- [ ] T117 [US5] 🎨 DESIGN GATE: draw the notification bell dropdown and the S08 notification centre, plus the email template layout (minimal content), as W15 in `docs/ux/wireframes.md`, then get **PO approval** *(constitution §VI)*
+- [X] T117 [US5] 🎨 DESIGN GATE: draw the notification bell dropdown and the S08 notification centre, plus the email template layout (minimal content), as W15 in `docs/ux/wireframes.md`, then get **PO approval** *(constitution §VI)*
 
 ### Tests (write first)
 
-- [ ] T118 [P] [US5] Unit tests for `resolveRecipients`, covering every row of contracts/notification-events.md: the actor excluded, inactive users excluded, internal notes never reaching the requester, de-duplication, in `backend/src/modules/notifications/domain/resolve-recipients.spec.ts` *(FR-040–FR-042)*
-- [ ] T119 [P] [US5] Unit tests for the email payload builder (only the allow-listed fields; no subject, description or body), in `backend/src/modules/notifications/domain/email-payload.spec.ts` *(FR-042)*
-- [ ] T120 [P] [US5] API and job tests: in-app rows created in the same transaction; `/notifications` only for oneself; another user's notification id returning 404; mark read and read-all; with SMTP down the action still succeeds and the email retries with backoff, is sent exactly once after recovery, and expires once stale, in `backend/test/api/notifications/notifications.api.spec.ts` *(FR-043, FR-044, US5 scenarios 1–3)*
+- [X] T118 [P] [US5] Unit tests for `resolveRecipients`, covering every row of contracts/notification-events.md: the actor excluded, inactive users excluded, internal notes never reaching the requester, de-duplication, in `backend/src/modules/notifications/domain/resolve-recipients.spec.ts` *(FR-040–FR-042)*
+- [X] T119 [P] [US5] Unit tests for the email payload builder (only the allow-listed fields; no subject, description or body), in `backend/src/modules/notifications/domain/email-payload.spec.ts` *(FR-042)*
+- [X] T120 [P] [US5] API and job tests: in-app rows created in the same transaction; `/notifications` only for oneself; another user's notification id returning 404; mark read and read-all; with SMTP down the action still succeeds and the email retries with backoff, is sent exactly once after recovery, and expires once stale, in `backend/test/api/notifications/notifications.api.spec.ts` *(FR-043, FR-044, US5 scenarios 1–3)*
 
 ### Implementation
 
-- [ ] T121 [P] [US5] Create the `Notification` and `EmailOutbox` models and migration `0004_notifications`, per DM:Notification and DM:EmailOutbox.status with their unique and index definitions, in `backend/prisma/models/notifications.prisma` *(FR-040, R-12)*
-- [ ] T122 [US5] Implement `resolveRecipients` and `buildEmailPayload` in `backend/src/modules/notifications/domain/` (to pass T118 and T119) *(FR-040–FR-042)*
-- [ ] T123 [US5] Implement `NotificationsService.emit(tx, event)`, which writes the in-app rows and outbox rows inside the caller's transaction, and wire it into every hook point in the tickets, workflow, jobs and users services, removing the T066/T060 temporary-password `shortcut:`, in `backend/src/modules/notifications/notifications.service.ts` *(FR-040, FR-043, R-12)*
-- [ ] T124 [US5] Implement the outbox worker (nodemailer SMTP transport, every 30 s plus a post-commit nudge, `SKIP LOCKED`, the backoff schedule, a rate cap per minute, expiry) and the plain-text and HTML templates, in `backend/src/modules/notifications/outbox/` *(FR-043, R-12, edge case: notification backlog)*
-- [ ] T125 [US5] Implement `/notifications`, `/notifications/unread-count`, `/:id/read` and `/read-all` in `backend/src/modules/notifications/notifications.controller.ts` *(FR-044)*
+- [X] T121 [P] [US5] Create the `Notification` and `EmailOutbox` models and migration `0004_notifications`, per DM:Notification and DM:EmailOutbox.status with their unique and index definitions, in `backend/prisma/models/notifications.prisma` *(FR-040, R-12)*
+- [X] T122 [US5] Implement `resolveRecipients` and `buildEmailPayload` in `backend/src/modules/notifications/domain/` (to pass T118 and T119) *(FR-040–FR-042)*
+- [X] T123 [US5] Implement `NotificationsService.emit(tx, event)`, which writes the in-app rows and outbox rows inside the caller's transaction, and wire it into every hook point in the tickets, workflow, jobs and users services, removing the T066/T060 temporary-password `shortcut:`, in `backend/src/modules/notifications/notifications.service.ts` *(FR-040, FR-043, R-12)*
+- [X] T124 [US5] Implement the outbox worker (nodemailer SMTP transport, every 30 s plus a post-commit nudge, `SKIP LOCKED`, the backoff schedule, a rate cap per minute, expiry) and the plain-text and HTML templates, in `backend/src/modules/notifications/outbox/` *(FR-043, R-12, edge case: notification backlog)*
+- [X] T125 [US5] Implement `/notifications`, `/notifications/unread-count`, `/:id/read` and `/read-all` in `backend/src/modules/notifications/notifications.controller.ts` *(FR-044)*
 - [ ] T126 [US5] Frontend: the notification bell polling every 60 s with the latest 10 and Mark all read, and the S08 centre page, in `frontend/src/features/notifications/` (depends on T117) *(FR-044, IA §2.3)*
 - [ ] T127 [US5] E2E: a staff reply notifies the requester in-app and in Mailpit; an internal note produces nothing for the requester; stopping and restarting Mailpit delivers the email exactly once, in `e2e/tests/notifications.spec.ts` *(quickstart V9)*
 

@@ -1,0 +1,73 @@
+// Notifications (data-model §4, R-12). The enum mirrors NOTIFICATION_TYPES in shared/src/enums.ts.
+enum NotificationType {
+  TICKET_RECEIVED
+  TICKET_ROUTED_TO_TEAM
+  TICKET_NEEDS_TRIAGE
+  TICKET_ASSIGNED
+  TICKET_REASSIGNED_AWAY
+  TICKET_STATUS_CHANGED
+  TICKET_PUBLIC_REPLY
+  TICKET_REQUESTER_REPLY
+  TICKET_RESOLVED
+  TICKET_REOPENED
+  TICKET_ESCALATED
+  TICKET_PENDING_REMINDER
+  TICKET_AUTO_CLOSED
+  ASSIGNMENTS_NEED_REASSIGNMENT
+  ACCOUNT_PASSWORD_SET_LINK
+  ACCOUNT_PASSWORD_RESET_LINK
+  ACCOUNT_PASSWORD_CHANGED
+  ACCOUNT_LOCKED
+}
+
+enum OutboxStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+  EXPIRED
+}
+
+// In-app rows, written in the same transaction as the change (FR-043). One per person per event:
+// `dedupeKey` is the TicketEvent id, or a key such as "reminder:<ticket>:<pendingSince>".
+model Notification {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  userId    String           @db.Uuid
+  user      User             @relation(fields: [userId], references: [id])
+  ticketId  String?          @db.Uuid
+  ticket    Ticket?          @relation(fields: [ticketId], references: [id])
+  dedupeKey String           @db.VarChar(120)
+  type      NotificationType
+  // Pre-rendered and minimal: the reference and the event label, never ticket content (FR-042).
+  title     String           @db.VarChar(200)
+  readAt    DateTime?        @db.Timestamptz
+  createdAt DateTime         @default(now()) @db.Timestamptz
+
+  email EmailOutbox?
+
+  @@unique([dedupeKey, userId])
+  @@index([userId, readAt, createdAt(sort: Desc)])
+}
+
+// Transactional outbox (R-12): a worker sends these with backoff; a failure never blocks the change.
+model EmailOutbox {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  notificationId String?          @unique @db.Uuid
+  notification   Notification?    @relation(fields: [notificationId], references: [id])
+  toUserId       String           @db.Uuid
+  type           NotificationType
+  dedupeKey      String           @db.VarChar(120)
+  // Allow-listed fields only (FR-042), or for account emails the one-time link.
+  payload        Json
+  // Emails about a ticket expire once it closes; account emails do not.
+  ticketId       String?          @db.Uuid
+  status         OutboxStatus     @default(PENDING)
+  attempts       Int              @default(0)
+  nextAttemptAt  DateTime         @default(now()) @db.Timestamptz
+  lastError      String?          @db.VarChar(300)
+  sentAt         DateTime?        @db.Timestamptz
+  createdAt      DateTime         @default(now()) @db.Timestamptz
+
+  @@unique([type, toUserId, dedupeKey])
+  @@index([status, nextAttemptAt])
+}

@@ -44,6 +44,7 @@ model User {
   messages         Message[]         @relation("MessageAuthor")
   uploads          Attachment[]      @relation("AttachmentUploader")
   ticketEvents     TicketEvent[]     @relation("TicketEventActor")
+  notifications    Notification[]
 
   @@index([officeId])
 }

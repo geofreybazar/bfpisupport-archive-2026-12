@@ -80,4 +80,4 @@ the feature that implements them, before coding, per constitution §VI.
 | 5 | **Single-page** New ticket form, in 3 sections | Decided (PO decision 2026-11-23) |
 | 6 | Wireframes **W8–W12** (S01 sign-in/MFA/reset, S09 profile, S11 office tree, S12 teams/systems/categories, S13 settings), task T049 | Decided (PO decision 2026-12-01) |
 | 7 | Wireframes **W13–W14** (assign, reassign, escalate, reclassify, reject or duplicate dialogs; triage bulk bar and per-item results; "This ticket changed"), task T092. The reject note is required for "Other"; the assignee list shows open-ticket counts | Decided (PO decision 2026-12-03) |
-| 8 | Wireframe **W15** (notification bell, notification centre S08, minimal email layout), task T117 | **Awaiting PO approval** |
+| 8 | Wireframe **W15** (notification bell, notification centre S08, minimal email layout), task T117 | Decided (PO decision 2026-12-03) |

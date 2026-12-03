@@ -7,7 +7,8 @@
 | **Code** | `backend/src/modules/notifications/domain/resolve-recipients.ts` (pure function, unit-tested) |
 
 **Rules that apply to every event:**
-- The actor is never a recipient (FR-042).
+- The actor is never a recipient (FR-042), except for receipts they asked for: `TICKET_RECEIVED` (the
+  submission receipt with the reference number, quickstart V1) and `ACCOUNT_*` emails.
 - Users with status `DEACTIVATED` are dropped.
 - The requester never receives anything triggered by an internal note (FR-041).
 - Recipients are de-duplicated: one notification per user per event.

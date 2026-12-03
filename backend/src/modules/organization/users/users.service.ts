@@ -6,9 +6,11 @@ import type { Actor } from '../../../common/security/actor.js';
 import type { AuditContext } from '../../../common/security/audit-context.js';
 import { PrismaService, type Tx } from '../../../prisma/prisma.service.js';
 import { auditChanges, auditSnapshot, recordAudit } from '../../audit/audit.writer.js';
+import { AccountMailer } from '../../identity/account-mailer.js';
 import { IdentityProvider } from '../../identity/identity-provider.js';
 import { PasswordTokenService } from '../../identity/password-token.service.js';
 import { SessionRepository } from '../../identity/session.repository.js';
+import { NotificationsService } from '../../notifications/notifications.service.js';
 import { isInScope } from '../domain/office-scope.js';
 import { UsersRepository, type UserRow } from './users.repository.js';
 
@@ -52,6 +54,8 @@ export class UsersService {
     private readonly identity: IdentityProvider,
     private readonly tokens: PasswordTokenService,
     private readonly sessions: SessionRepository,
+    private readonly mailer: AccountMailer,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async list(actor: Actor, q: string | undefined, page: number, pageSize: number) {
@@ -99,9 +103,17 @@ export class UsersService {
         roles: withRequester(input.roles),
         passwordHash,
       });
-      // shortcut: the INITIAL_SET link is emailed once the outbox lands (T123/T124); until then the admin
-      // uses reset-password to hand over a temporary password (PO-5 fallback).
-      await this.tokens.issue(tx, user.id, 'INITIAL_SET');
+      // The user sets their own password through an emailed link (R-19); reset-password with a
+      // temporary password stays as the PO-5 fallback for people without email access.
+      const token = await this.tokens.issue(tx, user.id, 'INITIAL_SET');
+      await this.mailer.send(
+        {
+          toUserId: user.id,
+          template: 'PASSWORD_SET_LINK',
+          link: this.mailer.linkFor(`/reset-password/${token}`),
+        },
+        tx,
+      );
       await recordAudit(tx, {
         ...ctx,
         action: 'USER_CREATED',
@@ -181,6 +193,21 @@ export class UsersService {
         deactivatedAt: new Date(),
       });
       await this.endAccess(tx, ctx, id);
+      // US6 scenario 2: their open tickets need a new owner; tell each affected team's lead.
+      const open = await tx.ticket.findMany({
+        where: { assigneeId: id, status: { notIn: ['CLOSED', 'REJECTED'] } },
+        select: { team: { select: { leadUserId: true } } },
+      });
+      if (open.length) {
+        await tx.ticket.updateMany({
+          where: { assigneeId: id, status: { notIn: ['CLOSED', 'REJECTED'] } },
+          data: { needsReassignment: true },
+        });
+        const leads = [
+          ...new Set(open.map((t) => t.team?.leadUserId).filter((l): l is string => !!l)),
+        ];
+        await this.notifications.assignmentsNeedReassignment(tx, actor.userId, id, leads);
+      }
       await recordAudit(tx, {
         ...ctx,
         action: 'USER_DEACTIVATED',

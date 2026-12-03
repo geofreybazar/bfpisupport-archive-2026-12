@@ -479,7 +479,7 @@ State transitions).
 Shown inside the open dialog; **Review the latest** reloads the ticket and keeps the dialog's inputs so
 the user can decide whether to try again. Nothing is overwritten silently (edge case: concurrent edits).
 
-## W15. Notification bell, notification centre (S08) and email layout · awaiting PO approval (T117)
+## W15. Notification bell, notification centre (S08) and email layout · approved by PO 2026-12-03 (T117)
 
 **a. Bell** (top bar, every page; polls every 60 s)
 ```

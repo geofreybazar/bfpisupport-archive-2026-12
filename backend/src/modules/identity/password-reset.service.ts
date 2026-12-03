@@ -5,6 +5,7 @@ import { ApiError } from '../../common/errors/api-error.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { recordAudit } from '../audit/audit.writer.js';
 import { AccountMailer } from './account-mailer.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { IdentityProvider } from './identity-provider.js';
 import { PasswordTokenService } from './password-token.service.js';
 import { SessionRepository } from './session.repository.js';
@@ -22,6 +23,7 @@ export class PasswordResetService {
     private readonly identity: IdentityProvider,
     private readonly sessions: SessionRepository,
     private readonly mailer: AccountMailer,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** Always resolves the same way, so the response never reveals whether the account exists. */
@@ -53,7 +55,7 @@ export class PasswordResetService {
       });
       return t;
     });
-    this.mailer.send({
+    await this.mailer.send({
       toUserId: user.id,
       template: 'PASSWORD_RESET_LINK',
       link: this.mailer.linkFor(`/reset-password/${token}`),
@@ -106,6 +108,11 @@ export class PasswordResetService {
         requestId: req.requestId ?? 'unknown',
         ipAddress: req.ip ?? null,
         after: { via: used.purpose },
+      });
+      await this.notifications.account(tx, {
+        type: 'ACCOUNT_PASSWORD_CHANGED',
+        userId: used.userId,
+        dedupeKey: `changed:${used.userId}:${Date.now()}`,
       });
     });
   }

@@ -225,7 +225,7 @@ export class UserImportService {
       });
     }
     for (const l of links) {
-      this.mailer.send({
+      await this.mailer.send({
         toUserId: l.userId,
         template: 'PASSWORD_SET_LINK',
         link: this.mailer.linkFor(`/reset-password/${l.token}`),

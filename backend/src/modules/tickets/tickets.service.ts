@@ -12,6 +12,7 @@ import type { AuditContext } from '../../common/security/audit-context.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AttachmentsService } from '../attachments/attachments.service.js';
 import { recordAudit } from '../audit/audit.writer.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { nextReferenceNumber } from './domain/reference-number.js';
 import {
@@ -44,6 +45,7 @@ export class TicketsService {
     private readonly repo: TicketsRepository,
     private readonly settings: SettingsService,
     private readonly attachments: AttachmentsService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async create(
@@ -146,7 +148,20 @@ export class TicketsService {
             needsTriage: ticket.needsTriage,
           },
         });
-        // Outbox hook point: US5 (T1xx) writes TICKET_RECEIVED and the routing notifications here.
+        await this.notifications.emit(tx, [
+          {
+            type: 'TICKET_RECEIVED',
+            ticketId: ticket.id,
+            dedupeKey: `submitted:${ticket.id}`,
+            actorId: actor.userId,
+          },
+          {
+            type: team ? 'TICKET_ROUTED_TO_TEAM' : 'TICKET_NEEDS_TRIAGE',
+            ticketId: ticket.id,
+            dedupeKey: `routed:${ticket.id}`,
+            actorId: actor.userId,
+          },
+        ]);
         if (idempotencyKey)
           await this.repo.saveIdempotencyKey(tx, actor.userId, idempotencyKey, ticket.id);
         return created({ ...ticket, team });

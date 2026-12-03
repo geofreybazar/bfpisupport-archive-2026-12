@@ -3,6 +3,7 @@ import type { TicketStatus } from '@isupport/shared';
 import { PrismaService, type Tx } from '../../../prisma/prisma.service.js';
 import { recordAudit } from '../../audit/audit.writer.js';
 import { JobRunner } from '../../jobs/job-runner.js';
+import { NotificationsService } from '../../notifications/notifications.service.js';
 import { SettingsService } from '../../settings/settings.service.js';
 
 const DAY = 86_400_000;
@@ -20,6 +21,7 @@ export class AutoCloseJob implements OnModuleInit {
     private readonly prisma: PrismaService,
     private readonly settings: SettingsService,
     private readonly runner: JobRunner,
+    private readonly notifications: NotificationsService,
   ) {}
 
   onModuleInit(): void {
@@ -45,11 +47,20 @@ export class AutoCloseJob implements OnModuleInit {
       'pendingSince',
       remindBefore,
       async (tx, id) => {
-        await tx.ticket.updateMany({
+        const { count } = await tx.ticket.updateMany({
           where: { id, status: 'PENDING_USER_RESPONSE', pendingReminderSentAt: null },
           data: { pendingReminderSentAt: now },
         });
-        // Outbox hook point: US5 writes TICKET_PENDING_REMINDER for the requester here.
+        if (count) {
+          await this.notifications.emit(tx, [
+            {
+              type: 'TICKET_PENDING_REMINDER',
+              ticketId: id,
+              dedupeKey: `reminder:${id}:${now.toISOString()}`,
+              actorId: null,
+            },
+          ]);
+        }
       },
       true,
     );
@@ -121,6 +132,8 @@ export class AutoCloseJob implements OnModuleInit {
       officeId: t.officeId,
       after: { status: 'CLOSED', closedBy },
     });
-    // Outbox hook point: US5 writes TICKET_AUTO_CLOSED for the requester here.
+    await this.notifications.emit(tx, [
+      { type: 'TICKET_AUTO_CLOSED', ticketId: id, dedupeKey: `autoclose:${id}`, actorId: null },
+    ]);
   }
 }

@@ -5,6 +5,7 @@ import type { Request, Response } from 'express';
 import { ApiError } from '../../common/errors/api-error.js';
 import type { Actor } from '../../common/security/actor.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { recordAudit } from '../audit/audit.writer.js';
 import { IdentityProvider } from './identity-provider.js';
 import { SessionRepository } from './session.repository.js';
@@ -24,6 +25,7 @@ export class AuthService {
     private readonly sessions: SessionService,
     private readonly sessionRepo: SessionRepository,
     private readonly mfa: MfaService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async signIn(
@@ -52,6 +54,12 @@ export class AuthService {
             action: 'AUTH_LOCKED',
             targetType: 'User',
             targetId: result.userId,
+          });
+          // Tell the holder: a lockout they did not cause is a warning sign (FR-065a).
+          await this.notifications.account(tx, {
+            type: 'ACCOUNT_LOCKED',
+            userId: result.userId,
+            dedupeKey: `locked:${result.userId}:${Date.now()}`,
           });
         }
       });
@@ -155,6 +163,11 @@ export class AuthService {
         targetType: 'User',
         targetId: actor.userId,
         officeId: actor.officeId,
+      });
+      await this.notifications.account(tx, {
+        type: 'ACCOUNT_PASSWORD_CHANGED',
+        userId: actor.userId,
+        dedupeKey: `changed:${actor.userId}:${Date.now()}`,
       });
     });
   }

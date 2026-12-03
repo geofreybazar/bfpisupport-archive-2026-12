@@ -4,6 +4,7 @@ import { ApiError, forbidden } from '../../common/errors/api-error.js';
 import type { Actor } from '../../common/security/actor.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AttachmentsService } from '../attachments/attachments.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { actorRelations, type Relation } from '../workflow/domain/transitions.js';
 import { toTimeline } from './domain/ticket-projections.js';
 import { TicketsRepository } from './tickets.repository.js';
@@ -24,6 +25,7 @@ export class MessagesService {
     private readonly tickets: TicketsService,
     private readonly repo: TicketsRepository,
     private readonly attachments: AttachmentsService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async add(actor: Actor, referenceNumber: string, input: AddMessageInput) {
@@ -95,7 +97,17 @@ export class MessagesService {
           data: { firstResponseAt: now },
         });
       }
-      // Outbox hook point: US5 notifies the other side (never the requester for a note, FR-041).
+      // The other side hears of a public reply; an internal note notifies nobody (FR-041).
+      if (input.kind === 'PUBLIC_REPLY') {
+        await this.notifications.emit(tx, [
+          {
+            type: fromRequester ? 'TICKET_REQUESTER_REPLY' : 'TICKET_PUBLIC_REPLY',
+            ticketId: t.id,
+            dedupeKey: `message:${message.id}`,
+            actorId: actor.userId,
+          },
+        ]);
+      }
       return message.id;
     });
 

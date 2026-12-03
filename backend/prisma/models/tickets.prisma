@@ -111,11 +111,12 @@ model Ticket {
   // Generated tsvector over subject and description, GIN-indexed (R-15); added in raw SQL.
   searchVector          Unsupported("tsvector")?
 
-  events      TicketEvent[]
-  messages    Message[]
-  attachments Attachment[]
-  linksFrom   TicketLink[]  @relation("LinkFrom")
-  linksTo     TicketLink[]  @relation("LinkTo")
+  events        TicketEvent[]
+  notifications Notification[]
+  messages      Message[]
+  attachments   Attachment[]
+  linksFrom     TicketLink[]   @relation("LinkFrom")
+  linksTo       TicketLink[]   @relation("LinkTo")
 
   @@index([requesterId, submittedAt(sort: Desc)])
   @@index([teamId, status, updatedAt(sort: Desc)])
