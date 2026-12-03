@@ -20,6 +20,7 @@ export function FigureTile({
   return (
     <Link
       to={figureLink(figure, requester)}
+      data-testid="dashboard-figure"
       className="flex flex-col gap-1.5 rounded-lg border border-slate-200 bg-white px-5 py-4 text-slate-900 hover:border-navy-600 hover:bg-navy-50"
     >
       <span className="text-sm font-semibold text-slate-600">{label}</span>
