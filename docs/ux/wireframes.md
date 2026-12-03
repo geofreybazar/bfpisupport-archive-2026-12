@@ -478,3 +478,53 @@ State transitions).
 ```
 Shown inside the open dialog; **Review the latest** reloads the ticket and keeps the dialog's inputs so
 the user can decide whether to try again. Nothing is overwritten silently (edge case: concurrent edits).
+
+## W15. Notification bell, notification centre (S08) and email layout · awaiting PO approval (T117)
+
+**a. Bell** (top bar, every page; polls every 60 s)
+```
+                                             [🔔 3]  ← badge: unread count, "9+" above 9
+┌─ Notifications ───────────────────────── [Mark all read] ┐
+│ ● ISP-2026-000123 · Support replied           2 min ago   │  ● = unread (bold, dot)
+│   FIIS: cannot upload scene photos                         │
+│ ● ISP-2026-000140 · Not accepted              1 h ago     │
+│   ISP-2026-000119 · Resolved, please confirm  yesterday   │  read: normal weight
+│ …  (latest 10)                                             │
+│ ──────────────────────────────────────────────────────── │
+│                         [View all notifications]          │
+└──────────────────────────────────────────────────────────┘
+```
+- Opening an entry marks it read and goes to the ticket. The button's label includes the count for screen
+  readers ("Notifications, 3 unread"); a polite live region announces a change in the count.
+- Empty: "You're all caught up."
+
+**b. Notification centre** `/notifications`
+```
+Dashboard › Notifications
+Notifications                                         [Mark all read]
+[ All | Unread (3) ]
+TODAY
+│ ● 2:15 PM  ISP-2026-000123  Support replied to your ticket                 │
+│ ●10:02 AM  ISP-2026-000140  Your ticket was not accepted                   │
+YESTERDAY
+│   4:40 PM  ISP-2026-000119  Your ticket was resolved. Please confirm.      │
+                                     Showing 1–25 of 41   [‹] 1 2 [›]
+```
+Grouped by day in Manila time; 25 per page; each row links to the ticket and is marked read on open.
+
+**c. Email** (plain text plus a simple HTML version; minimal content only, FR-042)
+```
+Subject: [iSUPPORT] ISP-2026-000123: Support replied
+
+BFP iSUPPORT
+
+Ticket ISP-2026-000123 (System Bug / Error) has an update: Support replied.
+Status: Being worked on
+
+View the ticket: https://isupport.bfp.gov.ph/tickets/ISP-2026-000123
+
+You are receiving this because you are involved in this ticket.
+Do not reply to this email; replies are not read. Sign in to respond.
+```
+Never included: the ticket subject or description, message text, other people's names, attachments.
+Account emails (set or reset password) use the same frame with the one-time link and its expiry.
