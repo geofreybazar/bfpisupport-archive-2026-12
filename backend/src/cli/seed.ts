@@ -106,6 +106,15 @@ async function main(): Promise<void> {
     adapter: new PrismaPg({ connectionString: config.DATABASE_URL }),
   });
   try {
+    // `--e2e`: the browser suite files tickets on every run as the same seeded people, so lift the
+    // FR-010 hourly limit in this dev database (the limit has its own API test).
+    if (process.argv.includes('--e2e')) {
+      await prisma.setting.upsert({
+        where: { key: 'ticket.submissionRateLimitPerHour' },
+        create: { key: 'ticket.submissionRateLimitPerHour', value: 1000 },
+        update: { value: 1000 },
+      });
+    }
     const paths = new Map<string, { id: number; path: string }>();
     for (const o of OFFICES) {
       const parent = o.parent ? paths.get(o.parent) : undefined;

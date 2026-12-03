@@ -1,8 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 
-// US2 (quickstart V4, V5, SC-006). Development seed. Each run files 2 tickets per project, as the same
-// requester as intake.spec (the FR-010 limit of 10 an hour allows about three full runs an hour).
+// US2 (quickstart V4, V5, SC-006). Development seed.
 const PASSWORD = 'isupport dev password';
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',

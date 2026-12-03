@@ -26,7 +26,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run start:prod -w backend',
+    // Seed first (resets seeded accounts, lifts the hourly ticket limit), so the server starts fresh.
+    command: 'cd backend && node dist/cli/seed.js --e2e && cd .. && npm run start:prod -w backend',
     cwd: '..',
     url: 'http://localhost:3000/api/v1/health',
     reuseExistingServer: !process.env['CI'],

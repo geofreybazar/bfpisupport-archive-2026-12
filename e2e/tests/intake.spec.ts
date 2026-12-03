@@ -1,8 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-// Uses the development seed. Each project files as a different seeded requester, so the FR-010 hourly
-// limit (10 per person) allows about ten full runs an hour.
+// Uses the development seed (re-run with --e2e before the server starts, which lifts the hourly limit).
 const PASSWORD = 'isupport dev password';
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
