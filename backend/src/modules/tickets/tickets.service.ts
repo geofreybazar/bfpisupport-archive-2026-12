@@ -1,13 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import type {
-  AddMessageInput,
   CreateTicketInput,
   MyTicketsQuery,
   TicketCreated,
   TicketStatus,
 } from '@isupport/shared';
 import { Prisma } from '../../generated/prisma/client.js';
-import { ApiError, forbidden, invalidField, notFound } from '../../common/errors/api-error.js';
+import { ApiError, invalidField, notFound } from '../../common/errors/api-error.js';
 import type { Actor } from '../../common/security/actor.js';
 import type { AuditContext } from '../../common/security/audit-context.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
@@ -25,7 +24,6 @@ import { canSeeTicket, seesStaffView } from './domain/ticket-visibility.js';
 import { TicketsRepository } from './tickets.repository.js';
 
 const HOUR_MS = 60 * 60 * 1000;
-const CLOSED: TicketStatus[] = ['CLOSED', 'REJECTED'];
 
 const created = (t: {
   referenceNumber: string;
@@ -172,7 +170,7 @@ export class TicketsService {
   }
 
   /** The ticket if the actor can see it, else 404 (FR-063); visibility before anything else. */
-  private async visible(actor: Actor, referenceNumber: string) {
+  async visible(actor: Actor, referenceNumber: string) {
     const t = await this.repo.findDetail(referenceNumber.toUpperCase());
     if (!t || !canSeeTicket(actor, t)) throw notFound();
     return { t, staff: seesStaffView(actor, t) };
@@ -198,49 +196,5 @@ export class TicketsService {
       pageSize,
       total: items.length,
     };
-  }
-
-  /** A requester's public reply with attachments (FR-009). Staff messages arrive with US3 (T106). */
-  async addRequesterMessage(actor: Actor, referenceNumber: string, input: AddMessageInput) {
-    const { t, staff } = await this.visible(actor, referenceNumber);
-    if (t.requesterId !== actor.userId || input.kind !== 'PUBLIC_REPLY') throw forbidden();
-    if (CLOSED.includes(t.status)) {
-      throw new ApiError(
-        'INVALID_TRANSITION',
-        'This ticket is closed. Submit a new ticket instead.',
-      );
-    }
-    const messageId = await this.prisma.$transaction(async (tx) => {
-      const message = await tx.message.create({
-        data: { ticketId: t.id, authorId: actor.userId, kind: 'PUBLIC_REPLY', body: input.body },
-      });
-      await this.attachments.attachStaged(tx, actor, input.attachmentIds, {
-        ticketId: t.id,
-        messageId: message.id,
-      });
-      await tx.ticketEvent.create({
-        data: {
-          ticketId: t.id,
-          actorId: actor.userId,
-          type: 'MESSAGE_ADDED',
-          data: {
-            messageId: message.id,
-            kind: 'PUBLIC_REPLY',
-            attachments: input.attachmentIds.length,
-          },
-          visibleToRequester: true,
-        },
-      });
-      await tx.ticket.update({ where: { id: t.id }, data: { updatedAt: new Date() } });
-      // A reply is ticket history (TicketEvent), not an audited action. Outbox hook point: US5 notifies the assignee or team of the reply.
-      return message.id;
-    });
-    const [events, messages] = await this.repo.timeline(t.id);
-    const items = toTimeline(events, messages, {
-      userId: actor.userId,
-      staff,
-      teamName: t.team?.name ?? null,
-    });
-    return items.find((i) => i.id === messageId)!;
   }
 }

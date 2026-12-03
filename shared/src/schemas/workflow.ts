@@ -137,3 +137,69 @@ export interface BulkResult {
   code?: string;
   message?: string;
 }
+
+// ── Working a ticket (US3, FR-022, FR-025, FR-031) ─────────────────────────────
+const reason = z
+  .string()
+  .trim()
+  .min(1, 'Give a reason.')
+  .max(1000, 'Keep the reason to 1,000 characters or fewer.');
+
+export const versionOnlyInput = z.strictObject({ expectedVersion });
+
+export const awaitRequesterInput = z.strictObject({
+  expectedVersion,
+  message: z.string().trim().min(1, 'Write the question for the requester.').max(5000),
+});
+
+export const resolveInput = z.strictObject({
+  expectedVersion,
+  resolutionSummary: z
+    .string()
+    .trim()
+    .min(10, 'Describe the fix in at least 10 characters; the requester sees this.')
+    .max(5000),
+});
+
+export const reassignInput = z
+  .strictObject({
+    expectedVersion,
+    teamId: id.optional(),
+    assigneeId: z.uuid().nullable().optional(),
+    reason,
+  })
+  .refine((v) => v.teamId !== undefined || v.assigneeId !== undefined, {
+    message: 'Choose a new team or assignee.',
+    path: ['teamId'],
+  });
+
+export const escalateInput = z
+  .strictObject({
+    expectedVersion,
+    reason,
+    priority: z.enum(PRIORITIES).optional(),
+    teamId: id.optional(),
+    toLead: z.boolean().optional(),
+  })
+  .refine((v) => v.priority || v.teamId || v.toLead, {
+    message: 'Choose at least one: a higher priority, a higher-tier team or the Team Lead.',
+    path: ['priority'],
+  });
+
+export const REDACTION_TARGETS = ['description', 'message', 'attachment'] as const;
+export const redactionInput = z
+  .strictObject({
+    target: z.enum(REDACTION_TARGETS),
+    targetId: z.uuid().optional(),
+    reason,
+  })
+  .refine((v) => v.target === 'description' || !!v.targetId, {
+    message: 'Choose the message or file to remove.',
+    path: ['targetId'],
+  });
+
+export type AwaitRequesterInput = z.infer<typeof awaitRequesterInput>;
+export type ResolveInput = z.infer<typeof resolveInput>;
+export type ReassignInput = z.infer<typeof reassignInput>;
+export type EscalateInput = z.infer<typeof escalateInput>;
+export type RedactionInput = z.infer<typeof redactionInput>;

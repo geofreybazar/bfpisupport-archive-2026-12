@@ -16,6 +16,6 @@ import { AttachmentStorage, FilesystemStorage } from './storage/attachment-stora
       useFactory: () => (env().CLAMD_HOST ? new ClamdScanner() : new NoopScanner()),
     },
   ],
-  exports: [AttachmentsService],
+  exports: [AttachmentsService, AttachmentStorage],
 })
 export class AttachmentsModule {}

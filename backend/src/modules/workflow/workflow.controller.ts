@@ -1,6 +1,17 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Req } from '@nestjs/common';
 import {
   assignInput,
+  redactionInput,
+  type RedactionInput,
+  awaitRequesterInput,
+  escalateInput,
+  reassignInput,
+  resolveInput,
+  versionOnlyInput,
+  type AwaitRequesterInput,
+  type EscalateInput,
+  type ReassignInput,
+  type ResolveInput,
   bulkAssignInput,
   bulkRejectInput,
   linkInput,
@@ -19,12 +30,28 @@ import type { Request } from 'express';
 import { CurrentUser, RequirePermission } from '../../common/decorators/auth.decorators.js';
 import type { Actor } from '../../common/security/actor.js';
 import { auditContext } from '../../common/security/audit-context.js';
+import { RedactionService } from './redaction.service.js';
 import { WorkflowService } from './workflow.service.js';
 
 // Layer 1 is the permission here; visibility (404) and relation/transition (403/409) are in the service.
 @Controller('tickets')
 export class WorkflowController {
-  constructor(private readonly workflow: WorkflowService) {}
+  constructor(
+    private readonly workflow: WorkflowService,
+    private readonly redaction: RedactionService,
+  ) {}
+
+  @RequirePermission('content.redact')
+  @Post(':ref/redactions')
+  @HttpCode(200)
+  redact(
+    @CurrentUser() actor: Actor,
+    @Req() req: Request,
+    @Param('ref') ref: string,
+    @Body({ schema: redactionInput }) body: RedactionInput,
+  ) {
+    return this.redaction.redact(actor, auditContext(req, actor), ref, body);
+  }
 
   @RequirePermission('ticket.assign')
   @Post(':ref/actions/assign')
@@ -42,6 +69,79 @@ export class WorkflowController {
   @Get(':ref/assignable')
   assignable(@CurrentUser() actor: Actor, @Param('ref') ref: string) {
     return this.workflow.assignable(actor, ref);
+  }
+
+  // ── Working a ticket (US3) ──
+  @RequirePermission('ticket.work')
+  @Post(':ref/actions/start')
+  @HttpCode(200)
+  start(
+    @CurrentUser() actor: Actor,
+    @Req() req: Request,
+    @Param('ref') ref: string,
+    @Body({ schema: versionOnlyInput }) body: { expectedVersion: number },
+  ) {
+    return this.workflow.start(actor, auditContext(req, actor), ref, body.expectedVersion);
+  }
+
+  @RequirePermission('ticket.work')
+  @Post(':ref/actions/await-requester')
+  @HttpCode(200)
+  awaitRequester(
+    @CurrentUser() actor: Actor,
+    @Req() req: Request,
+    @Param('ref') ref: string,
+    @Body({ schema: awaitRequesterInput }) body: AwaitRequesterInput,
+  ) {
+    return this.workflow.awaitRequester(actor, auditContext(req, actor), ref, body);
+  }
+
+  @RequirePermission('ticket.work')
+  @Post(':ref/actions/resume')
+  @HttpCode(200)
+  resume(
+    @CurrentUser() actor: Actor,
+    @Req() req: Request,
+    @Param('ref') ref: string,
+    @Body({ schema: versionOnlyInput }) body: { expectedVersion: number },
+  ) {
+    return this.workflow.resume(actor, auditContext(req, actor), ref, body.expectedVersion);
+  }
+
+  @RequirePermission('ticket.work')
+  @Post(':ref/actions/resolve')
+  @HttpCode(200)
+  resolve(
+    @CurrentUser() actor: Actor,
+    @Req() req: Request,
+    @Param('ref') ref: string,
+    @Body({ schema: resolveInput }) body: ResolveInput,
+  ) {
+    return this.workflow.resolve(actor, auditContext(req, actor), ref, body);
+  }
+
+  @RequirePermission('ticket.assign')
+  @Post(':ref/actions/reassign')
+  @HttpCode(200)
+  reassign(
+    @CurrentUser() actor: Actor,
+    @Req() req: Request,
+    @Param('ref') ref: string,
+    @Body({ schema: reassignInput }) body: ReassignInput,
+  ) {
+    return this.workflow.reassign(actor, auditContext(req, actor), ref, body);
+  }
+
+  @RequirePermission('ticket.escalate')
+  @Post(':ref/actions/escalate')
+  @HttpCode(200)
+  escalate(
+    @CurrentUser() actor: Actor,
+    @Req() req: Request,
+    @Param('ref') ref: string,
+    @Body({ schema: escalateInput }) body: EscalateInput,
+  ) {
+    return this.workflow.escalate(actor, auditContext(req, actor), ref, body);
   }
 
   @RequirePermission('ticket.set-priority')

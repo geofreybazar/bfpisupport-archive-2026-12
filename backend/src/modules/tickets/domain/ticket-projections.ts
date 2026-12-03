@@ -164,7 +164,8 @@ export function toTimeline(events: EventRow[], messages: MessageRow[], v: Viewer
         id: m.id,
         at: m.createdAt.toISOString(),
         kind: m.kind,
-        body: m.redactedAt ? '[Removed]' : m.body,
+        // A redacted body already holds "[Redacted by support on …]" (R-18).
+        body: m.body,
         author: who(m.author),
         mine: m.authorId === v.userId,
         attachments: m.redactedAt ? [] : files(m.attachments),

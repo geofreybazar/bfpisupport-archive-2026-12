@@ -23,6 +23,7 @@ import {
 import type { Actor } from '../../common/security/actor.js';
 import { auditContext } from '../../common/security/audit-context.js';
 import { TicketListQueryBuilder } from './list/ticket-list.query.js';
+import { MessagesService } from './messages.service.js';
 import { TicketsService } from './tickets.service.js';
 
 const idempotencyKey = z
@@ -35,6 +36,7 @@ export class TicketsController {
   constructor(
     private readonly tickets: TicketsService,
     private readonly lists: TicketListQueryBuilder,
+    private readonly messages: MessagesService,
   ) {}
 
   @RequirePermission('ticket.list.scoped')
@@ -89,6 +91,6 @@ export class TicketsController {
     @Param('ref') ref: string,
     @Body({ schema: addMessageInput }) body: AddMessageInput,
   ) {
-    return this.tickets.addRequesterMessage(actor, ref, body);
+    return this.messages.add(actor, ref, body);
   }
 }

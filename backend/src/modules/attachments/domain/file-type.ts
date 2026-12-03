@@ -96,6 +96,8 @@ function readZipEntry(buf: Buffer, name: string): string | null {
   }
 }
 
+// Control and bidi characters are matched on purpose: they must never reach a header or the UI.
+// eslint-disable-next-line no-control-regex
 const RESERVED = /[<>:"/\\|?*\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g;
 
 /** A display name safe for headers and the UI: base name only, no control, bidi or reserved characters. */

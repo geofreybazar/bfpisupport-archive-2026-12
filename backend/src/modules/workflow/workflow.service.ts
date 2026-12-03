@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
+import { PRIORITIES, type Priority } from '@isupport/shared';
 import type {
   AssignInput,
+  AwaitRequesterInput,
+  EscalateInput,
+  ReassignInput,
+  ResolveInput,
   BulkAssignInput,
   BulkRejectInput,
   BulkResult,
@@ -389,6 +394,157 @@ export class WorkflowService {
         }))
         .sort((a, b) => a.name.localeCompare(b.name)),
     }));
+  }
+
+  // ── Working a ticket (US3, FR-022, FR-025, FR-031, FR-033) ────────────────
+
+  /** Requester-visible support actions set the first response time once (FR-033). */
+  private firstResponse(t: Ticket) {
+    return t.firstResponseAt ? {} : { firstResponseAt: new Date() };
+  }
+
+  start(actor: Actor, ctx: AuditContext, reference: string, expectedVersion: number) {
+    return this.single(actor, ctx, reference, expectedVersion, 'start', (t) => ({
+      data: { ...this.firstResponse(t), ...(t.assigneeId ? {} : { assigneeId: actor.userId }) },
+      events: [{ type: 'STATUS_CHANGED', visibleToRequester: true }],
+      audit: 'TICKET_STARTED',
+      after: {},
+    }));
+  }
+
+  awaitRequester(actor: Actor, ctx: AuditContext, reference: string, input: AwaitRequesterInput) {
+    return this.single(actor, ctx, reference, input.expectedVersion, 'awaitRequester', (t) => ({
+      data: { ...this.firstResponse(t), pendingSince: new Date() },
+      events: [{ type: 'STATUS_CHANGED', visibleToRequester: true }],
+      audit: 'TICKET_AWAITING_REQUESTER',
+      after: {},
+      // The question is posted as a public reply (data-model § State transitions).
+      also: async (tx) => {
+        const m = await tx.message.create({
+          data: {
+            ticketId: t.id,
+            authorId: actor.userId,
+            kind: 'PUBLIC_REPLY',
+            body: input.message,
+          },
+        });
+        await this.repo.writeEvents(tx, [
+          {
+            ticketId: t.id,
+            actorId: actor.userId,
+            type: 'MESSAGE_ADDED',
+            data: { messageId: m.id, kind: 'PUBLIC_REPLY' },
+            visibleToRequester: true,
+          },
+        ]);
+      },
+    }));
+  }
+
+  resume(actor: Actor, ctx: AuditContext, reference: string, expectedVersion: number) {
+    return this.single(actor, ctx, reference, expectedVersion, 'resume', () => ({
+      data: { pendingSince: null },
+      events: [{ type: 'STATUS_CHANGED', visibleToRequester: true }],
+      audit: 'TICKET_RESUMED',
+      after: {},
+    }));
+  }
+
+  resolve(actor: Actor, ctx: AuditContext, reference: string, input: ResolveInput) {
+    return this.single(actor, ctx, reference, input.expectedVersion, 'resolve', (t) => ({
+      data: {
+        ...this.firstResponse(t),
+        resolutionSummary: input.resolutionSummary,
+        resolvedAt: new Date(),
+      },
+      events: [{ type: 'STATUS_CHANGED', visibleToRequester: true }],
+      audit: 'TICKET_RESOLVED',
+      after: { resolutionSummary: input.resolutionSummary },
+    }));
+  }
+
+  /** A member of `teamId` who is active, or a 400 on `assigneeId`. */
+  private async checkMember(teamId: number, userId: string) {
+    const member = await this.prisma.teamMember.findFirst({
+      where: { teamId, userId, user: { status: 'ACTIVE' } },
+    });
+    if (!member) throw invalidField('assigneeId', 'Choose an active member of this team.');
+  }
+
+  reassign(actor: Actor, ctx: AuditContext, reference: string, input: ReassignInput) {
+    return this.single(actor, ctx, reference, input.expectedVersion, 'reassign', async (t) => {
+      const teamId = input.teamId ?? t.teamId;
+      const team = teamId
+        ? await this.prisma.supportTeam.findUnique({ where: { id: teamId } })
+        : null;
+      if (!team?.isActive) throw invalidField('teamId', 'Choose an active team.');
+      // A new team without a named assignee goes to that team's queue.
+      const assigneeId =
+        input.assigneeId !== undefined
+          ? input.assigneeId
+          : teamId === t.teamId
+            ? t.assigneeId
+            : null;
+      if (assigneeId) await this.checkMember(team.id, assigneeId);
+      if (team.id === t.teamId && assigneeId === t.assigneeId)
+        throw invalidField('teamId', 'Choose a new team or assignee.');
+      return {
+        data: { teamId: team.id, assigneeId, needsReassignment: false },
+        // `note` (not `reason`) keeps the internal reason out of the requester's timeline.
+        events: [
+          {
+            type: 'REASSIGNED',
+            data: { teamId: team.id, teamName: team.name, assigneeId, note: input.reason },
+            visibleToRequester: true,
+          },
+        ],
+        audit: 'TICKET_REASSIGNED',
+        after: { teamId: team.id, assigneeId, reason: input.reason },
+      };
+    });
+  }
+
+  escalate(actor: Actor, ctx: AuditContext, reference: string, input: EscalateInput) {
+    return this.single(actor, ctx, reference, input.expectedVersion, 'escalate', async (t) => {
+      const data: Prisma.TicketUncheckedUpdateManyInput = {};
+      const rank = (p: string | null) => (p ? PRIORITIES.indexOf(p as Priority) : -1);
+      if (input.priority) {
+        if (rank(input.priority) <= rank(t.priority))
+          throw invalidField('priority', 'Choose a higher priority than the current one.');
+        data.priority = input.priority;
+      }
+      let team = t.teamId
+        ? await this.prisma.supportTeam.findUnique({ where: { id: t.teamId } })
+        : null;
+      if (input.teamId) {
+        const target = await this.prisma.supportTeam.findUnique({ where: { id: input.teamId } });
+        if (!target?.isActive || target.tier <= (team?.tier ?? 0))
+          throw invalidField('teamId', 'Choose an active team of a higher tier.');
+        team = target;
+        Object.assign(data, { teamId: target.id, assigneeId: null });
+      }
+      if (input.toLead) {
+        if (!team?.leadUserId) throw invalidField('toLead', 'This team has no Team Lead.');
+        data.assigneeId = team.leadUserId;
+      }
+      return {
+        data,
+        events: [
+          {
+            type: 'ESCALATED',
+            data: {
+              note: input.reason,
+              ...(input.priority && { priority: input.priority }),
+              ...(input.teamId && team && { teamId: team.id, teamName: team.name }),
+              ...(input.toLead && { toLead: true }),
+            },
+            visibleToRequester: true,
+          },
+        ],
+        audit: 'TICKET_ESCALATED',
+        after: { reason: input.reason, ...data },
+      };
+    });
   }
 
   // ── Bulk (at most 100; per-item results; successes committed together) ────
