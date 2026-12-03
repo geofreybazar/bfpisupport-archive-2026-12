@@ -50,7 +50,7 @@ Each approved requirement that has a UI surface is mapped to where the design ha
 | FR-007 requester list, filter and search | IA S04, RequesterDashboard | ✓ |
 | FR-008 complete history | ActivityTimeline (staff and requester) | ✓ |
 | FR-020/023 triage queue, auto-routing visible | IA §4.3, J5, staff header "Auto-routed" | ✓ (triage artboard not drawn; uses the shared TicketList) |
-| FR-022 reassign and escalate | Staff side panel | ✓ (dialogs to detail in planning) |
+| FR-022 reassign and escalate | Staff side panel, W13 | ◐ Dialogs drawn in W13, awaiting approval |
 | FR-024 duplicates and bulk reject | J5, W5 note | ✓ |
 | FR-030/031 lifecycle and role-based actions | IA §4.1 action table, TicketStaff | ✓ |
 | FR-032 reopen with reason | J3, RequesterDashboard "Still a problem" | ✓ |
@@ -79,3 +79,4 @@ the feature that implements them, before coding, per constitution §VI.
 | 4 | Reference number format **`ISP-YYYY-NNNNNN`** (Bureau-wide annual sequence) | Decided (PO decision 2026-11-23) |
 | 5 | **Single-page** New ticket form, in 3 sections | Decided (PO decision 2026-11-23) |
 | 6 | Wireframes **W8–W12** (S01 sign-in/MFA/reset, S09 profile, S11 office tree, S12 teams/systems/categories, S13 settings), task T049 | Decided (PO decision 2026-12-01) |
+| 7 | Wireframes **W13–W14** (assign, reassign, escalate, reclassify, reject or duplicate dialogs; triage bulk bar and per-item results; "This ticket changed"), task T092 | **Awaiting PO approval** |

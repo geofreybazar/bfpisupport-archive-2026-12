@@ -370,3 +370,111 @@ SLA targets and holidays (P2) are added here later (W19).
 ```
 Each field shows its allowed range on error ("Enter a number from 1 to 365"). Turning off MFA for
 administrators asks for confirmation.
+
+## W13. Assign, reassign, escalate and reclassify dialogs (S06, S07) · awaiting PO approval (T092)
+
+All four are modal dialogs opened from the triage list row menu or the staff side panel (W3). Each sends
+the ticket's `version`; if someone else changed the ticket first, W14c is shown instead of saving.
+
+**Assign** (Triage Officer, Team Lead; ticket is Submitted)
+```
+Assign ISP-2026-000123                                                    [✕]
+FIIS: cannot upload scene photos · Requester asked: ▲ High (advisory)
+Team (required)            [ ICT Systems Team (Tier 1)                    ▾]
+                           System default: ICT Systems Team
+Assignee (optional)        [ Anyone in the team                           ▾]
+                           Only members of the chosen team are listed, with open-ticket counts:
+                           M. Santos (4) · R. Lim (7) · J. Cruz (2)
+Priority (required)        ( ) Low  ( ) Medium  (●) High  ( ) Critical   ⓘ definitions
+                                                       [Cancel]  [Assign ticket]
+```
+- Leaving the assignee empty puts the ticket in the team queue; the Team Lead picks it up.
+- Priority definitions (W12) open in a tooltip beside the choices (FR-021).
+
+**Reassign** (Triage Officer, Team Lead; Assigned, In Progress or Waiting)
+```
+Reassign ISP-2026-000123                                                  [✕]
+Now: ICT Systems Team · M. Santos
+Team                       [ ICT Systems Team                             ▾]
+Assignee                   [ R. Lim                                        ▾]
+Reason (required)          [ M. Santos is on leave until 15 Dec            ]  0/1000
+                                                       [Cancel]  [Reassign]
+```
+At least the team or the assignee must change. The new assignee is notified; the requester still sees
+the team name only (FR-069a).
+
+**Escalate** (Assignee, Team Lead, Triage Officer; any open status)
+```
+Escalate ISP-2026-000123                                                  [✕]
+Choose at least one:
+☐ Raise priority to     [ Critical ▾ ]        (now High)
+☐ Move to a higher tier [ Systems Tier 2 ▾ ]  (now Tier 1)
+☐ Ask the Team Lead to take over
+Reason (required)          [ Affects every station in NCR since 8 AM      ]  0/1000
+                                                       [Cancel]  [Escalate]
+```
+Only higher priorities and higher-tier teams are offered. The error "Choose at least one" appears if none
+is ticked.
+
+**Reclassify** (Triage Officer, own-team Team Lead; any open status)
+```
+Change category or system · ISP-2026-000123                               [✕]
+Category                   [ Technical Issue                              ▾]
+System                     [ e-Leave                                      ▾]  (searchable)
+ⓘ The requester sees the new category and system. The ticket keeps its team; use Reassign to move it.
+                                                       [Cancel]  [Save changes]
+```
+
+## W14. Reject or mark duplicate, triage bulk bar, "This ticket changed" (S06, S07) · awaiting PO approval (T092)
+
+**a. Reject** (Triage Officer, Team Lead; Submitted or Assigned)
+```
+Reject ISP-2026-000140?                                                   [✕]
+Reason (required)
+(●) Duplicate of another ticket
+    Original ticket (required)  [ ISP-2026-000123 ]  ✓ FIIS: cannot upload scene photos (In Progress)
+( ) Out of scope (not an ICT system or support matter)
+( ) Not enough information
+( ) Spam or test
+( ) Other
+Note to the requester      [ This is already being fixed under ISP-2026-000123. ]  0/1000
+                           Required for "Other"; optional otherwise.
+⚠ The requester is told the reason and sees your note. A rejected ticket cannot be reopened;
+  they can submit a new one.
+                                                  [Cancel]  [Reject ticket]  (danger)
+```
+- The original is looked up as the reference is typed. It must be a ticket you can see, and not this one.
+- Duplicate adds a link on both tickets; the original's timeline shows "Duplicate linked: ISP-2026-000140".
+
+**b. Triage bulk bar** (Triage list only; appears when one or more rows are ticked)
+```
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│ 12 selected  [Select all 37 on this filter]   [Assign team…] [Set priority…] [Reject…] │
+│                                               [Clear selection]                        │
+└──────────────────────────────────────────────────────────────────────────────────────┘
+```
+- At most 100 tickets per action; selecting more shows "Select up to 100 tickets at a time".
+- **Assign team…** opens W13 Assign without the assignee field (team plus optional priority).
+- **Reject…** opens W14a for all selected; "Duplicate" applies one original to every ticket (spam floods).
+- On mobile the bar is a sticky bottom sheet with the count and an **Actions ▾** menu.
+
+**Per-item results** (after a bulk action)
+```
+✓ 10 tickets rejected as duplicates of ISP-2026-000123.
+⚠ 2 tickets were not changed:
+  ISP-2026-000131  Someone else changed it a moment ago.
+  ISP-2026-000135  It is already assigned, so it can't be rejected from here.
+                                            [Select the 2 again]   [Done]
+```
+Successful items are saved together; failed ones stay selected so they can be reviewed (data-model §
+State transitions).
+
+**c. This ticket changed** (any action that hits a stale version, HTTP 409)
+```
+┌ ⚠ This ticket changed while you were working ──────────────────────────────┐
+│ R. Lim assigned it to ICT Systems Team · 1 minute ago.                       │
+│ Your change was not saved.            [Review the latest]   [Close]          │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+Shown inside the open dialog; **Review the latest** reloads the ticket and keeps the dialog's inputs so
+the user can decide whether to try again. Nothing is overwritten silently (edge case: concurrent edits).
