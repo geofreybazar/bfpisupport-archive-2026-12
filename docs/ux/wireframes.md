@@ -567,3 +567,118 @@ Showing 1–50 of 1,284                                              [‹] 1 2 3
 - Read only: there are no edit, delete or export-and-delete controls anywhere (US7 scenario 2).
 - Scope: a regional auditor sees entries whose office is in their region. Entries with no office
   (Bureau-wide settings, catalog, unknown-user sign-ins) are visible only to NHQ-level users.
+
+## W17. Dashboard shell, role tabs, agent and team lead dashboards (S02) · awaiting PO approval (T133)
+
+`/` for every signed-in user. **Every number is a link** to `/queue`, `/triage` or `/tickets` with the
+exact filters that produced it, and the list's total always equals the number (FR-050, V14). Figures
+respect office scope like the lists do (FR-052).
+
+**Role tabs** (only for users with more than one dashboard; the tab is in the URL, `/?view=lead`)
+```
+Dashboard
+[ My work ] [ My team ] [ Triage ] [ Overview ] [ My tickets ]        ← tablist, arrow keys move
+```
+- Order and default, most operational first: Agent (My work) › Team lead (My team) › Triage ›
+  Management (Overview) › Requester (My tickets). Users with only one dashboard see no tabs.
+- Every staff user can also raise tickets, so "My tickets" (the requester dashboard, IA §3.1) is the
+  last tab for them; it comes first if they have a ticket waiting for their reply.
+
+**Agent: "My work"**
+```
+┌ Assigned to me ┐ ┌ In progress ┐ ┌ Waiting on requester ┐ ┌ Resolved, awaiting confirmation ┐
+│ 12             │ │ 7           │ │ 4                    │ │ 2                               │
+└────────────────┘ └─────────────┘ └──────────────────────┘ └─────────────────────────────────┘
+My queue: highest priority first                                              [Open my queue →]
+│ Ref              │ Subject                          │ System  │ Priority │ Status      │ Updated │
+│ ISP-2026-000123  │ FIIS: cannot upload scene photos │ FIIS    │ ● High   │ In progress │ 2h ago  │
+│ …up to 10 rows                                                                              │
+```
+| Figure | Links to |
+|---|---|
+| Assigned to me | `/queue` (preset `queue_me`: my open tickets) |
+| In progress | `/queue?status=IN_PROGRESS` |
+| Waiting on requester | `/queue?status=PENDING_USER_RESPONSE` |
+| Resolved, awaiting confirmation | `/queue?status=RESOLVED` |
+
+**Team lead: "My team"** (all the teams the lead leads; a team filter appears if they lead several)
+```
+┌ Team open ┐ ┌ Unassigned ┐ ┌ Waiting on requester ┐ ┌ Critical and high ┐
+│ 37        │ │ 5          │ │ 6                    │ │ 9                 │
+└───────────┘ └────────────┘ └──────────────────────┘ └───────────────────┘
+Workload by member                                                       [View as table]
+  J. Cruz     ████████████▒▒▒░░  14   (stacked bar: critical, high, medium, low)
+  M. Santos   ███████▒▒░░        9
+  (no one)    ███                5    ← Unassigned
+Age of open tickets                                                      [View as table]
+  Today ███████ 11 · 1–3 days █████ 9 · 4–7 days ███ 6 · Over 7 days ████ 11
+Unassigned team tickets (oldest first, up to 10)                [Open team queue →]
+│ ISP-2026-000131 │ Payroll portal login loop │ Payroll │ ○ Not set │ 3d │ [Assign]  ← opens W13 │
+```
+| Figure | Links to |
+|---|---|
+| Team open | `/queue?preset=queue_team` |
+| Unassigned | `/queue?preset=queue_team&assignee=none` **(new filter)** |
+| Waiting on requester | `/queue?preset=queue_team&status=PENDING_USER_RESPONSE` |
+| Critical and high | `/queue?preset=queue_team&priority=CRITICAL,HIGH` |
+| A member's bar (or one segment) | `/queue?preset=queue_team&assignee=<id>` (`&priority=<p>`) **(new filter)** |
+| An age band | `/queue?preset=queue_team&from=…&to=…` (Manila calendar days) |
+
+## W18. Triage and management dashboards, charts and their tables (S02) · awaiting PO approval (T133)
+
+**Triage officer: "Triage"**
+```
+┌ Needs triage ┐ ┌ Oldest waiting ┐ ┌ Received today ┐
+│ 4            │ │ 3h 10m         │ │ 41             │
+└──────────────┘ └────────────────┘ └────────────────┘
+Needs triage (oldest first, up to 10)                               [Open triage queue →]
+Today's intake by system                 [View as table]  Today's intake by category  [View as table]
+  FIIS     ██████████ 17                                    Access     ███████ 12
+  Payroll  ██████ 10                                        Error      ██████ 11
+```
+| Figure | Links to |
+|---|---|
+| Needs triage | `/triage` |
+| Oldest waiting | `/triage?sort=submittedAt` (the oldest is the first row; a duration, not a count) |
+| Received today | `/tickets?from=<today>&to=<today>` |
+| A system or category bar | `/tickets?from=<today>&to=<today>&systemId=<id>` (or `categoryId`) |
+
+**Management: "Overview"** (Administrator and Management roles, IA §3.5; System Owners and Auditors get no staff dashboard yet: System Owners get one with Decisions in US11)
+```
+Period [ This month ▾ ]   Office [ All offices in my scope ▾ ]
+┌ Submitted ┐ ┌ Of those, closed ┐ ┌ Still open ┐ ┌ Median first response ┐ ┌ Median resolution ┐
+│ 1,284     │ │ 1,190            │ │ 94         │ │ 2h 05m                │ │ 1d 4h             │
+└───────────┘ └──────────────────┘ └────────────┘ └───────────────────────┘ └───────────────────┘
+Submitted per week (columns, this period)                               [View as table]
+Top systems by tickets (bars, top 8)    [View as table]   Top categories (bars, top 8)    [View as table]
+```
+- Period choices: This month, Last month, This quarter, This year (Manila dates).
+- Every figure is about **tickets submitted in the period**, so each one is a list with the same
+  `from`/`to`: Submitted → `/tickets?from&to`, closed → `&status=CLOSED`, still open → the open
+  statuses, a week column → that week's dates, a bar → `&systemId` or `&categoryId`.
+- The medians are durations, not counts. They link to the tickets they are computed from (submitted in
+  the period, with a first response or resolution). Tooltip: "Half of the tickets were answered
+  faster than this". Working-hours times come with SLA in US9; until then these are elapsed time.
+
+**Charts and "View as table" (all dashboards)**
+```
+Workload by member                                    [ Chart | Table ]  ← toggle, remembered per chart
+│ Member    │ Critical │ High │ Medium │ Low │ Total │
+│ J. Cruz   │ 1        │ 4    │ 6      │ 3   │ 14    │   ← every number is a link
+```
+- Charts use recharts; bars are focusable links with the label "J. Cruz, 14 open tickets, open the
+  list". Colours are the priority tokens from the design system, and every chart also shows its numbers.
+- Under 600 px wide (390 px phones) the tiles go two per row and charts start as tables.
+- States follow W7: loading skeletons per tile, "No tickets" shows 0 (still a link), and one failed
+  figure shows "Couldn't load. Retry" without blanking the rest.
+
+**Decisions for the PO (T133)**
+1. **SLA figures wait for US9.** "Due today" and "Overdue" (agent) and "At risk" and "Breached" (team
+   lead), as drawn in IA §3.2–3.3, need SLA due times, which are not built yet. They are replaced above
+   by status-based tiles, and the SLA tiles are added in T155.
+2. **Two new list filters** so these figures can link to a matching list: `assignee=none` and
+   `assignee=<user id>` (team queue only).
+3. **Management figures cover tickets submitted in the period** ("of those, closed"), not "closed in the
+   period", so every figure is a list of the same tickets. Throughput by closing date is in the US10
+   reports.
+4. **Tab order and default** as above, with the tab in the URL so that a dashboard can be bookmarked.

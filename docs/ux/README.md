@@ -19,6 +19,7 @@
 | 7 | High-fidelity interactive prototype | [Prototype](#prototype) below; sources in [`prototype/`](prototype/) |
 | 8 | Reusable components and interaction patterns | [design-system.md §6–7](design-system.md) |
 | 9 | Review against the functional spec | [Spec review](#spec-review) below |
+| 10 | Wireframes **W17–W18** (role tabs; agent, team lead, triage and management dashboards; "View as table"), task T133. SLA tiles wait for US9; new `assignee` list filter; management figures cover tickets submitted in the period | **Awaiting PO approval** |
 | 10 | PO approval | [Decisions for the PO](#decisions-for-the-po) below |
 
 ## Prototype
