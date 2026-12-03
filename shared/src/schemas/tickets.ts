@@ -1,6 +1,12 @@
 import { z } from 'zod';
 import { MESSAGE_KINDS, PRIORITIES, TICKET_STATUSES } from '../enums.js';
-import type { MessageKind, Priority, TicketEventType, TicketStatus } from '../enums.js';
+import type {
+  MessageKind,
+  Priority,
+  RejectionReason,
+  TicketEventType,
+  TicketStatus,
+} from '../enums.js';
 import { pageQuery } from './list.js';
 
 // Ticket intake (US1, FR-001–FR-009). Strict objects: requesterId, status and the rest come from the server.
@@ -72,6 +78,10 @@ export interface TicketDetailRequester extends TicketSummaryRequester {
   resolutionSummary: string | null;
   resolvedAt: string | null;
   closedAt: string | null;
+  rejectionReason: RejectionReason | null;
+  rejectionNote: string | null;
+  /** The original ticket's reference when this one was rejected as its duplicate (FR-024). */
+  duplicateOf: string | null;
   version: number;
   attachments: TicketAttachmentDto[];
 }

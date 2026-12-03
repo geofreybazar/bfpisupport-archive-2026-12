@@ -16,8 +16,8 @@ const IDEMPOTENCY_MS = 24 * 60 * 60 * 1000;
 export class TicketsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  findDetail(referenceNumber: string) {
-    return this.prisma.ticket.findUnique({
+  findDetail(referenceNumber: string, db: Tx | PrismaService = this.prisma) {
+    return db.ticket.findUnique({
       where: { referenceNumber },
       include: ticketDetailInclude,
     });

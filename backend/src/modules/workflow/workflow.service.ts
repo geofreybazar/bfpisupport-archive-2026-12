@@ -1,0 +1,384 @@
+import { Injectable } from '@nestjs/common';
+import type {
+  AssignInput,
+  BulkAssignInput,
+  BulkRejectInput,
+  BulkResult,
+  LinkInput,
+  ReclassifyInput,
+  RejectInput,
+  SetPriorityInput,
+} from '@isupport/shared';
+import { Prisma } from '../../generated/prisma/client.js';
+import type { AuditAction } from '../../generated/prisma/enums.js';
+import { ApiError, invalidField, notFound } from '../../common/errors/api-error.js';
+import type { Actor } from '../../common/security/actor.js';
+import type { AuditContext } from '../../common/security/audit-context.js';
+import { PrismaService, type Tx } from '../../prisma/prisma.service.js';
+import { recordAudit } from '../audit/audit.writer.js';
+import { toStaffDetail } from '../tickets/domain/ticket-projections.js';
+import { canSeeTicket } from '../tickets/domain/ticket-visibility.js';
+import { TicketsRepository } from '../tickets/tickets.repository.js';
+import { actorRelations, assertTransition, type Action } from './domain/transitions.js';
+import { WorkflowRepository, type EventInput } from './workflow.repository.js';
+
+type Ticket = NonNullable<Awaited<ReturnType<TicketsRepository['findDetail']>>>;
+
+interface Change {
+  data: Prisma.TicketUncheckedUpdateManyInput;
+  events: Omit<EventInput, 'ticketId' | 'actorId'>[];
+  audit: AuditAction;
+  after: Record<string, unknown>;
+  /** Extra writes in the same transaction (links, events on other tickets). */
+  also?: (tx: Tx) => Promise<void>;
+}
+
+/** Triage and assignment actions (US2, FR-020–FR-024, R-13, R-14). */
+@Injectable()
+export class WorkflowService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly tickets: TicketsRepository,
+    private readonly repo: WorkflowRepository,
+  ) {}
+
+  /** Visible or 404 (FR-063): checked before anything that could reveal the ticket's state. */
+  private async visible(actor: Actor, reference: string, tx?: Tx): Promise<Ticket> {
+    const t = await this.tickets.findDetail(reference.toUpperCase(), tx);
+    if (!t || !canSeeTicket(actor, t)) throw notFound();
+    return t;
+  }
+
+  private async changed(reference: string): Promise<ApiError> {
+    const current = await this.tickets.findDetail(reference.toUpperCase());
+    return new ApiError('TICKET_CHANGED', 'This ticket changed while you were working.', {
+      current: current ? toStaffDetail(current) : undefined,
+    });
+  }
+
+  /**
+   * The shared action pipeline inside `tx`: visibility → relation and transition → version check →
+   * guarded update → events → audit. Throws ApiError; never writes when a check fails.
+   */
+  private async apply(
+    tx: Tx,
+    actor: Actor,
+    ctx: AuditContext,
+    reference: string,
+    expectedVersion: number,
+    action: Action,
+    plan: (t: Ticket) => Promise<Change> | Change,
+  ): Promise<void> {
+    const t = await this.visible(actor, reference, tx);
+    const next = assertTransition(action, t.status, actorRelations(actor, t));
+    if (t.version !== expectedVersion) throw await this.changed(reference);
+    const change = await plan(t);
+    const statusChanged = next !== t.status;
+    const ok = await this.repo.guardedUpdate(tx, t.id, expectedVersion, {
+      ...change.data,
+      ...(statusChanged && { status: next }),
+    });
+    if (!ok) throw await this.changed(reference);
+    await this.repo.writeEvents(
+      tx,
+      change.events.map((e) => ({
+        ...e,
+        ticketId: t.id,
+        actorId: actor.userId,
+        ...(statusChanged && !e.fromStatus && { fromStatus: t.status, toStatus: next }),
+      })),
+    );
+    await change.also?.(tx);
+    await recordAudit(tx, {
+      ...ctx,
+      action: change.audit,
+      targetType: 'Ticket',
+      targetId: t.id,
+      officeId: t.officeId,
+      before: { status: t.status, version: t.version },
+      after: { ...change.after, status: next, version: t.version + 1 },
+    });
+    // Outbox hook point: US5 (T1xx) writes assignment, routing and rejection notifications here.
+  }
+
+  private async single(
+    actor: Actor,
+    ctx: AuditContext,
+    reference: string,
+    expectedVersion: number,
+    action: Action,
+    plan: (t: Ticket) => Promise<Change> | Change,
+  ) {
+    await this.prisma.$transaction((tx) =>
+      this.apply(tx, actor, ctx, reference, expectedVersion, action, plan),
+    );
+    return toStaffDetail((await this.tickets.findDetail(reference.toUpperCase()))!);
+  }
+
+  // ── Actions ────────────────────────────────────────────────────────────────
+
+  private async assignPlan(
+    tx: Tx,
+    teamId: number,
+    assigneeId: string | null,
+    priority: AssignInput['priority'] | undefined,
+  ): Promise<Change> {
+    const team = await tx.supportTeam.findUnique({ where: { id: teamId } });
+    if (!team?.isActive) throw invalidField('teamId', 'Choose an active team.');
+    if (assigneeId) {
+      const member = await tx.teamMember.findFirst({
+        where: { teamId, userId: assigneeId, user: { status: 'ACTIVE' } },
+      });
+      if (!member) throw invalidField('assigneeId', 'Choose an active member of this team.');
+    }
+    return {
+      data: {
+        teamId,
+        assigneeId,
+        ...(priority && { priority }),
+        needsTriage: false,
+        needsReassignment: false,
+      },
+      events: [
+        {
+          type: 'ASSIGNED',
+          data: { teamId, teamName: team.name, assigneeId, ...(priority && { priority }) },
+          visibleToRequester: true,
+        },
+      ],
+      audit: 'TICKET_ASSIGNED',
+      after: { teamId, assigneeId, priority },
+    };
+  }
+
+  assign(actor: Actor, ctx: AuditContext, reference: string, input: AssignInput) {
+    return this.single(actor, ctx, reference, input.expectedVersion, 'assign', () =>
+      this.assignPlan(this.prisma, input.teamId, input.assigneeId, input.priority),
+    );
+  }
+
+  setPriority(actor: Actor, ctx: AuditContext, reference: string, input: SetPriorityInput) {
+    return this.single(actor, ctx, reference, input.expectedVersion, 'setPriority', (t) => ({
+      data: { priority: input.priority },
+      events: [
+        {
+          type: 'PRIORITY_CHANGED',
+          data: { from: t.priority, priority: input.priority },
+          visibleToRequester: true,
+        },
+      ],
+      audit: 'TICKET_PRIORITY_CHANGED',
+      after: { priority: input.priority },
+    }));
+  }
+
+  reclassify(actor: Actor, ctx: AuditContext, reference: string, input: ReclassifyInput) {
+    return this.single(actor, ctx, reference, input.expectedVersion, 'reclassify', async (t) => {
+      const change: Change = {
+        data: {},
+        events: [],
+        audit: 'TICKET_RECLASSIFIED',
+        after: {},
+      };
+      if (input.categoryId !== undefined && input.categoryId !== t.categoryId) {
+        const c = await this.prisma.category.findUnique({ where: { id: input.categoryId } });
+        if (!c?.isActive) throw invalidField('categoryId', 'Choose an active category.');
+        Object.assign(change.data, { categoryId: c.id, categoryNameSnapshot: c.name });
+        change.events.push({
+          type: 'CATEGORY_CHANGED',
+          data: { from: t.categoryNameSnapshot, to: c.name },
+          visibleToRequester: true,
+        });
+        change.after['categoryId'] = c.id;
+      }
+      if (input.systemId !== undefined && input.systemId !== t.systemId) {
+        const s =
+          input.systemId === null
+            ? null
+            : await this.prisma.informationSystem.findUnique({ where: { id: input.systemId } });
+        if (input.systemId !== null && !s?.isActive)
+          throw invalidField('systemId', 'Choose an active system.');
+        Object.assign(change.data, {
+          systemId: s?.id ?? null,
+          systemNameSnapshot: s?.name ?? null,
+        });
+        change.events.push({
+          type: 'SYSTEM_CHANGED',
+          data: { from: t.systemNameSnapshot, to: s?.name ?? null },
+          visibleToRequester: true,
+        });
+        change.after['systemId'] = s?.id ?? null;
+      }
+      if (!change.events.length)
+        throw invalidField('categoryId', 'Change the category or the system.');
+      return change;
+    });
+  }
+
+  /** The original for a duplicate: visible to the actor, and not the ticket itself. */
+  private async original(actor: Actor, reference: string | undefined, self?: string) {
+    if (!reference) return null;
+    const t = await this.tickets.findDetail(reference.toUpperCase());
+    if (!t || !canSeeTicket(actor, t) || t.referenceNumber === self) {
+      throw invalidField(
+        'duplicateOfReference',
+        'Enter the reference of another ticket you can see.',
+      );
+    }
+    return t;
+  }
+
+  private rejectPlan(
+    actor: Actor,
+    input: Pick<RejectInput, 'reason' | 'note'>,
+    original: Ticket | null,
+  ) {
+    return (t: Ticket): Change => {
+      if (original?.id === t.id)
+        throw invalidField('duplicateOfReference', 'A ticket cannot duplicate itself.');
+      return {
+        data: { rejectionReason: input.reason, rejectionNote: input.note ?? null },
+        events: [
+          {
+            type: 'STATUS_CHANGED',
+            data: {
+              reason: input.reason,
+              ...(original && { duplicateOf: original.referenceNumber }),
+            },
+            visibleToRequester: true,
+          },
+        ],
+        audit: 'TICKET_REJECTED',
+        after: { reason: input.reason, duplicateOf: original?.referenceNumber ?? null },
+        also: original
+          ? async (tx) => {
+              await tx.ticketLink.create({
+                data: {
+                  fromTicketId: t.id,
+                  toTicketId: original.id,
+                  type: 'DUPLICATE_OF',
+                  createdById: actor.userId,
+                },
+              });
+              await this.repo.writeEvents(tx, [
+                {
+                  ticketId: original.id,
+                  actorId: actor.userId,
+                  type: 'LINKED',
+                  data: { type: 'DUPLICATED_BY', reference: t.referenceNumber },
+                  visibleToRequester: false,
+                },
+              ]);
+            }
+          : undefined,
+      };
+    };
+  }
+
+  async reject(actor: Actor, ctx: AuditContext, reference: string, input: RejectInput) {
+    const original =
+      input.reason === 'DUPLICATE'
+        ? await this.original(actor, input.duplicateOfReference, reference.toUpperCase())
+        : null;
+    return this.single(
+      actor,
+      ctx,
+      reference,
+      input.expectedVersion,
+      'reject',
+      this.rejectPlan(actor, input, original),
+    );
+  }
+
+  /** RELATED_TO between two visible tickets (FR-024). Triage in scope or the ticket's Team Lead. */
+  async link(actor: Actor, ctx: AuditContext, reference: string, input: LinkInput) {
+    const from = await this.visible(actor, reference);
+    const rel = actorRelations(actor, from);
+    if (!rel.has('triage') && !rel.has('teamLead'))
+      throw new ApiError('FORBIDDEN', 'You cannot link this ticket.');
+    const to = await this.original(actor, input.targetReference, from.referenceNumber).catch(() => {
+      throw invalidField('targetReference', 'Enter the reference of another ticket you can see.');
+    });
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        await tx.ticketLink.create({
+          data: {
+            fromTicketId: from.id,
+            toTicketId: to!.id,
+            type: 'RELATED_TO',
+            createdById: actor.userId,
+          },
+        });
+        await this.repo.writeEvents(tx, [
+          {
+            ticketId: from.id,
+            actorId: actor.userId,
+            type: 'LINKED',
+            data: { type: 'RELATED_TO', reference: to!.referenceNumber },
+            visibleToRequester: false,
+          },
+        ]);
+        await recordAudit(tx, {
+          ...ctx,
+          action: 'TICKET_LINKED',
+          targetType: 'Ticket',
+          targetId: from.id,
+          officeId: from.officeId,
+          after: { type: 'RELATED_TO', to: to!.referenceNumber },
+        });
+      });
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002')
+        throw new ApiError('CONFLICT', 'These tickets are already linked.');
+      throw e;
+    }
+    return { from: from.referenceNumber, to: to!.referenceNumber, type: 'RELATED_TO' as const };
+  }
+
+  // ── Bulk (at most 100; per-item results; successes committed together) ────
+
+  private async bulk(
+    items: { reference: string; expectedVersion: number }[],
+    run: (tx: Tx, item: { reference: string; expectedVersion: number }) => Promise<void>,
+  ): Promise<{ results: BulkResult[] }> {
+    const results: BulkResult[] = [];
+    await this.prisma.$transaction(
+      async (tx) => {
+        for (const item of items) {
+          // Every check throws before the item's first write, so a failure leaves nothing half-done.
+          try {
+            await run(tx, item);
+            results.push({ reference: item.reference, ok: true });
+          } catch (e) {
+            if (!(e instanceof ApiError)) throw e;
+            results.push({
+              reference: item.reference,
+              ok: false,
+              code: e.code,
+              message: e.message,
+            });
+          }
+        }
+      },
+      { timeout: 60_000 },
+    );
+    return { results };
+  }
+
+  async bulkReject(actor: Actor, ctx: AuditContext, input: BulkRejectInput) {
+    const original =
+      input.reason === 'DUPLICATE' ? await this.original(actor, input.duplicateOfReference) : null;
+    const plan = this.rejectPlan(actor, input, original);
+    return this.bulk(input.items, (tx, item) =>
+      this.apply(tx, actor, ctx, item.reference, item.expectedVersion, 'reject', plan),
+    );
+  }
+
+  async bulkAssign(actor: Actor, ctx: AuditContext, input: BulkAssignInput) {
+    return this.bulk(input.items, (tx, item) =>
+      this.apply(tx, actor, ctx, item.reference, item.expectedVersion, 'assign', () =>
+        this.assignPlan(tx, input.teamId, null, input.priority),
+      ),
+    );
+  }
+}

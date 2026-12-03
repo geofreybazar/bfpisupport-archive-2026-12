@@ -19,12 +19,16 @@ const fileSelect = {
 } as const;
 
 export const ticketDetailInclude = {
-  team: { select: { id: true, name: true } },
+  team: { select: { id: true, name: true, leadUserId: true } },
   assignee: person,
   requester: { select: { ...person.select, office: { select: { name: true } } } },
   office: { select: { path: true, name: true } },
   system: { select: { ownerOfficeId: true } },
   attachments: { ...fileSelect, where: { ...fileSelect.where, messageId: null } },
+  linksFrom: {
+    where: { type: 'DUPLICATE_OF' },
+    select: { to: { select: { referenceNumber: true } } },
+  },
 } as const;
 
 type DetailRow = Prisma.TicketGetPayload<{ include: typeof ticketDetailInclude }>;
@@ -82,6 +86,9 @@ export function toRequesterDetail(t: DetailRow): TicketDetailRequester {
     resolutionSummary: t.resolutionSummary,
     resolvedAt: t.resolvedAt?.toISOString() ?? null,
     closedAt: t.closedAt?.toISOString() ?? null,
+    rejectionReason: t.rejectionReason,
+    rejectionNote: t.rejectionNote,
+    duplicateOf: t.linksFrom[0]?.to.referenceNumber ?? null,
     version: t.version,
     attachments: files(t.attachments),
   };
@@ -98,8 +105,6 @@ export function toStaffDetail(t: DetailRow) {
     office: { name: t.office.name },
     needsTriage: t.needsTriage,
     needsReassignment: t.needsReassignment,
-    rejectionReason: t.rejectionReason,
-    rejectionNote: t.rejectionNote,
   };
 }
 

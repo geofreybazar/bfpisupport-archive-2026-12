@@ -19,6 +19,7 @@ import { JobsModule } from './modules/jobs/jobs.module.js';
 import { OrganizationModule } from './modules/organization/organization.module.js';
 import { SettingsModule } from './modules/settings/settings.module.js';
 import { TicketsModule } from './modules/tickets/tickets.module.js';
+import { WorkflowModule } from './modules/workflow/workflow.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 const spaDir = resolve(import.meta.dirname, '../../frontend/dist');
@@ -45,6 +46,7 @@ const spaDir = resolve(import.meta.dirname, '../../frontend/dist');
     AuditModule,
     AttachmentsModule,
     TicketsModule,
+    WorkflowModule,
   ],
   controllers: [HealthController],
   providers: [

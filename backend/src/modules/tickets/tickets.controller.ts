@@ -5,6 +5,8 @@ import {
   createTicketInput,
   myTicketsQuery,
   pageQuery,
+  ticketListQuery,
+  type TicketListQuery,
   type AddMessageInput,
   type CreateTicketInput,
   type MyTicketsQuery,
@@ -20,6 +22,7 @@ import {
 } from '../../common/decorators/auth.decorators.js';
 import type { Actor } from '../../common/security/actor.js';
 import { auditContext } from '../../common/security/audit-context.js';
+import { TicketListQueryBuilder } from './list/ticket-list.query.js';
 import { TicketsService } from './tickets.service.js';
 
 const idempotencyKey = z
@@ -29,7 +32,16 @@ const idempotencyKey = z
 
 @Controller('tickets')
 export class TicketsController {
-  constructor(private readonly tickets: TicketsService) {}
+  constructor(
+    private readonly tickets: TicketsService,
+    private readonly lists: TicketListQueryBuilder,
+  ) {}
+
+  @RequirePermission('ticket.list.scoped')
+  @Get()
+  list(@CurrentUser() actor: Actor, @Query({ schema: ticketListQuery }) q: TicketListQuery) {
+    return this.lists.list(actor, q);
+  }
 
   // The per-person hourly limit (FR-010) is a setting enforced in the service; this caps bursts per IP.
   @RequirePermission('ticket.create')
