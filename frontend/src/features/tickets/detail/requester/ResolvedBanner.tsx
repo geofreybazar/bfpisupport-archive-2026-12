@@ -27,7 +27,12 @@ export function ResolvedBanner({ t }: { t: TicketDetailRequester }) {
   // Read the clock once per mount (render must stay pure); the server re-checks the window anyway.
   const [now] = useState(() => Date.now());
   const canReopen = !!t.reopenUntil && now < new Date(t.reopenUntil).getTime();
-  const refresh = () => qc.invalidateQueries({ queryKey: ticketKey(t.referenceNumber) });
+  // The banner also sits on the requester dashboard (T136), whose counts change with it.
+  const refresh = () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: ticketKey(t.referenceNumber) }),
+      qc.invalidateQueries({ queryKey: ['dashboards'] }),
+    ]);
 
   const run = async (action: 'confirm' | 'reopen', body: object = {}) => {
     setBusy(true);

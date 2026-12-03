@@ -11,6 +11,7 @@ import { SignInPage } from '@/features/auth/pages/SignInPage';
 import { NotFoundPage } from '@/pages/system/SystemPages';
 import { ProfilePage } from '@/features/profile/ProfilePage';
 import { AuditLogPage } from '@/features/audit/AuditLogPage';
+import { DashboardPage } from '@/features/dashboards/DashboardPage';
 import { NotificationsPage } from '@/features/notifications/NotificationsPage';
 import { NewTicketPage } from '@/features/tickets/new/NewTicketPage';
 import { SubmittedPage } from '@/features/tickets/new/SubmittedPage';
@@ -88,7 +89,7 @@ export const router = createBrowserRouter([
       </RequireAuth>
     ),
     children: [
-      page('/', 'Dashboard'),
+      { path: '/', element: <DashboardPage /> },
       guarded('/tickets/new', 'ticket.create', <NewTicketPage />),
       guarded('/tickets/new/submitted/:ref', 'ticket.create', <SubmittedPage />),
       guarded('/my-tickets', 'ticket.read.own', <MyTicketsPage />),

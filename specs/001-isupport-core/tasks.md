@@ -336,8 +336,8 @@ beside the files they test (`*.spec.ts`). Relative imports use `.js` suffixes (E
 ### Implementation
 
 - [X] T135 [US8] Implement the dashboards service using the T099 `TicketListQueryBuilder` for every figure, returning `{count, listQuery}`, with the requester, agent, team-lead, triage and management endpoints, in `backend/src/modules/dashboards/` *(FR-050)*
-- [ ] T136 [US8] Frontend: the requester dashboard per the approved prototype, including the Resolved confirm and reopen actions from T115, in `frontend/src/features/dashboards/requester/` *(FR-050)*
-- [ ] T137 [US8] Frontend: the agent, lead, triage and management dashboards with recharts and table alternatives, and role tabs, in `frontend/src/features/dashboards/` (depends on T133) *(FR-050, FR-080)*
+- [X] T136 [US8] Frontend: the requester dashboard per the approved prototype, including the Resolved confirm and reopen actions from T115, in `frontend/src/features/dashboards/requester/` *(FR-050)*
+- [X] T137 [US8] Frontend: the agent, lead, triage and management dashboards with recharts and table alternatives, and role tabs, in `frontend/src/features/dashboards/` (depends on T133) *(FR-050, FR-080)*
 - [ ] T138 [US8] E2E: sign in as each role, click each figure, and assert the list total matches, in `e2e/tests/dashboards.spec.ts` *(quickstart V14)*
 
 ---

@@ -26,15 +26,25 @@ export function MyTicketsPage() {
   const [params, setParams] = useSearchParams();
   const q = params.get('q') ?? '';
   const status = (params.get('status') ?? '') as TicketStatus | '';
+  // From the requester dashboard (T136): several statuses, or "closed this year".
+  const from = params.get('from') ?? '';
+  const to = params.get('to') ?? '';
   const page = Number(params.get('page') ?? 1);
   const [search, setSearch] = useState(q);
 
   const query = useQuery({
-    queryKey: ['tickets', 'mine', q, status, page],
+    queryKey: ['tickets', 'mine', q, status, from, to, page],
     queryFn: async () =>
       (
         await http.get<Page<TicketSummaryRequester>>('/tickets/mine', {
-          params: { q: q || undefined, status: status || undefined, page, pageSize: PAGE_SIZE },
+          params: {
+            q: q || undefined,
+            status: status || undefined,
+            from: from || undefined,
+            to: to || undefined,
+            page,
+            pageSize: PAGE_SIZE,
+          },
         })
       ).data,
     placeholderData: keepPreviousData,
@@ -49,7 +59,7 @@ export function MyTicketsPage() {
       }
       return n;
     });
-  const filtered = !!(q || status);
+  const filtered = !!(q || status || from || to);
 
   return (
     <>
@@ -89,12 +99,28 @@ export function MyTicketsPage() {
           className="w-auto"
         >
           <option value="">All statuses</option>
+          {status.includes(',') && (
+            <option value={status}>
+              {status
+                .split(',')
+                .map((s) => TICKET_STATUS_META[s as TicketStatus]?.requesterLabel ?? s)
+                .join(' or ')}
+            </option>
+          )}
           {TICKET_STATUSES.map((s) => (
             <option key={s} value={s}>
               {TICKET_STATUS_META[s].requesterLabel}
             </option>
           ))}
         </NativeSelect>
+        {(from || to) && (
+          <p className="flex items-center gap-1 text-sm text-slate-700">
+            Submitted {from || '…'} to {to || '…'}
+            <Button variant="link" size="sm" onClick={() => go({ from: '', to: '' })}>
+              Clear dates
+            </Button>
+          </p>
+        )}
       </div>
       <DataView
         label="your tickets"

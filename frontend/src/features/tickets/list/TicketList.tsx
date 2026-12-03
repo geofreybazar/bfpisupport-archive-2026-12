@@ -22,7 +22,7 @@ import { StatusBadge } from '@/components/common/StatusBadge';
 import { Time } from '@/components/common/Time';
 import { cn } from '@/lib/utils';
 import { http } from '@/service/http';
-import { useSystems } from '../api';
+import { useCategories, useSystems } from '../api';
 import type { ActionTarget } from '../triage/actions';
 import { BulkBar, BulkResults, RowActions } from '../triage/TriageControls';
 import { useTriageDialogs } from '../triage/useTriageDialogs';
@@ -40,18 +40,22 @@ interface Props {
 
 const PAGE_SIZE = 25;
 const FILTERS = ['q', 'status', 'priority', 'systemId'] as const;
+// Filters that arrive from dashboard links (W17–W18) and have no control of their own here.
+const LINKED = ['assignee', 'categoryId', 'officeId', 'from', 'to', 'sort'] as const;
+const ALL_FILTERS = [...FILTERS, ...LINKED];
 
 /** S07 / W5: the staff ticket list shared by Work queue, Triage and All tickets (FR-020, IA §4.3). */
 export function TicketList({ title, presets, empty, triage = false }: Props) {
   const [params, setParams] = useSearchParams();
   const preset = (params.get('view') as Preset | null) ?? presets[0]!.preset;
   const page = Number(params.get('page') ?? 1);
-  const filters = Object.fromEntries(FILTERS.map((f) => [f, params.get(f) ?? ''])) as Record<
-    (typeof FILTERS)[number],
+  const filters = Object.fromEntries(ALL_FILTERS.map((f) => [f, params.get(f) ?? ''])) as Record<
+    (typeof ALL_FILTERS)[number],
     string
   >;
   const [search, setSearch] = useState(filters.q);
   const systems = useSystems();
+  const categories = useCategories();
 
   const query = useQuery({
     queryKey: ['tickets', 'list', preset, filters, page],
@@ -78,7 +82,7 @@ export function TicketList({ title, presets, empty, triage = false }: Props) {
       }
       return n;
     });
-  const filtered = FILTERS.some((f) => filters[f]);
+  const filtered = ALL_FILTERS.some((f) => filters[f]);
   const listParams = () => ({
     preset,
     ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v)),
@@ -174,6 +178,14 @@ export function TicketList({ title, presets, empty, triage = false }: Props) {
           onChange={(e) => go({ status: e.target.value })}
         >
           <option value="">Any status</option>
+          {filters.status.includes(',') && (
+            <option value={filters.status}>
+              {filters.status
+                .split(',')
+                .map((s) => TICKET_STATUS_META[s as keyof typeof TICKET_STATUS_META]?.label ?? s)
+                .join(' or ')}
+            </option>
+          )}
           {TICKET_STATUSES.map((s) => (
             <option key={s} value={s}>
               {TICKET_STATUS_META[s].label}
@@ -187,6 +199,14 @@ export function TicketList({ title, presets, empty, triage = false }: Props) {
           onChange={(e) => go({ priority: e.target.value })}
         >
           <option value="">Any priority</option>
+          {filters.priority.includes(',') && (
+            <option value={filters.priority}>
+              {filters.priority
+                .split(',')
+                .map((p) => PRIORITY_META[p as keyof typeof PRIORITY_META]?.label ?? p)
+                .join(' or ')}
+            </option>
+          )}
           {PRIORITIES.map((p) => (
             <option key={p} value={p}>
               {PRIORITY_META[p].label}
@@ -211,7 +231,7 @@ export function TicketList({ title, presets, empty, triage = false }: Props) {
             variant="link"
             onClick={() => {
               setSearch('');
-              go({ q: '', status: '', priority: '', systemId: '' });
+              go(Object.fromEntries(ALL_FILTERS.map((f) => [f, ''])));
             }}
           >
             Clear all
@@ -219,6 +239,26 @@ export function TicketList({ title, presets, empty, triage = false }: Props) {
         )}
       </div>
 
+      {LINKED.some((f) => filters[f]) && (
+        <p className="mb-4 text-sm text-slate-700">
+          <span className="font-medium">Also filtered:</span>{' '}
+          {[
+            filters.assignee === 'none' && 'unassigned',
+            filters.assignee &&
+              filters.assignee !== 'none' &&
+              `assigned to ${query.data?.items[0]?.assignee?.name ?? 'one person'}`,
+            filters.categoryId &&
+              `category ${categories.data?.find((c) => String(c.id) === filters.categoryId)?.name ?? ''}`,
+            filters.officeId && 'one office and the offices under it',
+            (filters.from || filters.to) &&
+              `submitted ${filters.from || '…'} to ${filters.to || '…'}`,
+            filters.sort === 'submittedAt' && 'oldest first',
+            filters.sort === '-priority' && 'highest priority first',
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+      )}
       {triage && results && (
         <BulkResults results={results} onReselect={reselect} onDismiss={() => setResults(null)} />
       )}
