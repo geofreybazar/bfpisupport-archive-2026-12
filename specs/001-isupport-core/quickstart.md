@@ -79,4 +79,4 @@ Seeded accounts use `*.test@isupport.local`. Mail is visible at `http://localhos
 
 A TLS reverse proxy (nginx or Caddy) sits in front of `node backend/dist/main.js`, which serves the API
 and `frontend/dist`. Alongside it run PostgreSQL 16+, clamd, the SMTP relay and `UPLOAD_DIR` on
-persistent, backed-up storage (NFR-006). PO-3 is decided (a VPS first, then Windows Server 2019 on-premises); the runbook for both is T146.
+persistent, backed-up storage (NFR-006). PO-3 is decided (a VPS first, then Windows Server 2019 on-premises); see `docs/ops/runbook.md`.

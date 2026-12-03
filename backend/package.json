@@ -15,6 +15,8 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "npm run build && node dist/cli/seed.js",
     "jobs:run": "node dist/cli/run-job.js",
+    "setup": "node dist/cli/setup.js",
+    "db:deploy": "prisma migrate deploy",
     "perf:seed": "node prisma/perf-seed.ts"
   },
   "dependencies": {

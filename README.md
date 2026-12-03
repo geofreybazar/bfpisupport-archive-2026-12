@@ -41,6 +41,7 @@ once. The load test is separate: [perf/README.md](perf/README.md).
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): what runs, where the code is, the security rules
 - [docs/DATA_MODEL.md](docs/DATA_MODEL.md): the tables
+- [docs/ops/runbook.md](docs/ops/runbook.md): installing, backing up and upgrading a server
 - [docs/adr/](docs/adr/): decisions; [docs/ux/](docs/ux/README.md): the approved designs
 - [specs/001-isupport-core/](specs/001-isupport-core/spec.md): requirements, plan, API contracts
 - [CONTRIBUTING.md](CONTRIBUTING.md): how changes are made

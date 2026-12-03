@@ -27,7 +27,7 @@ browser ──HTTPS──▶ reverse proxy (TLS) ──▶ node backend/dist/mai
   status/priority metadata, error codes, Manila time), `backend/`, `frontend/`, `e2e/` (Playwright).
   The API and the SPA validate with the same schemas from `shared/`.
 - **Hosting** (PO-3, decided 2026-12-03): a VPS first, then the NHQ on-premises Windows Server 2019.
-  The runbook for both is T146 _(planned)_.
+  The runbook for both: [docs/ops/runbook.md](ops/runbook.md).
 
 ## 2. Backend modules
 
