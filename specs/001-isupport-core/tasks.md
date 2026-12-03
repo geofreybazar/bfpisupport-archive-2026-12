@@ -292,8 +292,8 @@ beside the files they test (`*.spec.ts`). Relative imports use `.js` suffixes (E
 - [X] T123 [US5] Implement `NotificationsService.emit(tx, event)`, which writes the in-app rows and outbox rows inside the caller's transaction, and wire it into every hook point in the tickets, workflow, jobs and users services, removing the T066/T060 temporary-password `shortcut:`, in `backend/src/modules/notifications/notifications.service.ts` *(FR-040, FR-043, R-12)*
 - [X] T124 [US5] Implement the outbox worker (nodemailer SMTP transport, every 30 s plus a post-commit nudge, `SKIP LOCKED`, the backoff schedule, a rate cap per minute, expiry) and the plain-text and HTML templates, in `backend/src/modules/notifications/outbox/` *(FR-043, R-12, edge case: notification backlog)*
 - [X] T125 [US5] Implement `/notifications`, `/notifications/unread-count`, `/:id/read` and `/read-all` in `backend/src/modules/notifications/notifications.controller.ts` *(FR-044)*
-- [ ] T126 [US5] Frontend: the notification bell polling every 60 s with the latest 10 and Mark all read, and the S08 centre page, in `frontend/src/features/notifications/` (depends on T117) *(FR-044, IA §2.3)*
-- [ ] T127 [US5] E2E: a staff reply notifies the requester in-app and in Mailpit; an internal note produces nothing for the requester; stopping and restarting Mailpit delivers the email exactly once, in `e2e/tests/notifications.spec.ts` *(quickstart V9)*
+- [X] T126 [US5] Frontend: the notification bell polling every 60 s with the latest 10 and Mark all read, and the S08 centre page, in `frontend/src/features/notifications/` (depends on T117) *(FR-044, IA §2.3)*
+- [X] T127 [US5] E2E: a staff reply notifies the requester in-app and in Mailpit; an internal note produces nothing for the requester; stopping and restarting Mailpit delivers the email exactly once, in `e2e/tests/notifications.spec.ts` *(quickstart V9)*
 
 ---
 

@@ -25,6 +25,7 @@ import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { ME_KEY, useSession } from '@/features/auth/session';
 import { http } from '@/service/http';
 import { cn } from '@/lib/utils';
+import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { isRequesterOnly, NEW_TICKET, visibleNav, type NavGroup } from './nav';
 
 const RAIL_KEY = 'isupport.sidebar.collapsed';
@@ -79,13 +80,7 @@ export function AppShell() {
             iSUPPORT
           </Link>
           <div className="ml-auto flex items-center gap-1">
-            <NavLink
-              to="/notifications"
-              aria-label="Notifications"
-              className="inline-flex size-9 items-center justify-center rounded-md hover:bg-navy-800"
-            >
-              <Bell aria-hidden className="size-5" />
-            </NavLink>
+            <NotificationBell />
             <UserMenu />
           </div>
         </div>

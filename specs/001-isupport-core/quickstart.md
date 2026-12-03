@@ -23,8 +23,11 @@ npm run dev                          # API on :3000, Vite on :5173 (proxies /api
 
 **Without Docker:** a local PostgreSQL 16+ works too. Create `isupport_dev` and `isupport_test`, and
 point the URLs at the socket, e.g. `postgresql://<you>@localhost/isupport_dev?host=/var/run/postgresql`.
-Leave `CLAMD_HOST` empty in development to use the no-op scanner. Mailpit is needed only once email
-notifications land (US5). Seeded users share the password `isupport dev password` (development only).
+Leave `CLAMD_HOST` empty in development to use the no-op scanner (it still rejects the EICAR test file).
+For email, install the Mailpit release binary (Linux amd64, from github.com/axllent/mailpit releases;
+check its SHA-256 against the digest GitHub lists for the asset) into `~/.local/bin`, run `mailpit`, and
+set `SMTP_HOST=localhost`, `SMTP_PORT=1025`. The E2E suite starts and stops its own Mailpit, so stop
+yours before running it. Seeded users share the password `isupport dev password` (development only).
 
 The required environment variables (validated by Zod at boot, which fails fast) are:
 - `DATABASE_URL`, `DATABASE_URL_TEST`
@@ -63,7 +66,7 @@ Seeded accounts use `*.test@isupport.local`. Mail is visible at `http://localhos
 | V6 | Work loop (US-3) | As `agent`: Start → internal note → "Wait for the requester's reply" → as requester, reply → as agent, Resolve with no summary, then with a summary | Pending → In Progress happens automatically on the reply. Resolving with no summary is blocked. The requester never sees the note in the UI, the API or Mailpit |
 | V7 | Confirm, reopen, auto-close (US-4) | Confirm ticket A. Reopen ticket B with a reason. For ticket C: `npm run jobs:run -- auto-close --now=+8d` | A is Closed and read-only. B is back In Progress with reopen count 1. C is Closed with an `AUTO_CLOSED` event |
 | V8 | Concurrency (edge case) | Two browser sessions as `lead` and `triage` both assign the same ticket | The second gets "This ticket changed" with the current state; nothing is overwritten |
-| V9 | Notifications outage (US-5 scenario 2) | `docker compose stop mailpit`, then reply on a ticket, then start mailpit again | The action succeeds and the in-app bell updates. The email arrives after the restart, exactly once |
+| V9 | Notifications outage (US-5 scenario 2) | Stop Mailpit (`docker compose stop mailpit`, or end the `mailpit` process), then reply on a ticket, then start Mailpit again and run `npm run jobs:run -- email-outbox` (or wait up to 30 s) | The action succeeds and the in-app bell updates. The email arrives after the restart, exactly once |
 | V10 | Admin (US-6) | As `admin`: create an office under the region, a user with Support Agent, add them to a team, add a system with that team as default; then deactivate the user | The deactivated user cannot sign in, their history is kept, and their open tickets are flagged to the lead |
 | V11 | Bulk import (FR-064) | Upload `e2e/fixtures/personnel-import.csv` (10 rows, 2 invalid) | The preview shows 8 valid and 2 invalid with reasons. Committing creates 8 users and sends 8 password-set emails |
 | V12 | Auth hardening (FR-065, 065a, 065b) | 5 wrong passwords; forgot-password for an unknown email; admin sign-in without MFA | Locked for 15 minutes. The response is identical to the one for a known email. Admin sign-in is forced into MFA enrolment |

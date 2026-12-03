@@ -10,6 +10,7 @@ import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { SignInPage } from '@/features/auth/pages/SignInPage';
 import { NotFoundPage } from '@/pages/system/SystemPages';
 import { ProfilePage } from '@/features/profile/ProfilePage';
+import { NotificationsPage } from '@/features/notifications/NotificationsPage';
 import { NewTicketPage } from '@/features/tickets/new/NewTicketPage';
 import { SubmittedPage } from '@/features/tickets/new/SubmittedPage';
 import { MyTicketsPage } from '@/features/tickets/mine/MyTicketsPage';
@@ -96,7 +97,7 @@ export const router = createBrowserRouter([
       guarded('/triage', 'ticket.triage', <TriagePage />),
       guarded('/tickets', 'ticket.list.scoped', <AllTicketsPage />),
       page('/help', 'Help'),
-      page('/notifications', 'Notifications'),
+      { path: '/notifications', element: <NotificationsPage /> },
       { path: '/profile', element: <ProfilePage /> },
       guarded('/admin/users', 'admin.users', <UsersListPage />),
       guarded('/admin/users/import', 'admin.users', <UserImportPage />),
