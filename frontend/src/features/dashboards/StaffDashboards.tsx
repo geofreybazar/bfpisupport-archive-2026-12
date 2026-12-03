@@ -169,7 +169,6 @@ function Workload({ rows }: { rows: WorkloadRow[] }) {
             <li key={r.assignee?.id ?? 'none'}>
               <Link
                 to={figureLink(r.total)}
-                aria-label={`${memberName(r)}, ${r.total.count} open tickets, open the list`}
                 className="grid grid-cols-[minmax(6rem,10rem)_1fr_3rem] items-center gap-3 rounded px-1 py-1 hover:bg-navy-50"
               >
                 <span className="truncate text-sm text-slate-700">{memberName(r)}</span>
@@ -188,6 +187,7 @@ function Workload({ rows }: { rows: WorkloadRow[] }) {
                 <span className="text-right text-sm font-semibold tabular-nums">
                   {r.total.count}
                 </span>
+                <span className="sr-only"> open tickets, open the list</span>
               </Link>
             </li>
           );

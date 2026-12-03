@@ -221,11 +221,12 @@ function UserMenu() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={`Account menu for ${me.firstName} ${me.lastName}`}
-        className="inline-flex size-9 items-center justify-center rounded-full bg-navy-700 text-xs font-semibold hover:bg-navy-600"
-      >
+      <DropdownMenuTrigger className="inline-flex size-9 items-center justify-center rounded-full bg-navy-700 text-xs font-semibold hover:bg-navy-600">
+        {/* The visible initials start the accessible name (WCAG 2.5.3). */}
         {initials}
+        <span className="sr-only">
+          , account menu for {me.firstName} {me.lastName}
+        </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuGroup>

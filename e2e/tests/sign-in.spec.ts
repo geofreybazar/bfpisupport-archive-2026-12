@@ -19,7 +19,7 @@ test.describe('sign in (S01, FR-065)', () => {
     await expect(page).toHaveURL(/\/my-tickets$/);
     await expect(page.getByRole('heading', { level: 1, name: 'My tickets' })).toBeVisible();
 
-    await page.getByRole('button', { name: /Account menu/ }).click();
+    await page.getByRole('button', { name: /account menu/i }).click();
     await page.getByRole('menuitem', { name: 'Sign out' }).click();
     await expect(page).toHaveURL(/\/sign-in$/);
   });

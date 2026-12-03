@@ -148,7 +148,6 @@ export function BarList({ rows, unit = 'tickets' }: { rows: BarRow[]; unit?: str
         <li key={r.label}>
           <Link
             to={figureLink(r.figure)}
-            aria-label={`${r.label}, ${r.figure.count} ${unit}, open the list`}
             className="grid grid-cols-[minmax(6rem,10rem)_1fr_3rem] items-center gap-3 rounded px-1 py-1 hover:bg-navy-50"
           >
             <span className="truncate text-sm text-slate-700">{r.label}</span>
@@ -157,6 +156,7 @@ export function BarList({ rows, unit = 'tickets' }: { rows: BarRow[]; unit?: str
               style={{ width: `${(r.figure.count / max) * 100}%` }}
             />
             <span className="text-right text-sm font-semibold tabular-nums">{r.figure.count}</span>
+            <span className="sr-only">{` ${unit}, open the list`}</span>
           </Link>
         </li>
       ))}

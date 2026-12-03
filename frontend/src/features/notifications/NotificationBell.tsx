@@ -36,20 +36,23 @@ export function NotificationBell() {
         {count ? `${count} unread notifications` : ''}
       </span>
       <DropdownMenu>
-        <DropdownMenuTrigger
-          aria-label={count ? `Notifications, ${count} unread` : 'Notifications'}
-          className="relative inline-flex size-9 items-center justify-center rounded-md hover:bg-navy-800"
-        >
-          <Bell aria-hidden className="size-5" />
+        <span className="relative inline-flex">
+          <DropdownMenuTrigger
+            aria-label={count ? `Notifications, ${count} unread` : 'Notifications'}
+            className="inline-flex size-9 items-center justify-center rounded-md hover:bg-navy-800"
+          >
+            <Bell aria-hidden className="size-5" />
+          </DropdownMenuTrigger>
+          {/* Outside the button, so the "9+" badge is not read as part of its label (WCAG 2.5.3). */}
           {count > 0 && (
             <span
               aria-hidden
-              className="absolute -top-0.5 -right-0.5 min-w-5 rounded-full bg-brand-red px-1 text-center text-xs leading-5 font-semibold text-white"
+              className="pointer-events-none absolute -top-0.5 -right-0.5 min-w-5 rounded-full bg-brand-red px-1 text-center text-xs leading-5 font-semibold text-white"
             >
               {badgeText(count)}
             </span>
           )}
-        </DropdownMenuTrigger>
+        </span>
         <DropdownMenuContent align="end" className="w-80">
           <div className="flex items-center justify-between px-2 py-1.5">
             <span className="font-semibold">Notifications</span>
