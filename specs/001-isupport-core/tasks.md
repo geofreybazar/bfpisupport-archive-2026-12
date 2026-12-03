@@ -305,17 +305,17 @@ beside the files they test (`*.spec.ts`). Relative imports use `.js` suffixes (E
 
 ### Design gate
 
-- [ ] T128 [US7] 🎨 DESIGN GATE: draw the S14 audit log (filters, a required date range, a before/after detail drawer) as W16 in `docs/ux/wireframes.md`, then get **PO approval** *(constitution §VI)*
+- [X] T128 [US7] 🎨 DESIGN GATE: draw the S14 audit log (filters, a required date range, a before/after detail drawer) as W16 in `docs/ux/wireframes.md`, then get **PO approval** *(constitution §VI)*
 
 ### Tests (write first)
 
-- [ ] T129 [P] [US7] API tests for `GET /audit`: auditor and admin allowed, agent denied, office-scoped results, the date range required and capped at 366 days, filters by actor, action and target; no write route exists (the route table is asserted); a direct SQL UPDATE or DELETE fails through the trigger, in `backend/test/api/audit/audit.api.spec.ts` *(FR-060, US7 scenarios 1 and 2)*
-- [ ] T130 [P] [US7] Coverage test asserting that every FR-060 action (login success, failure and lock, password change and reset, MFA, user, role, office, team, system, category and setting changes, each ticket action, downloads, redactions, import) writes an AuditEntry, in `backend/test/api/audit/audit-coverage.api.spec.ts` *(FR-060, SC-002)*
+- [X] T129 [P] [US7] API tests for `GET /audit`: auditor and admin allowed, agent denied, office-scoped results, the date range required and capped at 366 days, filters by actor, action and target; no write route exists (the route table is asserted); a direct SQL UPDATE or DELETE fails through the trigger, in `backend/test/api/audit/audit.api.spec.ts` *(FR-060, US7 scenarios 1 and 2)*
+- [X] T130 [P] [US7] Coverage test asserting that every FR-060 action (login success, failure and lock, password change and reset, MFA, user, role, office, team, system, category and setting changes, each ticket action, downloads, redactions, import) writes an AuditEntry, in `backend/test/api/audit/audit-coverage.api.spec.ts` *(FR-060, SC-002)*
 
 ### Implementation
 
-- [ ] T131 [US7] Implement the audit repository, service and controller `GET /audit` with scoping on DM:AuditEntry.officeId and the indexed filters, in `backend/src/modules/audit/` *(FR-060)*
-- [ ] T132 [US7] Frontend S14 audit log page in `frontend/src/features/audit/` (depends on T128) *(US7)*
+- [X] T131 [US7] Implement the audit repository, service and controller `GET /audit` with scoping on DM:AuditEntry.officeId and the indexed filters, in `backend/src/modules/audit/` *(FR-060)*
+- [X] T132 [US7] Frontend S14 audit log page in `frontend/src/features/audit/` (depends on T128) *(US7)*
 
 ---
 

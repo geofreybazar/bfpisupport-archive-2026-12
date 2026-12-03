@@ -294,7 +294,7 @@ export class UsersService {
     });
   }
 
-  /** Ends sessions; open tickets are flagged for reassignment once tickets exist (T079 adds the flag). */
+  /** Ends every session of the user (deactivation flags their open tickets separately). */
   private async endAccess(tx: Tx, ctx: AuditContext, userId: string): Promise<void> {
     await this.sessions.revokeAllForUser(tx, userId);
     await recordAudit(tx, {

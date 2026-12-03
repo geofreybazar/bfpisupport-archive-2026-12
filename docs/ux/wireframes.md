@@ -529,7 +529,7 @@ Do not reply to this email; replies are not read. Sign in to respond.
 Never included: the ticket subject or description, message text, other people's names, attachments.
 Account emails (set or reset password) use the same frame with the one-time link and its expiry.
 
-## W16. Audit log (S14) · awaiting PO approval (T128)
+## W16. Audit log (S14) · approved by PO 2026-12-03 (T128)
 
 `/admin/audit`, for Administrators and Auditors, scoped to their office subtree.
 ```
