@@ -14,6 +14,7 @@ import { NewTicketPage } from '@/features/tickets/new/NewTicketPage';
 import { SubmittedPage } from '@/features/tickets/new/SubmittedPage';
 import { MyTicketsPage } from '@/features/tickets/mine/MyTicketsPage';
 import { TicketDetailPage } from '@/features/tickets/detail/TicketDetailPage';
+import { AllTicketsPage, TriagePage, WorkQueuePage } from '@/features/tickets/list/ListPages';
 import { UsersListPage } from '@/features/admin/users/UsersListPage';
 import { UserDetailPage } from '@/features/admin/users/UserDetailPage';
 import { UserImportPage } from '@/features/admin/users/UserImportPage';
@@ -91,9 +92,9 @@ export const router = createBrowserRouter([
       guarded('/my-tickets', 'ticket.read.own', <MyTicketsPage />),
       // Visibility is decided by the server (404 when the ticket is not yours to see).
       { path: '/tickets/:ref', element: <TicketDetailPage /> },
-      page('/queue', 'Work queue', 'ticket.work'),
-      page('/triage', 'Triage', 'ticket.triage'),
-      page('/tickets', 'All tickets', 'ticket.list.scoped'),
+      guarded('/queue', 'ticket.work', <WorkQueuePage />),
+      guarded('/triage', 'ticket.triage', <TriagePage />),
+      guarded('/tickets', 'ticket.list.scoped', <AllTicketsPage />),
       page('/help', 'Help'),
       page('/notifications', 'Notifications'),
       { path: '/profile', element: <ProfilePage /> },
