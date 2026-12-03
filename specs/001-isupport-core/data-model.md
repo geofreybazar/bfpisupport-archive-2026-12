@@ -160,6 +160,7 @@ seeded.
 | relatedToTicketId? → Ticket | | Set when the ticket is created from a Closed one (US-4 scenario 4) |
 | submittedAt, firstResponseAt?, resolvedAt?, closedAt?, pendingSince? | timestamptz | `firstResponseAt` is set once (FR-033) |
 | closedBy? | enum | `REQUESTER`, `AUTO_RESOLVED`, `AUTO_PENDING` |
+| pendingReminderSentAt? | timestamptz | When the pending auto-close reminder went out, so it is sent once; cleared when the ticket waits again (FR-035; added in T114) |
 | version | int | Optimistic lock (R-13) |
 | searchVector | tsvector, generated | GIN index (R-15) |
 
