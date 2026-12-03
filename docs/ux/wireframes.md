@@ -371,7 +371,7 @@ SLA targets and holidays (P2) are added here later (W19).
 Each field shows its allowed range on error ("Enter a number from 1 to 365"). Turning off MFA for
 administrators asks for confirmation.
 
-## W13. Assign, reassign, escalate and reclassify dialogs (S06, S07) · awaiting PO approval (T092)
+## W13. Assign, reassign, escalate and reclassify dialogs (S06, S07) · approved by PO 2026-12-03 (T092)
 
 All four are modal dialogs opened from the triage list row menu or the staff side panel (W3). Each sends
 the ticket's `version`; if someone else changed the ticket first, W14c is shown instead of saving.
@@ -425,7 +425,7 @@ System                     [ e-Leave                                      ▾]  
                                                        [Cancel]  [Save changes]
 ```
 
-## W14. Reject or mark duplicate, triage bulk bar, "This ticket changed" (S06, S07) · awaiting PO approval (T092)
+## W14. Reject or mark duplicate, triage bulk bar, "This ticket changed" (S06, S07) · approved by PO 2026-12-03 (T092)
 
 **a. Reject** (Triage Officer, Team Lead; Submitted or Assigned)
 ```

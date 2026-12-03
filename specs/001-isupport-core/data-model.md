@@ -153,7 +153,7 @@ seeded.
 | teamId? → SupportTeam, assigneeId? → User | | The assignee must be a member of the team |
 | needsTriage | bool | True when there is no default team, or a triage officer flagged it |
 | needsReassignment | bool, default false | Set when the assignee is deactivated or changes office; cleared on reassign (edge case: assignee leaves) |
-| rejectionReason? | enum `RejectionReason` + `rejectionNote?` (1–1,000 characters) | `DUPLICATE`, `OUT_OF_SCOPE`, `INSUFFICIENT_INFORMATION`, `SPAM`, `OTHER`. Required when `REJECTED` |
+| rejectionReason? | enum `RejectionReason` + `rejectionNote?` (1–1,000 characters) | `DUPLICATE`, `OUT_OF_SCOPE`, `INSUFFICIENT_INFORMATION`, `SPAM`, `OTHER`. Required when `REJECTED`; `rejectionNote` is required when the reason is `OTHER` (PO decision 2026-12-03) |
 | resolutionSummary? | text | Required to enter `RESOLVED` (FR-025, US-3 scenario 4); 10–5,000 characters |
 | decision? (P2), decisionRationale? (P2) | enum `RequestDecision` | FR-072. `decisionRationale` 1–1,000 characters |
 | reopenCount | int, default 0 | FR-032 |

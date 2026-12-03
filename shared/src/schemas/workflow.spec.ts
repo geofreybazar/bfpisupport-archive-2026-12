@@ -15,6 +15,21 @@ describe('workflow schemas (FR-020–FR-024)', () => {
     ).toBe('ISP-2026-000123');
   });
 
+  it('requires a note for the reason Other (PO decision 2026-12-03)', () => {
+    const r = rejectInput.safeParse({ expectedVersion: 1, reason: 'OTHER' });
+    expect(r.error?.issues[0]?.path).toEqual(['note']);
+    expect(
+      rejectInput.safeParse({ expectedVersion: 1, reason: 'OTHER', note: 'Moved to HR.' }).success,
+    ).toBe(true);
+    expect(
+      bulkRejectInput.safeParse({
+        items: [{ reference: 'ISP-2026-000001', expectedVersion: 1 }],
+        reason: 'OTHER',
+      }).success,
+    ).toBe(false);
+    expect(rejectInput.safeParse({ expectedVersion: 1, reason: 'SPAM' }).success).toBe(true);
+  });
+
   it('caps bulk actions at 100 tickets', () => {
     const items = Array.from({ length: 101 }, (_, i) => ({
       reference: `ISP-2026-${String(i + 1).padStart(6, '0')}`,

@@ -205,7 +205,7 @@ beside the files they test (`*.spec.ts`). Relative imports use `.js` suffixes (E
 
 ### Design gate
 
-- [ ] T092 [US2] 🎨 DESIGN GATE: draw the assign, reassign and escalate dialogs, the reject-with-duplicate dialog, and the triage bulk-action bar (IA §4.3) as W13–W14 in `docs/ux/wireframes.md`, then get **PO approval** in `docs/ux/README.md` *(constitution §VI; README "dialogs to detail in planning")*
+- [X] T092 [US2] 🎨 DESIGN GATE: draw the assign, reassign and escalate dialogs, the reject-with-duplicate dialog, and the triage bulk-action bar (IA §4.3) as W13–W14 in `docs/ux/wireframes.md`, then get **PO approval** in `docs/ux/README.md` *(constitution §VI; README "dialogs to detail in planning")*
 
 ### Tests (write first)
 
@@ -220,8 +220,8 @@ beside the files they test (`*.spec.ts`). Relative imports use `.js` suffixes (E
 - [X] T098 [US2] Implement the workflow service actions `assign` (DM:Ticket.assigneeId must be a member of the team), `reclassify`, `setPriority`, `reject` (with a DUPLICATE_OF link and an event on the original), `link`, and bulk actions (at most 100; per-item results; failed items skipped, successes committed together per data-model § State transitions), each writing a TicketEvent, an audit entry and outbox notifications, in `backend/src/modules/workflow/workflow.service.ts` and `workflow.controller.ts` *(FR-020–FR-024, FR-060)*
 - [X] T099 [US2] Implement `GET /tickets` with the presets `queue_me`, `queue_team`, `triage` and `all` and the full filter set (including `needsReassignment`, shown in the Team Lead's queue), combining visibility and the full-text search (TypedSQL, parameterised) with exact reference short-circuiting, as one `TicketListQueryBuilder` reused later by dashboards, in `backend/src/modules/tickets/list/ticket-list.query.ts` and `backend/prisma/sql/searchTickets.sql` *(FR-020, FR-052, R-15)*
 - [X] T100 [US2] Frontend S07 TicketList, shared by Work queue, Triage and All tickets with preset filters and columns per W5, in `frontend/src/features/tickets/list/` *(FR-020, IA §4.3)*
-- [ ] T101 [US2] Frontend triage dialogs (assign, reclassify, reject or duplicate) and the bulk bar, with "This ticket changed" handling on 409, in `frontend/src/features/tickets/triage/` (depends on T092) *(FR-020–FR-024, edge case: concurrent edits)*
-- [ ] T102 [US2] E2E: triage assigns one ticket and rejects another as a duplicate; the requester sees the reason and the link; another region's triage officer gets not-found on the ticket **and on its attachment download link**, and so does another requester, in `e2e/tests/triage.spec.ts` *(quickstart V4, V5, SC-006, constitution §V attachment download permissions)*
+- [X] T101 [US2] Frontend triage dialogs (assign, reclassify, reject or duplicate) and the bulk bar, with "This ticket changed" handling on 409, in `frontend/src/features/tickets/triage/` (depends on T092) *(FR-020–FR-024, edge case: concurrent edits)*
+- [X] T102 [US2] E2E: triage assigns one ticket and rejects another as a duplicate; the requester sees the reason and the link; another region's triage officer gets not-found on the ticket **and on its attachment download link**, and so does another requester, in `e2e/tests/triage.spec.ts` *(quickstart V4, V5, SC-006, constitution §V attachment download permissions)*
 
 **Checkpoint**: tickets get owners. Scope 404s are verified.
 
@@ -243,7 +243,7 @@ beside the files they test (`*.spec.ts`). Relative imports use `.js` suffixes (E
 - [ ] T105 [US3] Implement the workflow actions `start`, `awaitRequester` (posting a public message, setting DM:Ticket.pendingSince), `resume`, `resolve` (DM:Ticket.resolutionSummary required), `reassign` and `escalate`, setting DM:Ticket.firstResponseAt on the first requester-visible support action, in `backend/src/modules/workflow/workflow.service.ts` *(FR-022, FR-025, FR-031, FR-033)*
 - [ ] T106 [US3] Implement staff messages: internal note or public reply chosen by permission, attachments, an automatic `resume` on a requester reply via a guarded update, and `firstResponseAt` on the first staff public reply, in `backend/src/modules/tickets/messages.service.ts` *(FR-009, FR-033, FR-041)*
 - [ ] T107 [US3] Implement redaction (description, message or attachment; storage deletion; event plus audit; allowed on closed and rejected tickets) in `backend/src/modules/workflow/redaction.service.ts` *(FR-034, R-18)*
-- [ ] T108 [US3] Implement `GET /tickets/:ref/assignable` (the in-scope teams and their active members) in `backend/src/modules/workflow/workflow.controller.ts` *(FR-022)*
+- [X] T108 [US3] Implement `GET /tickets/:ref/assignable` (the in-scope teams and their active members) in `backend/src/modules/workflow/workflow.controller.ts` *(FR-022)*
 - [ ] T109 [US3] Frontend S06 staff ticket detail per W3: two columns, the timeline with amber internal notes, a composer starting in Internal note, the "Wait for the requester's reply" toggle, a Mark resolved dialog requiring a summary, a side panel (priority, team, assignee, reassign and escalate dialogs from T092), a redact action with confirmation, and 409 handling, in `frontend/src/features/tickets/detail/staff/` *(FR-022, FR-025, FR-041, FR-082)*
 - [ ] T110 [US3] E2E: the work loop with a visibility check from both views, plus two-session concurrent assignment conflicting, in `e2e/tests/work-loop.spec.ts` *(quickstart V6, V8, constitution §V)*
 

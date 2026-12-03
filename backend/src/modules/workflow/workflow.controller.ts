@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, Param, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Req } from '@nestjs/common';
 import {
   assignInput,
   bulkAssignInput,
@@ -36,6 +36,12 @@ export class WorkflowController {
     @Body({ schema: assignInput }) body: AssignInput,
   ) {
     return this.workflow.assign(actor, auditContext(req, actor), ref, body);
+  }
+
+  @RequirePermission('ticket.assign')
+  @Get(':ref/assignable')
+  assignable(@CurrentUser() actor: Actor, @Param('ref') ref: string) {
+    return this.workflow.assignable(actor, ref);
   }
 
   @RequirePermission('ticket.set-priority')

@@ -335,6 +335,62 @@ export class WorkflowService {
     return { from: from.referenceNumber, to: to!.referenceNumber, type: 'RELATED_TO' as const };
   }
 
+  /**
+   * Teams and their active members for the Assign dialog (T108, W13), with each member's open-ticket
+   * count so work can be spread evenly (PO decision 2026-12-03). Teams are Bureau-wide: a regional
+   * triage officer may route to a national team.
+   */
+  async assignable(actor: Actor, reference: string) {
+    const t = await this.visible(actor, reference);
+    const [teams, system] = await Promise.all([
+      this.prisma.supportTeam.findMany({
+        where: { isActive: true },
+        orderBy: [{ tier: 'asc' }, { name: 'asc' }],
+        select: {
+          id: true,
+          name: true,
+          tier: true,
+          leadUserId: true,
+          office: { select: { name: true } },
+          members: {
+            where: { user: { status: 'ACTIVE' } },
+            select: {
+              user: { select: { id: true, firstName: true, lastName: true, rankOrPosition: true } },
+            },
+          },
+        },
+      }),
+      t.systemId
+        ? this.prisma.informationSystem.findUnique({
+            where: { id: t.systemId },
+            select: { defaultTeamId: true },
+          })
+        : null,
+    ]);
+    const ids = [...new Set(teams.flatMap((x) => x.members.map((m) => m.user.id)))];
+    const counts = await this.prisma.ticket.groupBy({
+      by: ['assigneeId'],
+      where: { assigneeId: { in: ids }, status: { notIn: ['CLOSED', 'REJECTED'] } },
+      _count: { _all: true },
+    });
+    const open = new Map(counts.map((c) => [c.assigneeId, c._count._all]));
+    return teams.map((x) => ({
+      id: x.id,
+      name: x.name,
+      tier: x.tier,
+      office: x.office.name,
+      isDefault: x.id === system?.defaultTeamId,
+      members: x.members
+        .map(({ user: u }) => ({
+          id: u.id,
+          name: `${u.rankOrPosition} ${u.firstName} ${u.lastName}`,
+          isLead: u.id === x.leadUserId,
+          openCount: open.get(u.id) ?? 0,
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    }));
+  }
+
   // ── Bulk (at most 100; per-item results; successes committed together) ────
 
   private async bulk(

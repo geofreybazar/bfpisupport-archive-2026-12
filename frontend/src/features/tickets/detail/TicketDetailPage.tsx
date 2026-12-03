@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   addMessageInput,
   type Page,
+  type RejectionReason,
   type TicketAttachmentDto,
   type TicketDetailRequester,
   type TimelineItem,
@@ -28,6 +29,13 @@ import { ticketKey, useTicket } from '../api';
 import { eventText } from '../timeline-text';
 
 const CLOSED = ['CLOSED', 'REJECTED'];
+const REJECTION_LABELS: Record<RejectionReason, string> = {
+  DUPLICATE: 'It duplicates another ticket.',
+  OUT_OF_SCOPE: 'It is not an ICT system or support matter.',
+  INSUFFICIENT_INFORMATION: 'There was not enough information to act on it.',
+  SPAM: 'It looked like spam or a test.',
+  OTHER: 'See the note below.',
+};
 
 function Files({ files }: { files: TicketAttachmentDto[] }) {
   if (!files.length) return null;
@@ -122,6 +130,34 @@ function Detail({ t }: { t: TicketDetailRequester }) {
           <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-warning-700" />
           Support asked you a question. Reply below.
         </p>
+      )}
+      {t.status === 'REJECTED' && (
+        <section
+          aria-labelledby="rejected-h"
+          className="rounded-lg border border-slate-300 bg-slate-50 p-4"
+        >
+          <h2 id="rejected-h" className="font-semibold">
+            This ticket was not accepted
+          </h2>
+          <p className="mt-1">
+            Reason: {t.rejectionReason ? REJECTION_LABELS[t.rejectionReason] : 'Not given'}
+          </p>
+          {t.duplicateOf && (
+            <p className="mt-1">
+              The same concern is being handled under{' '}
+              <Link to={`/tickets/${t.duplicateOf}`} className="font-mono text-navy-700 underline">
+                {t.duplicateOf}
+              </Link>
+              .
+            </p>
+          )}
+          {t.rejectionNote && (
+            <p className="mt-1 whitespace-pre-wrap">
+              <span className="text-slate-600">Note from support: </span>
+              {t.rejectionNote}
+            </p>
+          )}
+        </section>
       )}
       {t.resolutionSummary && (
         <section className="rounded-lg border border-success-200 bg-success-50 p-4">

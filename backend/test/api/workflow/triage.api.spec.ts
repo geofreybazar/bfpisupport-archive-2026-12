@@ -428,3 +428,26 @@ describe('GET /tickets (FR-020, FR-052)', () => {
     expect((await requester.get('/tickets?preset=all')).status).toBe(403);
   });
 });
+
+describe('GET /tickets/:ref/assignable (FR-022, W13)', () => {
+  it('lists active teams with their members, open-ticket counts and the system default', async () => {
+    const ref = await file(false);
+    const res = await triage.get(`/tickets/${ref}/assignable`);
+    expect(res.status).toBe(200);
+    const t = res.body.find((x: { id: number }) => x.id === team.id);
+    expect(t).toMatchObject({ name: team.name, isDefault: true });
+    const member = t.members.find((m: { id: string }) => m.id === agentId);
+    expect(member).toMatchObject({ name: expect.stringContaining('Test'), isLead: false });
+    const open = await h.prisma.ticket.count({
+      where: { assigneeId: agentId, status: { notIn: ['CLOSED', 'REJECTED'] } },
+    });
+    expect(member.openCount).toBe(open);
+    expect(t.members.some((m: { isLead: boolean }) => m.isLead)).toBe(true);
+  });
+
+  it('is 403 without the assign permission and 404 out of scope', async () => {
+    const ref = await file();
+    expect((await agent.get(`/tickets/${ref}/assignable`)).status).toBe(403);
+    expect((await otherRegionTriage.get(`/tickets/${ref}/assignable`)).status).toBe(404);
+  });
+});

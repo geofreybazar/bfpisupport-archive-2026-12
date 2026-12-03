@@ -20,6 +20,7 @@ export function TriagePage() {
     <TicketList
       title="Triage"
       presets={[{ preset: 'triage', label: 'Triage' }]}
+      triage
       empty="No tickets are waiting for triage."
     />
   );

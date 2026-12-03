@@ -46,9 +46,14 @@ const duplicateIssue = {
   path: ['duplicateOfReference'],
 };
 
+// PO decision 2026-12-03: "Other" always tells the requester why.
+const otherNeedsNote = (v: { reason: string; note?: string }) => v.reason !== 'OTHER' || !!v.note;
+const noteIssue = { message: 'Tell the requester why (required for "Other").', path: ['note'] };
+
 export const rejectInput = z
   .strictObject({ expectedVersion, ...rejection })
-  .refine(duplicateNeedsOriginal, duplicateIssue);
+  .refine(duplicateNeedsOriginal, duplicateIssue)
+  .refine(otherNeedsNote, noteIssue);
 
 export const linkInput = z.strictObject({
   type: z.literal('RELATED_TO'),
@@ -62,7 +67,8 @@ const bulkItems = z
 
 export const bulkRejectInput = z
   .strictObject({ items: bulkItems, ...rejection })
-  .refine(duplicateNeedsOriginal, duplicateIssue);
+  .refine(duplicateNeedsOriginal, duplicateIssue)
+  .refine(otherNeedsNote, noteIssue);
 
 export const bulkAssignInput = z.strictObject({
   items: bulkItems,

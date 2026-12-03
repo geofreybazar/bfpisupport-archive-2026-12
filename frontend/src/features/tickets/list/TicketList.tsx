@@ -6,6 +6,7 @@ import {
   PRIORITY_META,
   TICKET_STATUS_META,
   TICKET_STATUSES,
+  type BulkResult,
   type Page,
   type TicketSummaryStaff,
 } from '@isupport/shared';
@@ -22,6 +23,9 @@ import { Time } from '@/components/common/Time';
 import { cn } from '@/lib/utils';
 import { http } from '@/service/http';
 import { useSystems } from '../api';
+import type { ActionTarget } from '../triage/actions';
+import { BulkBar, BulkResults, RowActions } from '../triage/TriageControls';
+import { useTriageDialogs } from '../triage/useTriageDialogs';
 
 type Preset = 'queue_me' | 'queue_team' | 'triage' | 'all';
 
@@ -30,13 +34,15 @@ interface Props {
   /** Tabs for the Work queue; otherwise a single fixed preset. */
   presets: { preset: Preset; label: string }[];
   empty: string;
+  /** Triage: row checkboxes, row actions and the bulk bar (W14b). */
+  triage?: boolean;
 }
 
 const PAGE_SIZE = 25;
 const FILTERS = ['q', 'status', 'priority', 'systemId'] as const;
 
 /** S07 / W5: the staff ticket list shared by Work queue, Triage and All tickets (FR-020, IA §4.3). */
-export function TicketList({ title, presets, empty }: Props) {
+export function TicketList({ title, presets, empty, triage = false }: Props) {
   const [params, setParams] = useSearchParams();
   const preset = (params.get('view') as Preset | null) ?? presets[0]!.preset;
   const page = Number(params.get('page') ?? 1);
@@ -73,6 +79,43 @@ export function TicketList({ title, presets, empty }: Props) {
       return n;
     });
   const filtered = FILTERS.some((f) => filters[f]);
+  const listParams = () => ({
+    preset,
+    ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v)),
+  });
+
+  // Triage selection, kept across pages so a filter's tickets can be gathered.
+  const [selected, setSelected] = useState<Map<string, ActionTarget>>(new Map());
+  const [results, setResults] = useState<BulkResult[] | null>(null);
+  const dialogs = useTriageDialogs((r) => {
+    setResults(r);
+    setSelected(new Map());
+  });
+  const target = (t: TicketSummaryStaff): ActionTarget => ({
+    referenceNumber: t.referenceNumber,
+    subject: t.subject,
+    version: t.version,
+    requesterUrgency: t.requesterUrgency,
+    priority: t.priority,
+  });
+  const toggle = (t: TicketSummaryStaff, on: boolean) =>
+    setSelected((m) => {
+      const n = new Map(m);
+      if (on) n.set(t.referenceNumber, target(t));
+      else n.delete(t.referenceNumber);
+      return n;
+    });
+  const selectAll = async () => {
+    const { data } = await http.get<Page<TicketSummaryStaff>>('/tickets', {
+      params: { ...listParams(), pageSize: 100 },
+    });
+    setSelected(new Map(data.items.map((t) => [t.referenceNumber, target(t)])));
+  };
+  const reselect = (refs: string[]) => {
+    const rows = query.data?.items.filter((t) => refs.includes(t.referenceNumber)) ?? [];
+    setSelected(new Map(rows.map((t) => [t.referenceNumber, target(t)])));
+    setResults(null);
+  };
 
   return (
     <>
@@ -176,6 +219,24 @@ export function TicketList({ title, presets, empty }: Props) {
         )}
       </div>
 
+      {triage && results && (
+        <BulkResults results={results} onReselect={reselect} onDismiss={() => setResults(null)} />
+      )}
+      {triage && (
+        <BulkBar
+          selected={[...selected.values()]}
+          total={query.data?.total ?? 0}
+          onSelectAll={() => void selectAll()}
+          onClear={() => setSelected(new Map())}
+          onOpen={dialogs.openDialog}
+        />
+      )}
+      {dialogs.element}
+      {dialogs.done && (
+        <p role="status" className="sr-only">
+          {dialogs.done}
+        </p>
+      )}
       <DataView
         label="tickets"
         isLoading={query.isLoading}
@@ -197,6 +258,20 @@ export function TicketList({ title, presets, empty }: Props) {
                 </caption>
                 <thead className="border-b border-slate-200 bg-slate-50 text-sm text-slate-700">
                   <tr>
+                    {triage && (
+                      <th scope="col" className="w-10 p-3">
+                        <input
+                          type="checkbox"
+                          aria-label="Select all on this page"
+                          className="size-4 accent-navy-700"
+                          checked={
+                            d.items.length > 0 &&
+                            d.items.every((t) => selected.has(t.referenceNumber))
+                          }
+                          onChange={(e) => d.items.forEach((t) => toggle(t, e.target.checked))}
+                        />
+                      </th>
+                    )}
                     <th scope="col" className="p-3">
                       Reference
                     </th>
@@ -218,6 +293,11 @@ export function TicketList({ title, presets, empty }: Props) {
                     <th scope="col" className="p-3">
                       Updated
                     </th>
+                    {triage && (
+                      <th scope="col" className="p-3">
+                        <span className="sr-only">Actions</span>
+                      </th>
+                    )}
                   </tr>
                 </thead>
                 <tbody>
@@ -226,6 +306,17 @@ export function TicketList({ title, presets, empty }: Props) {
                       key={t.referenceNumber}
                       className="border-b border-slate-100 last:border-0 hover:bg-slate-50"
                     >
+                      {triage && (
+                        <td className="p-3">
+                          <input
+                            type="checkbox"
+                            aria-label={`Select ${t.referenceNumber}`}
+                            className="size-4 accent-navy-700"
+                            checked={selected.has(t.referenceNumber)}
+                            onChange={(e) => toggle(t, e.target.checked)}
+                          />
+                        </td>
+                      )}
                       <td className="p-3 font-mono text-sm whitespace-nowrap">
                         {t.referenceNumber}
                       </td>
@@ -261,6 +352,11 @@ export function TicketList({ title, presets, empty }: Props) {
                       <td className="p-3 text-sm whitespace-nowrap">
                         <Time value={t.updatedAt} relative />
                       </td>
+                      {triage && (
+                        <td className="p-3">
+                          <RowActions target={target(t)} onOpen={dialogs.openDialog} />
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -273,9 +369,19 @@ export function TicketList({ title, presets, empty }: Props) {
                   key={t.referenceNumber}
                   className="relative rounded-lg border border-slate-200 bg-white p-3"
                 >
-                  <div className="flex justify-between gap-2 text-sm text-slate-600">
-                    <span className="font-mono">{t.referenceNumber}</span>
+                  <div className="flex items-center justify-between gap-2 text-sm text-slate-600">
+                    {triage && (
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${t.referenceNumber}`}
+                        className="relative z-10 size-5 accent-navy-700"
+                        checked={selected.has(t.referenceNumber)}
+                        onChange={(e) => toggle(t, e.target.checked)}
+                      />
+                    )}
+                    <span className="mr-auto font-mono">{t.referenceNumber}</span>
                     <Time value={t.updatedAt} relative />
+                    {triage && <RowActions target={target(t)} onOpen={dialogs.openDialog} />}
                   </div>
                   <Link
                     to={`/tickets/${t.referenceNumber}`}
