@@ -12,6 +12,16 @@ export const ROLES = values(
   'AUDITOR',
 );
 export type Role = (typeof ROLES)[number];
+export const ROLE_LABELS: Record<Role, string> = {
+  REQUESTER: 'Requester',
+  TRIAGE_OFFICER: 'Triage Officer',
+  SUPPORT_AGENT: 'Support Agent',
+  TEAM_LEAD: 'Team Lead',
+  SYSTEM_OWNER: 'System Owner',
+  ADMINISTRATOR: 'Administrator',
+  MANAGEMENT: 'Management',
+  AUDITOR: 'Auditor',
+};
 
 export const OFFICE_LEVELS = values(
   'NHQ',

@@ -95,11 +95,16 @@ export class AuthService {
         middleName: true,
         lastName: true,
         rankOrPosition: true,
+        contactNumber: true,
         office: { select: { id: true, name: true, code: true } },
+        credential: { select: { passwordChangedAt: true, mfaEnabledAt: true } },
       },
     });
+    const { credential, ...profile } = user;
     return {
-      ...user,
+      ...profile,
+      passwordChangedAt: credential?.passwordChangedAt ?? null,
+      mfaEnabledAt: credential?.mfaEnabledAt ?? null,
       roles: actor.roles,
       permissions: [...actor.permissions],
       mustChangePassword: actor.mustChangePassword,

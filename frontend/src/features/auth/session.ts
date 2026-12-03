@@ -8,7 +8,11 @@ export interface Me {
   email: string;
   firstName: string;
   lastName: string;
+  middleName: string | null;
   rankOrPosition: string;
+  contactNumber: string | null;
+  passwordChangedAt: string | null;
+  mfaEnabledAt: string | null;
   office: { id: number; name: string; code: string };
   roles: Role[];
   permissions: Permission[];

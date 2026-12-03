@@ -132,6 +132,8 @@ describe('MFA for administrators (FR-065b)', () => {
     expect((await session.post('/auth/mfa/activate', { code: '000000' })).status).toBe(400);
     const activated = await session.post('/auth/mfa/activate', { code: totp(secret, new Date()) });
     expect(activated.body.recoveryCodes).toHaveLength(10);
+    // W9 profile shows the MFA state.
+    expect((await session.get('/auth/me')).body.mfaEnabledAt).toEqual(expect.any(String));
     expect((await session.get('/admin/users')).status).toBe(200);
 
     // Next sign-in: password, then the second factor.

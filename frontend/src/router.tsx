@@ -8,6 +8,7 @@ import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { SignInPage } from '@/features/auth/pages/SignInPage';
 import { NotFoundPage } from '@/pages/system/SystemPages';
+import { ProfilePage } from '@/features/profile/ProfilePage';
 
 // Every P1 route from IA §1. Placeholders are replaced by their story's frontend task.
 function Placeholder({ title }: { title: string }) {
@@ -73,7 +74,7 @@ export const router = createBrowserRouter([
       page('/tickets', 'All tickets', 'ticket.list.scoped'),
       page('/help', 'Help'),
       page('/notifications', 'Notifications'),
-      page('/profile', 'My profile'),
+      { path: '/profile', element: <ProfilePage /> },
       page('/admin/users', 'Users', 'admin.users'),
       page('/admin/users/:id', 'User', 'admin.users'),
       page('/admin/offices', 'Offices', 'admin.offices'),

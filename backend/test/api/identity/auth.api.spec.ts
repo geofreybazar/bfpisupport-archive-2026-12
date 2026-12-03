@@ -48,7 +48,9 @@ describe('POST /auth/sign-in', () => {
 
     const me = await client.get('/auth/me');
     expect(me.status).toBe(200);
-    expect(me.body).toMatchObject({ id: user.id, roles: ['REQUESTER'] });
+    expect(me.body).toMatchObject({ id: user.id, roles: ['REQUESTER'], mfaEnabledAt: null });
+    expect(me.body).toHaveProperty('passwordChangedAt');
+    expect(me.body).toHaveProperty('contactNumber');
     expect(me.body).not.toHaveProperty('passwordHash');
   });
 
