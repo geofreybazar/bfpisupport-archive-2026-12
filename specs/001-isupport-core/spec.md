@@ -68,7 +68,8 @@ A user may hold several roles. Role permissions apply within the user's **office
 - Q: Who handles data-subject requests, the privacy notice wording and breach response? → A: BFP's Data
   Protection Officer, outside the app. (Assumptions)
 - Q: Who performs the pre-release penetration test and accessibility review? → A: An independent third
-  party for both. (NFR-002, SC-007)
+  party for both. (NFR-002, SC-007) **Revised by PO 2026-12-03:** both are done in-house by BFP, with
+  no outside team.
 - Q: What must staff screens support on a phone? → A: Every action, with simpler layouts. (FR-081)
 
 ## User Scenarios & Testing *(mandatory)*
@@ -613,8 +614,8 @@ matching words and verify the article is suggested.
 - **NFR-002 Security**: iSUPPORT is **internet-facing over HTTPS only**. Protection against injection,
   XSS, CSRF, broken access control, brute force and session attacks MUST be verified by tests and by a
   pre-release security review (including a vulnerability assessment or penetration test). Security headers
-  and TLS 1.2 or later MUST be enforced. The penetration test MUST be performed by an independent third
-  party. *(BR-SEC; clarified 2026-11-23)*
+  and TLS 1.2 or later MUST be enforced. The penetration test is performed in-house by BFP, against a written test plan.
+  *(BR-SEC; clarified 2026-11-23; revised by PO 2026-12-03, no outside team)*
 - **NFR-003 Performance**: The design load is about **35,000 accounts, 500 concurrent users and 5,000 new
   tickets a month**. At that load, ticket lists and detail pages MUST appear in under 2 seconds for 95% of
   requests, and standard reports covering 12 months MUST complete in under 10 seconds. All lists MUST be
@@ -670,7 +671,7 @@ matching words and verify the article is suggested.
   within 6 months of rollout, measured by survey of ICT staff. *[ASSUMPTION]*
 - **SC-006**: Authorization tests show zero cases of a user viewing or changing a ticket, attachment or
   report outside their role or office scope.
-- **SC-007**: An independent third-party accessibility review of the key flows (sign-in, new ticket, ticket detail,
+- **SC-007**: An in-house accessibility review (PO 2026-12-03), with manual keyboard and screen-reader checks, of the key flows (sign-in, new ticket, ticket detail,
   work queue) finds no WCAG 2.2 AA blocking issues.
 - **SC-008**: Management can produce the monthly ICT support report in under 5 minutes, without manual
   data compilation.
