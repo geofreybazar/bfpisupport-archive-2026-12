@@ -28,6 +28,7 @@ beforeAll(async () => {
 afterAll(() => h.app.close());
 
 describe('teams (FR-067)', () => {
+  // @route GET admin/teams allowed
   it('creates a team, adds members, and only accepts a lead who is a member holding TEAM_LEAD', async () => {
     const team = await admin.post('/admin/teams', {
       name: 'ICT Systems Team',
@@ -83,6 +84,8 @@ describe('teams (FR-067)', () => {
     ).toBe(3);
   });
 
+  // @route POST admin/teams scope
+  // @route POST admin/systems scope
   it('refuses a regional admin creating a team in another region, and requesters entirely', async () => {
     const res = await regionalAdmin.post('/admin/teams', {
       name: 'R2 Team',
@@ -96,6 +99,8 @@ describe('teams (FR-067)', () => {
 });
 
 describe('systems and categories (FR-002, FR-067, US6 scenario 4)', () => {
+  // @route GET admin/systems allowed
+  // @route GET catalog/systems allowed
   it('hides an inactive system from the New ticket form but keeps it in admin lists', async () => {
     const created = await admin.post('/admin/systems', {
       name: 'Legacy Payroll',
@@ -117,6 +122,8 @@ describe('systems and categories (FR-002, FR-067, US6 scenario 4)', () => {
     expect(await h.prisma.auditEntry.count({ where: { action: 'SYSTEM_DEACTIVATED' } })).toBe(1);
   });
 
+  // @route GET catalog/categories allowed
+  // @route GET admin/categories allowed
   it('manages categories with handling types and denies non-admins', async () => {
     const res = await admin.post('/admin/categories', {
       name: 'Technical Issue',
@@ -124,6 +131,8 @@ describe('systems and categories (FR-002, FR-067, US6 scenario 4)', () => {
       descriptionPrompt: 'What happened?',
     });
     expect(res.status).toBe(201);
+    const listed = await admin.get('/admin/categories');
+    expect(listed.body.map((c: { name: string }) => c.name)).toContain('Technical Issue');
     expect((await requester.get('/catalog/categories')).body[0]).toMatchObject({
       name: 'Technical Issue',
       handlingType: 'INCIDENT',
@@ -135,6 +144,7 @@ describe('systems and categories (FR-002, FR-067, US6 scenario 4)', () => {
     expect((await requester.get('/catalog/categories')).body).toHaveLength(0);
   });
 
+  // @route GET catalog/priorities allowed
   it('serves priority definitions for forms', async () => {
     const res = await requester.get('/catalog/priorities');
     expect(res.body.map((p: { priority: string }) => p.priority)).toEqual([
@@ -147,6 +157,7 @@ describe('systems and categories (FR-002, FR-067, US6 scenario 4)', () => {
 });
 
 describe('/admin/settings (FR-035)', () => {
+  // @route GET admin/settings allowed
   it('validates per key, audits the change and serves the new value', async () => {
     const bad = await admin.send('patch', '/admin/settings/ticket.reopenWindowDays', { value: 0 });
     expect(bad.status).toBe(400);
@@ -170,6 +181,7 @@ describe('/admin/settings (FR-035)', () => {
 });
 
 describe('GET /admin/:resource/:id/audit (T067)', () => {
+  // @route GET admin/:resource/:id/audit allowed
   it('returns history in scope, 403 without an admin permission, and 404 out of scope', async () => {
     const office = await admin.post('/admin/offices', {
       code: 'R1-D7',

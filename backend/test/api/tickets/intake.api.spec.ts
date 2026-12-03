@@ -194,6 +194,7 @@ describe('POST /tickets (FR-001–FR-006, FR-023)', () => {
 });
 
 describe('GET /tickets/mine (FR-007)', () => {
+  // @route GET tickets/mine allowed scope
   it('lists only my tickets, newest first, filtered by status and searched by reference or subject', async () => {
     const mine = await requester.post('/tickets', valid({ subject: 'Printer queue is stuck' }));
     await otherRequester.post('/tickets', valid({ subject: 'Printer queue is stuck too' }));
@@ -221,6 +222,7 @@ describe('GET /tickets/mine (FR-007)', () => {
 });
 
 describe('GET /tickets/:ref (FR-007, FR-069, FR-069a)', () => {
+  // @route GET tickets/:ref allowed
   it('gives the requester their projection: team name only, no assignee and no internal fields', async () => {
     const { body } = await requester.post('/tickets', valid());
     await h.prisma.ticket.update({
@@ -271,6 +273,8 @@ describe('GET /tickets/:ref (FR-007, FR-069, FR-069a)', () => {
 });
 
 describe('timeline and requester replies (FR-008, FR-009)', () => {
+  // @route GET tickets/:ref/timeline allowed
+  // @route POST tickets/:ref/messages allowed
   it('shows the requester the visible events and lets them reply with an attachment', async () => {
     const { body } = await requester.post('/tickets', valid());
     const ref = body.referenceNumber as string;

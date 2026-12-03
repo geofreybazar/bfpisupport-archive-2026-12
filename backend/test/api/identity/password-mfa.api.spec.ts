@@ -26,6 +26,7 @@ afterAll(() => h.app.close());
 const lastLinkToken = () => mailer.sentForTests.at(-1)!.link.split('/reset-password/')[1]!;
 
 describe('forgot and reset password (FR-065a)', () => {
+  // @route POST auth/forgot-password allowed
   it('answers identically for known and unknown emails and emails only real accounts', async () => {
     const user = await createUser(h.prisma, nhq.id);
     const client = await new Client(h).init();
@@ -112,6 +113,7 @@ describe('forgot and reset password (FR-065a)', () => {
 });
 
 describe('MFA for administrators (FR-065b)', () => {
+  // @route POST auth/mfa/verify allowed
   it('forces enrolment when required, then challenges at sign-in; recovery codes work once', async () => {
     await h.prisma.setting.update({
       where: { key: 'security.mfaRequiredForAdmins' },

@@ -57,6 +57,7 @@ describe('/admin/users (FR-064–FR-066, US6)', () => {
     ).toBe(1);
   });
 
+  // @route POST admin/users scope
   it('refuses offices outside the admin’s scope and units of another office', async () => {
     const outside = await admin.post('/admin/users', newUser({ officeId: r2.id }));
     expect(outside.status).toBe(400);
@@ -78,6 +79,8 @@ describe('/admin/users (FR-064–FR-066, US6)', () => {
     expect(dup.body.error.code).toBe('CONFLICT');
   });
 
+  // @route GET admin/users allowed scope
+  // @route GET admin/users/:id allowed
   it('lists and searches only in scope, and returns 404 for an out-of-scope user', async () => {
     const outsider = await createUser(h.prisma, r2.id);
     const list = await admin.get('/admin/users?q=Santos&pageSize=100');
@@ -138,6 +141,7 @@ describe('/admin/users (FR-064–FR-066, US6)', () => {
     expect(back.body.status).toBe('ACTIVE');
   });
 
+  // @route POST admin/users/:id/reset-password allowed
   it('resets a password to a one-time temporary password that must be changed', async () => {
     const target = await createUser(h.prisma, r1.id);
     const res = await admin.post(`/admin/users/${target.id}/reset-password`);

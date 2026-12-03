@@ -323,6 +323,7 @@ describe('reject and links (FR-024)', () => {
 });
 
 describe('bulk actions (FR-024, edge case: floods)', () => {
+  // @route POST tickets/bulk/reject allowed
   it('rejects many as duplicates, skipping stale and out-of-state items, committing the rest', async () => {
     const original = await file();
     const refs = [await file(), await file(), await file()];
@@ -345,6 +346,7 @@ describe('bulk actions (FR-024, edge case: floods)', () => {
     );
   });
 
+  // @route POST tickets/bulk/assign allowed scope
   it('assigns many to a team; an out-of-scope ticket is reported as not found', async () => {
     const mine = await file();
     const r2Requester = await signInAs(
@@ -390,6 +392,7 @@ describe('bulk actions (FR-024, edge case: floods)', () => {
 });
 
 describe('GET /tickets (FR-020, FR-052)', () => {
+  // @route GET tickets allowed scope
   it('shows triage the untriaged tickets in scope, newest activity first', async () => {
     const ref = await file(true, 'Unique triage subject zebra');
     const res = await triage.get('/tickets?preset=triage');
@@ -439,6 +442,7 @@ describe('GET /tickets (FR-020, FR-052)', () => {
 });
 
 describe('GET /tickets/:ref/assignable (FR-022, W13)', () => {
+  // @route GET tickets/:ref/assignable allowed
   it('lists active teams with their members, open-ticket counts and the system default', async () => {
     const ref = await file(false);
     const res = await triage.get(`/tickets/${ref}/assignable`);

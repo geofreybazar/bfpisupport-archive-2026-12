@@ -37,6 +37,8 @@ const upload = (client: Client, csv: string) =>
     .attach('file', Buffer.from(csv, 'utf8'), 'people.csv');
 
 describe('bulk import (FR-064, R-19)', () => {
+  // @route POST admin/users/import/preview scope
+  // @route GET admin/users/import/:id/result.csv allowed
   it('previews valid and invalid rows with reasons, then commits only the valid ones', async () => {
     const csv = [
       '﻿' + header,
@@ -96,6 +98,7 @@ describe('bulk import (FR-064, R-19)', () => {
     expect(tooMany.body.error.fields[0].message).toMatch(/5000/);
   });
 
+  // @route GET admin/users/import/template allowed
   it('serves the template, denies non-admins, and hides another admin’s preview', async () => {
     const template = await admin.get('/admin/users/import/template');
     expect(template.text).toContain('officeCode');

@@ -116,6 +116,10 @@ describe('emitting (FR-040–FR-043)', () => {
 });
 
 describe('/notifications (FR-044)', () => {
+  // @route GET notifications allowed scope
+  // @route GET notifications/unread-count allowed
+  // @route POST notifications/read-all allowed
+  // @route POST notifications/:id/read allowed
   it('lists only my own, counts unread, and marks one or all read', async () => {
     const t = await submit();
     const mine = await requester.get('/notifications');

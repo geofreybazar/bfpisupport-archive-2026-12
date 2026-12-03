@@ -31,10 +31,25 @@ const audits = (action: string) =>
   h.prisma.auditEntry.count({ where: { action: action as never } });
 
 describe('/admin/offices (FR-062, FR-063, US6 scenario 3)', () => {
+  // @route GET admin/offices/tree allowed scope
   it('lists only the admin’s subtree', async () => {
     const res = await regionalAdmin.get('/admin/offices/tree');
     expect(res.status).toBe(200);
     expect(res.body.map((o: { name: string }) => o.name)).toEqual(['Region 1']);
+  });
+
+  // @route GET admin/offices allowed scope
+  // @route GET admin/offices/:id allowed
+  // @route GET admin/offices/:id/units allowed
+  it('lists, reads and lists units of an office in scope', async () => {
+    const list = await regionalAdmin.get('/admin/offices');
+    expect(list.status).toBe(200);
+    expect(JSON.stringify(list.body)).toContain('Region 1');
+    expect(JSON.stringify(list.body)).not.toContain('Region 2');
+    const one = await regionalAdmin.get(`/admin/offices/${r1.id}`);
+    expect(one.status).toBe(200);
+    expect(one.body).toMatchObject({ id: r1.id, name: 'Region 1' });
+    expect((await regionalAdmin.get(`/admin/offices/${r1.id}/units`)).status).toBe(200);
   });
 
   it('denies a role without admin.offices (403) and hides out-of-scope offices (404)', async () => {
@@ -68,6 +83,7 @@ describe('/admin/offices (FR-062, FR-063, US6 scenario 3)', () => {
     expect(res.body.error.fields[0].path).toBe('level');
   });
 
+  // @route POST admin/offices scope
   it('refuses to create under an out-of-scope parent (404)', async () => {
     const res = await regionalAdmin.post('/admin/offices', {
       code: 'R2-X',

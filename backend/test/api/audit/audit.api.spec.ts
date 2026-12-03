@@ -54,6 +54,7 @@ afterAll(() => h.app.close());
 const actions = (body: { items: { action: string }[] }) => body.items.map((i) => i.action);
 
 describe('GET /audit (FR-060, US7 scenario 1)', () => {
+  // @route GET audit allowed
   it('lets an NHQ auditor and an administrator search everything, including Bureau-wide entries', async () => {
     for (const c of [nhqAuditor, admin]) {
       const res = await c.get(`/audit?${range}`);
@@ -64,6 +65,7 @@ describe('GET /audit (FR-060, US7 scenario 1)', () => {
     }
   });
 
+  // @route GET audit scope
   it('scopes a regional auditor to their region and hides Bureau-wide entries (PO 2026-12-03)', async () => {
     const res = await r1Auditor.get(`/audit?${range}&pageSize=100`);
     expect(res.status).toBe(200);

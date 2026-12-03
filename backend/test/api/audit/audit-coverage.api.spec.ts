@@ -32,6 +32,53 @@ const ok = (res: { status: number; body: unknown }, label: string) => {
 };
 
 describe('audit coverage (FR-060, SC-002)', () => {
+  // @route POST auth/sign-in allowed
+  // @route POST auth/change-password allowed
+  // @route POST auth/reset-password allowed
+  // @route POST auth/mfa/enroll allowed
+  // @route POST auth/mfa/activate allowed
+  // @route POST admin/users allowed
+  // @route PATCH admin/users/:id allowed
+  // @route PUT admin/users/:id/roles allowed
+  // @route POST admin/users/:id/deactivate allowed
+  // @route POST admin/users/:id/reactivate allowed
+  // @route POST admin/users/:id/unlock allowed
+  // @route POST admin/users/:id/reset-mfa allowed
+  // @route POST admin/users/import/preview allowed
+  // @route POST admin/users/import/commit allowed
+  // @route POST admin/offices allowed
+  // @route PATCH admin/offices/:id allowed
+  // @route POST admin/offices/:id/move allowed
+  // @route POST admin/offices/:id/units allowed
+  // @route PATCH admin/units/:id allowed
+  // @route POST admin/offices/:id/deactivate allowed
+  // @route POST admin/teams allowed
+  // @route PATCH admin/teams/:id allowed
+  // @route PUT admin/teams/:id/members allowed
+  // @route POST admin/teams/:id/deactivate allowed
+  // @route POST admin/systems allowed
+  // @route PATCH admin/systems/:id allowed
+  // @route POST admin/systems/:id/deactivate allowed
+  // @route POST admin/categories allowed
+  // @route PATCH admin/categories/:id allowed
+  // @route POST admin/categories/:id/deactivate allowed
+  // @route PATCH admin/settings/:key allowed
+  // @route POST tickets allowed
+  // @route POST attachments allowed
+  // @route POST tickets/:ref/links allowed
+  // @route POST tickets/:ref/redactions allowed
+  // @route POST tickets/:ref/actions/assign allowed
+  // @route POST tickets/:ref/actions/start allowed
+  // @route POST tickets/:ref/actions/set-priority allowed
+  // @route POST tickets/:ref/actions/reclassify allowed
+  // @route POST tickets/:ref/actions/escalate allowed
+  // @route POST tickets/:ref/actions/reassign allowed
+  // @route POST tickets/:ref/actions/await-requester allowed
+  // @route POST tickets/:ref/actions/resume allowed
+  // @route POST tickets/:ref/actions/resolve allowed
+  // @route POST tickets/:ref/actions/confirm allowed
+  // @route POST tickets/:ref/actions/reopen allowed
+  // @route POST tickets/:ref/actions/reject allowed
   it('writes an AuditEntry for every audited action', async () => {
     const nhq = await createOffice(h.prisma, undefined, 'NHQ');
     const r1 = await createOffice(h.prisma, nhq, 'Region 1');

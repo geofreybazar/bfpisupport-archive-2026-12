@@ -141,6 +141,7 @@ async function expectCountsMatchLists(client: Client, body: unknown, list = '/ti
 }
 
 describe('GET /dashboards/requester (US8 scenario 1)', () => {
+  // @route GET dashboards/requester allowed
   it('lists the ticket waiting for their reply first, and every count matches My tickets', async () => {
     const res = await requester.get('/dashboards/requester');
     expect(res.status).toBe(200);
@@ -161,6 +162,7 @@ describe('GET /dashboards/requester (US8 scenario 1)', () => {
 });
 
 describe('GET /dashboards/agent', () => {
+  // @route GET dashboards/agent allowed scope
   it('counts my work, and every count matches the list it links to', async () => {
     const res = await agent.get('/dashboards/agent');
     expect(res.status).toBe(200);
@@ -180,6 +182,7 @@ describe('GET /dashboards/agent', () => {
 });
 
 describe('GET /dashboards/team-lead', () => {
+  // @route GET dashboards/team-lead allowed
   it('shows team workload, unassigned tickets and age bands, all matching their lists', async () => {
     const res = await lead.get('/dashboards/team-lead');
     expect(res.status).toBe(200);
@@ -208,6 +211,17 @@ describe('GET /dashboards/team-lead', () => {
     expect(bad.status).toBe(400);
   });
 
+  // @route GET dashboards/team-lead scope
+  it('shows the lead of another team none of this team’s tickets', async () => {
+    const nhq = await h.prisma.office.findFirstOrThrow({ where: { name: 'NHQ' } });
+    const otherLead = await createUser(h.prisma, nhq.id, ['TEAM_LEAD']);
+    await createTeam(h.prisma, nhq.id, [otherLead.id]);
+    const res = await (await signInAs(h, otherLead.email)).get('/dashboards/team-lead');
+    expect(res.status).toBe(200);
+    expect(res.body.teamOpen.count).toBe(0);
+    expect(res.body.unassigned.count).toBe(0);
+  });
+
   it('denies an agent and a triage officer (403)', async () => {
     for (const c of [agent, triage])
       expect((await c.get('/dashboards/team-lead')).status).toBe(403);
@@ -215,6 +229,7 @@ describe('GET /dashboards/team-lead', () => {
 });
 
 describe('GET /dashboards/triage', () => {
+  // @route GET dashboards/triage allowed
   it('shows the intake queue size and age, and every count matches its list', async () => {
     const res = await triage.get('/dashboards/triage');
     expect(res.status).toBe(200);
@@ -228,6 +243,7 @@ describe('GET /dashboards/triage', () => {
     await expectCountsMatchLists(triage, res.body);
   });
 
+  // @route GET dashboards/triage scope
   it('respects office scope (FR-052): another region sees none of Region 1 intake', async () => {
     const res = await otherRegionTriage.get('/dashboards/triage');
     expect(res.status).toBe(200);
@@ -241,6 +257,7 @@ describe('GET /dashboards/triage', () => {
 });
 
 describe('GET /dashboards/management', () => {
+  // @route GET dashboards/management allowed
   it('shows headline figures for the period, all matching their lists', async () => {
     const res = await management.get('/dashboards/management').query({ period: 'this_year' });
     expect(res.status).toBe(200);
@@ -254,6 +271,7 @@ describe('GET /dashboards/management', () => {
     await expectCountsMatchLists(management, res.body);
   });
 
+  // @route GET dashboards/management scope
   it('narrows to an office subtree, and keeps other regions out (FR-052)', async () => {
     const r1 = await h.prisma.office.findFirstOrThrow({ where: { name: 'Region 1' } });
     const scoped = await admin

@@ -52,6 +52,7 @@ const submit = (client: Client, attachmentIds: string[]) =>
   });
 
 describe('GET /catalog/attachment-limits (FileUpload hints)', () => {
+  // @route GET catalog/attachment-limits allowed
   it('gives any signed-in user the live limits, never other settings', async () => {
     await setSetting('attachment.maxPerMessage', 3);
     const res = await requester.get('/catalog/attachment-limits');
@@ -133,6 +134,7 @@ describe('POST /attachments (FR-005, R-11)', () => {
     expect(created.body.error.fields[0].path).toBe('attachmentIds');
   });
 
+  // @route DELETE attachments/:id allowed
   it('lets only the uploader delete a staged file', async () => {
     const { body } = await requester.upload(PNG, 'mine.png');
     expect((await otherRequester.send('delete', `/attachments/${body.id}`)).status).toBe(404);
@@ -142,6 +144,7 @@ describe('POST /attachments (FR-005, R-11)', () => {
 });
 
 describe('GET /attachments/:id/download (FR-005, FR-060)', () => {
+  // @route GET attachments/:id/download allowed
   it('serves an attached file to anyone who can see the ticket, safely and audited', async () => {
     const { body: file } = await requester.upload(PNG, 'proof.png');
     expect((await submit(requester, [file.id])).status).toBe(201);

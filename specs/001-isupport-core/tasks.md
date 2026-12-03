@@ -347,7 +347,7 @@ beside the files they test (`*.spec.ts`). Relative imports use `.js` suffixes (E
 **Purpose**: the release gates for P1 *(constitution: Quality Gates; NFR-001–NFR-006; SC-006, SC-007)*
 
 - [x] T139 [P] Accessibility: an axe scan, tagged `@a11y`, of every P1 page at desktop and 390 px, a keyboard-only walkthrough of the four key flows, and fixes, in `e2e/tests/a11y.spec.ts` *(FR-080, FR-081, SC-007)*
-- [ ] T140 [P] Authorization sweep: a test that enumerates every registered route and asserts that the API suite contains allowed, denied and out-of-scope cases for each (via tags), in `backend/test/api/security/route-coverage.api.spec.ts` *(constitution §V, SC-006)*
+- [x] T140 [P] Authorization sweep: a test that enumerates every registered route and asserts that the API suite contains allowed, denied and out-of-scope cases for each (via tags), in `backend/test/api/security/route-coverage.api.spec.ts` *(constitution §V, SC-006)*
 - [ ] T141 [P] Security headers and CSRF regression tests (CSP, HSTS, nosniff, frame-ancestors, a cross-origin POST rejected), plus an XSS probe confirming a stored `<script>` in a subject or message renders as text, in `backend/test/api/security/headers-xss.api.spec.ts` and `e2e/tests/xss.spec.ts` *(NFR-002)*
 - [ ] T142 Performance: the seed script `npm run perf:seed` (300k tickets, 3M events) in `backend/prisma/perf-seed.ts`, the k6 scenarios in `perf/lists.js` and `perf/detail.js`, a run at 500 virtual users, and index tuning until p95 is under 2 s *(NFR-003, NFR-004)*
 - [ ] T143 [P] Documentation: `docs/ARCHITECTURE.md` and `docs/DATA_MODEL.md` in the FIIS format, marking what is planned and what is implemented, and the README quickstart *(constitution §VIII)*

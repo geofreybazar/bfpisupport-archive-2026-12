@@ -25,6 +25,21 @@ const cookieNames = (res: request.Response) =>
   );
 
 describe('POST /auth/sign-in', () => {
+  // @route GET health allowed
+  // @route GET auth/csrf allowed
+  // @route POST auth/sign-out allowed
+  it('answers health and CSRF without a session, and sign-out ends the session', async () => {
+    expect((await request(h.app.getHttpServer()).get('/api/v1/health')).status).toBe(200);
+    const csrf = await request(h.app.getHttpServer()).get('/api/v1/auth/csrf');
+    expect(csrf.status).toBe(204);
+    expect(cookieNames(csrf)).toContain('csrf_token');
+    const user = await createUser(h.prisma, nhq.id);
+    const client = await signInAs(h, user.email);
+    expect((await client.post('/auth/sign-out')).status).toBe(204);
+    expect((await client.get('/auth/me')).status).toBe(401);
+  });
+
+  // @route GET auth/me allowed
   it('sets httpOnly session cookies and a CSRF cookie, and audits success', async () => {
     const user = await createUser(h.prisma, nhq.id);
     const client = await new Client(h).init();
@@ -148,6 +163,7 @@ describe('POST /auth/refresh', () => {
       .split(';')[0]!
       .slice(name.length + 1);
 
+  // @route POST auth/refresh allowed
   it('rotates the refresh token, and replaying a rotated token revokes the whole family', async () => {
     const user = await createUser(h.prisma, nhq.id);
     const client = await new Client(h).init();
