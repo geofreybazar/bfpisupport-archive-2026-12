@@ -22,3 +22,9 @@ export class ApiError extends HttpException {
 export const notFound = (): ApiError => new ApiError('NOT_FOUND', 'We could not find that.');
 export const forbidden = (): ApiError =>
   new ApiError('FORBIDDEN', 'You do not have permission to do that.');
+
+/** A 400 for one field, shown next to that field and in the error summary. */
+export const invalidField = (path: string, message: string): ApiError =>
+  new ApiError('VALIDATION_FAILED', 'Some fields need attention.', {
+    fields: [{ path, code: 'invalid', message }],
+  });

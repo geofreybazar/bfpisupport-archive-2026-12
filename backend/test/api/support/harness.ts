@@ -116,8 +116,23 @@ export class Client {
     return res;
   }
 
-  post(path: string, body?: object) {
-    return this.send('post', path, body);
+  post(path: string, body?: object, headers: Record<string, string> = {}) {
+    if (!Object.keys(headers).length) return this.send('post', path, body);
+    return this.agent
+      .post(`/api/v1${path}`)
+      .set('Origin', this.h.origin)
+      .set('X-CSRF-Token', this.csrf)
+      .set(headers)
+      .send(body ?? {});
+  }
+
+  /** Multipart upload of one file as the `file` field (POST /attachments). */
+  upload(file: Buffer, name: string) {
+    return this.agent
+      .post('/api/v1/attachments')
+      .set('Origin', this.h.origin)
+      .set('X-CSRF-Token', this.csrf)
+      .attach('file', file, name);
   }
 
   private captureCsrf(cookies: unknown): void {
@@ -139,3 +154,50 @@ export async function signInAs(
     throw new Error(`sign-in failed for ${email}: ${res.status} ${JSON.stringify(res.body)}`);
   return client;
 }
+
+let catalogSeq = 0;
+
+/** A category, plus a system owned by `ownerOfficeId` that routes to `defaultTeamId` (null → triage). */
+export async function createCatalog(
+  prisma: PrismaService,
+  ownerOfficeId: number,
+  defaultTeamId: number | null = null,
+) {
+  catalogSeq += 1;
+  const category = await prisma.category.create({
+    data: { name: `Category ${catalogSeq}`, handlingType: 'INCIDENT' },
+  });
+  const system = await prisma.informationSystem.create({
+    data: { name: `System ${catalogSeq}`, ownerOfficeId, defaultTeamId },
+  });
+  return { category, system };
+}
+
+let teamSeq = 0;
+
+/** A support team in `officeId` with the given members (who should hold SUPPORT_AGENT or TEAM_LEAD). */
+export async function createTeam(
+  prisma: PrismaService,
+  officeId: number,
+  memberIds: string[] = [],
+) {
+  teamSeq += 1;
+  return prisma.supportTeam.create({
+    data: {
+      name: `Team ${teamSeq}`,
+      officeId,
+      members: { create: memberIds.map((userId) => ({ userId })) },
+    },
+  });
+}
+
+/** A tiny valid PNG (1×1). */
+export const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+/** The EICAR anti-malware test file: harmless, but every scanner reports it. */
+export const EICAR = Buffer.from(
+  'X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*',
+);

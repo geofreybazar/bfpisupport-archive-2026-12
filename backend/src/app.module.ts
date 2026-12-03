@@ -11,12 +11,14 @@ import { PolicyGuard } from './common/guards/policy.guard.js';
 import { requestIdMiddleware } from './common/middleware/request-id.middleware.js';
 import { env } from './config/env.js';
 import { HealthController } from './health.controller.js';
+import { AttachmentsModule } from './modules/attachments/attachments.module.js';
 import { AuditModule } from './modules/audit/audit.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
 import { JobsModule } from './modules/jobs/jobs.module.js';
 import { OrganizationModule } from './modules/organization/organization.module.js';
 import { SettingsModule } from './modules/settings/settings.module.js';
+import { TicketsModule } from './modules/tickets/tickets.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 const spaDir = resolve(import.meta.dirname, '../../frontend/dist');
@@ -41,6 +43,8 @@ const spaDir = resolve(import.meta.dirname, '../../frontend/dist');
     OrganizationModule,
     CatalogModule,
     AuditModule,
+    AttachmentsModule,
+    TicketsModule,
   ],
   controllers: [HealthController],
   providers: [
