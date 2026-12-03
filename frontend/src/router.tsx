@@ -10,6 +10,10 @@ import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { SignInPage } from '@/features/auth/pages/SignInPage';
 import { NotFoundPage } from '@/pages/system/SystemPages';
 import { ProfilePage } from '@/features/profile/ProfilePage';
+import { NewTicketPage } from '@/features/tickets/new/NewTicketPage';
+import { SubmittedPage } from '@/features/tickets/new/SubmittedPage';
+import { MyTicketsPage } from '@/features/tickets/mine/MyTicketsPage';
+import { TicketDetailPage } from '@/features/tickets/detail/TicketDetailPage';
 import { UsersListPage } from '@/features/admin/users/UsersListPage';
 import { UserDetailPage } from '@/features/admin/users/UserDetailPage';
 import { UserImportPage } from '@/features/admin/users/UserImportPage';
@@ -82,10 +86,11 @@ export const router = createBrowserRouter([
     ),
     children: [
       page('/', 'Dashboard'),
-      page('/tickets/new', 'New ticket', 'ticket.create'),
-      page('/tickets/new/submitted/:ref', 'Ticket submitted', 'ticket.create'),
-      page('/my-tickets', 'My tickets', 'ticket.read.own'),
-      page('/tickets/:ref', 'Ticket'),
+      guarded('/tickets/new', 'ticket.create', <NewTicketPage />),
+      guarded('/tickets/new/submitted/:ref', 'ticket.create', <SubmittedPage />),
+      guarded('/my-tickets', 'ticket.read.own', <MyTicketsPage />),
+      // Visibility is decided by the server (404 when the ticket is not yours to see).
+      { path: '/tickets/:ref', element: <TicketDetailPage /> },
       page('/queue', 'Work queue', 'ticket.work'),
       page('/triage', 'Triage', 'ticket.triage'),
       page('/tickets', 'All tickets', 'ticket.list.scoped'),

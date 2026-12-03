@@ -114,7 +114,11 @@ export function AppShell() {
         <main
           id="main"
           tabIndex={-1}
-          className={cn('min-w-0 flex-1 p-4 md:p-6 xl:p-8', requesterOnly && 'pb-24 md:pb-8')}
+          className={cn(
+            'min-w-0 flex-1 p-4 md:p-6 xl:p-8',
+            // --bottom-bar: the mobile tab bar's height, so sticky page actions sit above it.
+            requesterOnly && 'pb-24 [--bottom-bar:2.8125rem] md:pb-8 md:[--bottom-bar:0px]',
+          )}
         >
           <div className="mx-auto max-w-[1440px]">
             <Outlet />
