@@ -162,6 +162,15 @@ describe('assign (FR-020, FR-031)', () => {
     expect(await row(ref)).toMatchObject({ status: 'SUBMITTED', priority: 'LOW' });
   });
 
+  it('reports TICKET_CHANGED, not a status error, when a second person assigns a stale copy', async () => {
+    const ref = await file();
+    const body = { expectedVersion: 1, teamId: team.id, assigneeId: null, priority: 'LOW' };
+    expect((await triage.post(`/tickets/${ref}/actions/assign`, body)).status).toBe(200);
+    const second = await lead.post(`/tickets/${ref}/actions/assign`, body);
+    expect(second.body.error.code).toBe('TICKET_CHANGED');
+    expect(second.body.error.current).toMatchObject({ status: 'ASSIGNED', version: 2 });
+  });
+
   it('returns 409 INVALID_TRANSITION when the ticket is already assigned', async () => {
     const ref = await file();
     const body = { teamId: team.id, assigneeId: null, priority: 'LOW' };

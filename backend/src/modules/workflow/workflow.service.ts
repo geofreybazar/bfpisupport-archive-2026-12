@@ -62,7 +62,7 @@ export class WorkflowService {
   }
 
   /**
-   * The shared action pipeline inside `tx`: visibility → relation and transition → version check →
+   * The shared action pipeline inside `tx`: visibility → version check → relation and transition →
    * guarded update → events → audit. Throws ApiError; never writes when a check fails.
    */
   private async apply(
@@ -75,8 +75,10 @@ export class WorkflowService {
     plan: (t: Ticket) => Promise<Change> | Change,
   ): Promise<void> {
     const t = await this.visible(actor, reference, tx);
-    const next = assertTransition(action, t.status, actorRelations(actor, t));
+    // A stale version first: the user acted on an old view, so show them the latest (W14c) rather
+    // than a status or permission error computed from a state they have not seen.
     if (t.version !== expectedVersion) throw await this.changed(reference);
+    const next = assertTransition(action, t.status, actorRelations(actor, t));
     const change = await plan(t);
     const statusChanged = next !== t.status;
     const ok = await this.repo.guardedUpdate(tx, t.id, expectedVersion, {
