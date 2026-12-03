@@ -10,6 +10,7 @@ import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { SignInPage } from '@/features/auth/pages/SignInPage';
 import { NotFoundPage } from '@/pages/system/SystemPages';
 import { ProfilePage } from '@/features/profile/ProfilePage';
+import { AuditLogPage } from '@/features/audit/AuditLogPage';
 import { NotificationsPage } from '@/features/notifications/NotificationsPage';
 import { NewTicketPage } from '@/features/tickets/new/NewTicketPage';
 import { SubmittedPage } from '@/features/tickets/new/SubmittedPage';
@@ -110,7 +111,7 @@ export const router = createBrowserRouter([
       guarded('/admin/categories', 'admin.catalog', <CategoriesListPage />),
       guarded('/admin/categories/:id', 'admin.catalog', <CategoryDetailPage />),
       guarded('/admin/settings', 'admin.settings', <SettingsPage />),
-      page('/admin/audit', 'Audit log', 'audit.read'),
+      guarded('/admin/audit', 'audit.read', <AuditLogPage />),
       { path: '*', element: <NotFoundPage /> },
     ],
   },
