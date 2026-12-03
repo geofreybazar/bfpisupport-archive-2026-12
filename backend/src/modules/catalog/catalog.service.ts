@@ -81,7 +81,15 @@ export class CatalogService {
         lead: { select: { id: true, firstName: true, lastName: true } },
         members: {
           select: {
-            user: { select: { id: true, firstName: true, lastName: true, rankOrPosition: true } },
+            user: {
+              select: {
+                id: true,
+                firstName: true,
+                lastName: true,
+                rankOrPosition: true,
+                roles: { select: { role: true } },
+              },
+            },
           },
         },
       },

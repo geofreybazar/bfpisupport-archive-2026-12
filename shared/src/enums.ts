@@ -30,6 +30,12 @@ export const OFFICE_LEVELS = values(
   'CITY_MUNICIPAL_STATION',
 );
 export type OfficeLevel = (typeof OFFICE_LEVELS)[number];
+export const OFFICE_LEVEL_LABELS: Record<OfficeLevel, string> = {
+  NHQ: 'National Headquarters',
+  REGIONAL: 'Regional Office',
+  DISTRICT_PROVINCIAL: 'District/Provincial Office',
+  CITY_MUNICIPAL_STATION: 'City/Municipal Fire Station',
+};
 
 export const USER_STATUSES = values('ACTIVE', 'DEACTIVATED');
 export type UserStatus = (typeof USER_STATUSES)[number];

@@ -66,6 +66,16 @@ describe('teams (FR-067)', () => {
       leadUserId: lead.id,
     });
     expect(ok.body.leadUserId).toBe(lead.id);
+    // The W11 lead picker offers only members holding TEAM_LEAD, so the list carries member roles.
+    const listed = (await admin.get('/admin/teams')).body.find(
+      (t: { id: number }) => t.id === team.body.id,
+    );
+    expect(listed.members).toContainEqual({
+      user: expect.objectContaining({
+        id: lead.id,
+        roles: expect.arrayContaining([{ role: 'TEAM_LEAD' }]),
+      }),
+    });
     expect(
       await h.prisma.auditEntry.count({
         where: { targetType: 'SupportTeam', targetId: String(team.body.id) },

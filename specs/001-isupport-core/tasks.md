@@ -154,9 +154,9 @@ beside the files they test (`*.spec.ts`). Relative imports use `.js` suffixes (E
 - [X] T067 [US6] Implement the admin audit-history endpoint `GET /admin/:resource/:id/audit` in `backend/src/modules/audit/audit.controller.ts` *(IA §4.4, FR-060)*
 - [X] T068 [US6] Frontend S01: sign-in, MFA challenge, forgot password, reset or set password, and forced change pages in `frontend/src/features/auth/pages/` (depends on T049) *(FR-065, FR-065a, FR-065b)*
 - [X] T069 [US6] Frontend S09: the profile page with change password and MFA enrolment (QR via `qrcode`, manual key fallback, a recovery-codes dialog) in `frontend/src/features/profile/` (depends on T049) *(FR-065b, FR-066)*
-- [ ] T070 [US6] Frontend S10: the users list, detail with roles and actions, and the bulk import wizard per wireframe W6, in `frontend/src/features/admin/users/` *(FR-064)*
-- [ ] T071 [US6] Frontend S11: the office tree with a detail pane, move, and deactivate with confirmation, in `frontend/src/features/admin/offices/` (depends on T049) *(FR-062)*
-- [ ] T072 [US6] Frontend S12 and S13: teams, systems, categories and settings using list → detail with a sticky save bar and audit history, in `frontend/src/features/admin/{teams,systems,categories,settings}/` (depends on T049) *(FR-067, FR-035)*
+- [X] T070 [US6] Frontend S10: the users list, detail with roles and actions, and the bulk import wizard per wireframe W6, in `frontend/src/features/admin/users/` *(FR-064)*
+- [X] T071 [US6] Frontend S11: the office tree with a detail pane, move, and deactivate with confirmation, in `frontend/src/features/admin/offices/` (depends on T049) *(FR-062)*
+- [X] T072 [US6] Frontend S12 and S13: teams, systems, categories and settings using list → detail with a sticky save bar and audit history, in `frontend/src/features/admin/{teams,systems,categories,settings}/` (depends on T049) *(FR-067, FR-035)*
 - [ ] T073 [US6] E2E: an admin creates an office, a user, a team membership and a system, then deactivates the user, who can no longer sign in; plus a lockout flow and forced first password change, in `e2e/tests/admin-and-auth.spec.ts` *(constitution §V, quickstart V10, V12)*
 
 **Checkpoint**: US6 passes quickstart V10–V12 on its own.
