@@ -45,6 +45,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # Known-vulnerable runtime dependencies fail the build (T144, docs/security/checklist.md).
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm run lint
       - run: npm run build -w shared
       - run: npm run typecheck
