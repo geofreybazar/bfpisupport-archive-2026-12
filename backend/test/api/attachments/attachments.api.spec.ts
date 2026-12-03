@@ -51,6 +51,21 @@ const submit = (client: Client, attachmentIds: string[]) =>
     attachmentIds,
   });
 
+describe('GET /catalog/attachment-limits (FileUpload hints)', () => {
+  it('gives any signed-in user the live limits, never other settings', async () => {
+    await setSetting('attachment.maxPerMessage', 3);
+    const res = await requester.get('/catalog/attachment-limits');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      maxBytes: 10 * 1024 * 1024,
+      maxPerMessage: 3,
+      maxPerTicket: 20,
+      allowedKinds: expect.arrayContaining(['png', 'pdf']),
+    });
+    await setSetting('attachment.maxPerMessage', 5);
+  });
+});
+
 describe('POST /attachments (FR-005, R-11)', () => {
   it('stages a clean file for its uploader with the detected type and a safe name', async () => {
     const res = await requester.upload(PNG, '..\\..\\screen shot.png');

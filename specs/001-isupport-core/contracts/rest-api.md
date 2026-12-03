@@ -36,6 +36,7 @@ Auth column:
 | GET | /catalog/categories | self | Active `CategoryOption[]` (name, description, handlingType, descriptionPrompt, isComplaint) |
 | GET | /catalog/systems | self | Active `SystemOption[]` (id, name, description) |
 | GET | /catalog/priorities | self | `PriorityDefinition[]` (FR-021 text) |
+| GET | /catalog/attachment-limits | self | `{maxBytes, maxPerMessage, maxPerTicket, allowedKinds[]}` for FileUpload hints (added in T089; the server still checks every file) |
 
 ## Attachments (`attachments` module): FR-005, R-11
 

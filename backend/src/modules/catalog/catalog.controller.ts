@@ -51,6 +51,18 @@ export class CatalogController {
     return this.catalog.activeSystems();
   }
 
+  /** Live upload limits for the FileUpload hints; the server re-checks every file (FR-005). */
+  @Get('attachment-limits')
+  async attachmentLimits() {
+    const s = await this.settings.all();
+    return {
+      maxBytes: s['attachment.maxBytes'],
+      maxPerMessage: s['attachment.maxPerMessage'],
+      maxPerTicket: s['attachment.maxPerTicket'],
+      allowedKinds: s['attachment.allowedKinds'],
+    };
+  }
+
   @Get('priorities')
   async priorities() {
     const definitions = await this.settings.get('priority.definitions');
