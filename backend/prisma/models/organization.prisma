@@ -24,6 +24,7 @@ model Office {
   users        User[]
   teams        SupportTeam[]
   ownedSystems InformationSystem[]
+  tickets      Ticket[]
 
   @@index([parentId])
 }

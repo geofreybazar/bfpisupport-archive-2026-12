@@ -20,6 +20,7 @@ model SupportTeam {
 
   members        TeamMember[]
   defaultSystems InformationSystem[]
+  tickets        Ticket[]
 
   @@index([officeId])
 }
@@ -50,6 +51,8 @@ model InformationSystem {
   createdAt     DateTime     @default(now()) @db.Timestamptz
   updatedAt     DateTime     @updatedAt @db.Timestamptz
 
+  tickets Ticket[]
+
   @@index([ownerOfficeId])
 }
 
@@ -66,4 +69,6 @@ model Category {
   deactivatedAt     DateTime?    @db.Timestamptz
   createdAt         DateTime     @default(now()) @db.Timestamptz
   updatedAt         DateTime     @updatedAt @db.Timestamptz
+
+  tickets Ticket[]
 }

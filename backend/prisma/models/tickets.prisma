@@ -1,0 +1,214 @@
+// Tickets (data-model §3). Enums mirror shared/src/enums.ts.
+enum TicketStatus {
+  SUBMITTED
+  ASSIGNED
+  IN_PROGRESS
+  PENDING_USER_RESPONSE
+  RESOLVED
+  CLOSED
+  REJECTED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum RejectionReason {
+  DUPLICATE
+  OUT_OF_SCOPE
+  INSUFFICIENT_INFORMATION
+  SPAM
+  OTHER
+}
+
+enum ClosedBy {
+  REQUESTER
+  AUTO_RESOLVED
+  AUTO_PENDING
+}
+
+enum MessageKind {
+  PUBLIC_REPLY
+  INTERNAL_NOTE
+}
+
+enum ScanStatus {
+  PENDING_SCAN
+  CLEAN
+  INFECTED
+}
+
+enum TicketEventType {
+  SUBMITTED
+  ROUTED
+  ASSIGNED
+  REASSIGNED
+  PRIORITY_CHANGED
+  CATEGORY_CHANGED
+  SYSTEM_CHANGED
+  STATUS_CHANGED
+  ESCALATED
+  REOPENED
+  AUTO_CLOSED
+  MESSAGE_ADDED
+  ATTACHMENT_ADDED
+  LINKED
+  REDACTED
+}
+
+enum TicketLinkType {
+  DUPLICATE_OF
+  RELATED_TO
+}
+
+model Ticket {
+  id                   String                   @id @default(uuid(7)) @db.Uuid
+  referenceNumber      String                   @unique @db.VarChar(20)
+  requesterId          String                   @db.Uuid
+  requester            User                     @relation("TicketRequester", fields: [requesterId], references: [id])
+  // The requester's office at submission; never changes (edge case: requester moves office).
+  officeId             Int
+  office               Office                   @relation(fields: [officeId], references: [id])
+  categoryId           Int
+  category             Category                 @relation(fields: [categoryId], references: [id])
+  categoryNameSnapshot String                   @db.VarChar(80)
+  // Null means "I'm not sure"; the ticket goes to triage (FR-023).
+  systemId             Int?
+  system               InformationSystem?       @relation(fields: [systemId], references: [id])
+  systemNameSnapshot   String?                  @db.VarChar(120)
+  subject              String                   @db.VarChar(120)
+  description          String                   @db.VarChar(5000)
+  requesterUrgency     Priority?
+  priority             Priority?
+  status               TicketStatus             @default(SUBMITTED)
+  teamId               Int?
+  team                 SupportTeam?             @relation(fields: [teamId], references: [id])
+  assigneeId           String?                  @db.Uuid
+  assignee             User?                    @relation("TicketAssignee", fields: [assigneeId], references: [id])
+  needsTriage          Boolean                  @default(false)
+  needsReassignment    Boolean                  @default(false)
+  rejectionReason      RejectionReason?
+  rejectionNote        String?                  @db.VarChar(1000)
+  resolutionSummary    String?                  @db.VarChar(5000)
+  reopenCount          Int                      @default(0)
+  relatedToTicketId    String?                  @db.Uuid
+  relatedTo            Ticket?                  @relation("RelatedTicket", fields: [relatedToTicketId], references: [id])
+  relatedFrom          Ticket[]                 @relation("RelatedTicket")
+  submittedAt          DateTime                 @default(now()) @db.Timestamptz
+  firstResponseAt      DateTime?                @db.Timestamptz
+  resolvedAt           DateTime?                @db.Timestamptz
+  closedAt             DateTime?                @db.Timestamptz
+  pendingSince         DateTime?                @db.Timestamptz
+  closedBy             ClosedBy?
+  version              Int                      @default(1)
+  createdAt            DateTime                 @default(now()) @db.Timestamptz
+  updatedAt            DateTime                 @updatedAt @db.Timestamptz
+  // Generated tsvector over subject and description, GIN-indexed (R-15); added in raw SQL.
+  searchVector         Unsupported("tsvector")?
+
+  events      TicketEvent[]
+  messages    Message[]
+  attachments Attachment[]
+  linksFrom   TicketLink[]  @relation("LinkFrom")
+  linksTo     TicketLink[]  @relation("LinkTo")
+
+  @@index([requesterId, submittedAt(sort: Desc)])
+  @@index([teamId, status, updatedAt(sort: Desc)])
+  @@index([assigneeId, status])
+  @@index([officeId, status])
+  @@index([status, resolvedAt])
+  @@index([status, pendingSince])
+  @@index([systemId, submittedAt])
+  @@index([categoryId, submittedAt])
+}
+
+model Message {
+  id           String      @id @default(uuid(7)) @db.Uuid
+  ticketId     String      @db.Uuid
+  ticket       Ticket      @relation(fields: [ticketId], references: [id])
+  authorId     String      @db.Uuid
+  author       User        @relation("MessageAuthor", fields: [authorId], references: [id])
+  kind         MessageKind
+  body         String      @db.VarChar(5000)
+  redactedAt   DateTime?   @db.Timestamptz
+  redactedById String?     @db.Uuid
+  createdAt    DateTime    @default(now()) @db.Timestamptz
+
+  attachments Attachment[]
+
+  @@index([ticketId, createdAt])
+}
+
+model Attachment {
+  id              String     @id @default(uuid(7)) @db.Uuid
+  uploaderId      String     @db.Uuid
+  uploader        User       @relation("AttachmentUploader", fields: [uploaderId], references: [id])
+  ticketId        String?    @db.Uuid
+  ticket          Ticket?    @relation(fields: [ticketId], references: [id])
+  // Null for files on the ticket itself (submitted with the description) and while staged.
+  messageId       String?    @db.Uuid
+  message         Message?   @relation(fields: [messageId], references: [id])
+  storageKey      String     @unique @db.VarChar(64)
+  originalName    String     @db.VarChar(200)
+  mimeType        String     @db.VarChar(100)
+  sizeBytes       Int
+  sha256          String     @db.Char(64)
+  scanStatus      ScanStatus
+  stagedExpiresAt DateTime?  @db.Timestamptz
+  redactedAt      DateTime?  @db.Timestamptz
+  createdAt       DateTime   @default(now()) @db.Timestamptz
+
+  @@index([ticketId])
+  @@index([messageId])
+  @@index([uploaderId, stagedExpiresAt])
+}
+
+// Append-only (FR-008): no update or delete path; a trigger enforces it (migration tickets).
+model TicketEvent {
+  id                 String          @id @default(uuid(7)) @db.Uuid
+  ticketId           String          @db.Uuid
+  ticket             Ticket          @relation(fields: [ticketId], references: [id])
+  // Null means the system.
+  actorId            String?         @db.Uuid
+  actor              User?           @relation("TicketEventActor", fields: [actorId], references: [id])
+  type               TicketEventType
+  fromStatus         TicketStatus?
+  toStatus           TicketStatus?
+  data               Json            @default("{}")
+  visibleToRequester Boolean
+  createdAt          DateTime        @default(now()) @db.Timestamptz
+
+  @@index([ticketId, createdAt])
+}
+
+model TicketLink {
+  fromTicketId String         @db.Uuid
+  from         Ticket         @relation("LinkFrom", fields: [fromTicketId], references: [id])
+  toTicketId   String         @db.Uuid
+  to           Ticket         @relation("LinkTo", fields: [toTicketId], references: [id])
+  type         TicketLinkType
+  createdById  String         @db.Uuid
+  createdAt    DateTime       @default(now()) @db.Timestamptz
+
+  @@id([fromTicketId, toTicketId, type])
+  @@index([toTicketId])
+}
+
+// One row per Manila year (R-10).
+model TicketNumberCounter {
+  year      Int @id
+  lastValue Int
+}
+
+// POST /tickets Idempotency-Key, valid 24 hours per user (contracts/conventions.md).
+model TicketIdempotencyKey {
+  userId    String   @db.Uuid
+  key       String   @db.VarChar(100)
+  ticketId  String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz
+
+  @@id([userId, key])
+}

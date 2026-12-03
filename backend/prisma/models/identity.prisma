@@ -32,13 +32,18 @@ model User {
   createdAt      DateTime   @default(now()) @db.Timestamptz
   updatedAt      DateTime   @updatedAt @db.Timestamptz
 
-  credential     Credential?
-  roles          UserRole[]
-  refreshTokens  RefreshToken[]
-  passwordTokens PasswordToken[]
-  recoveryCodes  MfaRecoveryCode[]
-  teams          TeamMember[]
-  ledTeams       SupportTeam[]     @relation("TeamLead")
+  credential       Credential?
+  roles            UserRole[]
+  refreshTokens    RefreshToken[]
+  passwordTokens   PasswordToken[]
+  recoveryCodes    MfaRecoveryCode[]
+  teams            TeamMember[]
+  ledTeams         SupportTeam[]     @relation("TeamLead")
+  requestedTickets Ticket[]          @relation("TicketRequester")
+  assignedTickets  Ticket[]          @relation("TicketAssignee")
+  messages         Message[]         @relation("MessageAuthor")
+  uploads          Attachment[]      @relation("AttachmentUploader")
+  ticketEvents     TicketEvent[]     @relation("TicketEventActor")
 
   @@index([officeId])
 }

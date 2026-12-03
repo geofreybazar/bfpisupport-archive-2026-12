@@ -8,3 +8,4 @@ export * from './time/manila.js';
 export * from './settings.js';
 export * from './schemas/auth.js';
 export * from './schemas/admin.js';
+export * from './schemas/tickets.js';
