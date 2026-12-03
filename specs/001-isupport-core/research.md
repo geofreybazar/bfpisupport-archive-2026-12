@@ -373,7 +373,7 @@ development.
 |---|---|---|---|
 | PO-1 | New dependencies (R-04) | Approve the list as written | Phase 1 setup |
 | PO-2 | Malware scanner (R-11) | ClamAV regardless of hosting | Production go-live |
-| PO-3 | Hosting location (R-20) | Option A, NHQ data centre with public ingress | Production go-live |
+| PO-3 | Hosting location (R-20) | Option A, NHQ data centre with public ingress. **Revised by PO 2026-12-03:** a VPS first, then on-premises Windows Server 2019 at NHQ | Production go-live |
 | PO-4 | Who may redact (R-18) | Administrators + Team Leads (own team) | US-3/US-6 redaction tasks |
 | PO-5 | Initial-credential channel (R-19) | Password-set link by email; admin temporary password as fallback | US-6 |
 | PO-6 | Attachment allow-list and limits (R-11) | As listed: 10 MB per file, 5 per message, no macro-enabled Office files | US-1 (configurable, so not blocking) |

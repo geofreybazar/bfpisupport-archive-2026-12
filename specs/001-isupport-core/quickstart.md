@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | DRAFT, **planned, not implemented** (constitution §VIII). The commands below become valid as the tasks land |
+| **Status** | P1 **implemented**: §2–§4 are valid now (V16 needs k6, see `perf/README.md`). §5 is the hosting-neutral shape; the runbook is T146 |
 | **Related** | [plan.md](plan.md) · [contracts/](contracts/) · [data-model.md](data-model.md) |
 
 ## 1. Prerequisites
@@ -79,4 +79,4 @@ Seeded accounts use `*.test@isupport.local`. Mail is visible at `http://localhos
 
 A TLS reverse proxy (nginx or Caddy) sits in front of `node backend/dist/main.js`, which serves the API
 and `frontend/dist`. Alongside it run PostgreSQL 16+, clamd, the SMTP relay and `UPLOAD_DIR` on
-persistent, backed-up storage (NFR-006). The concrete runbook is written once PO-3 (hosting) is decided.
+persistent, backed-up storage (NFR-006). PO-3 is decided (a VPS first, then Windows Server 2019 on-premises); the runbook for both is T146.

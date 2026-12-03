@@ -54,8 +54,8 @@ exactly ([research R-03](research.md#r-03-versions-pinned-exactly-vii)).
 - k6 for the NFR-003 load check.
 
 **Target Platform**: a Linux server behind a TLS reverse proxy, internet-facing over HTTPS (NFR-002).
-Browsers are evergreen Chromium, Firefox and Safari, desktop and mobile. The hosting location is open
-(**PO-3**), and the design is hosting-neutral.
+Browsers are evergreen Chromium, Firefox and Safari, desktop and mobile. The design is hosting-neutral.
+**PO-3** (2026-12-03): a VPS first, then on-premises Windows Server 2019, so T146 covers Windows too.
 
 **Project Type**: a web application (SPA plus REST API) deployed as one process. It is a modular monolith
 in npm workspaces: `backend/`, `frontend/`, `shared/` and `e2e/`.
