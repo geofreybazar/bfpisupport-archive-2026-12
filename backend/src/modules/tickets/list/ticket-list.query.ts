@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
-  MANILA_OFFSET_MS,
+  manilaDayStart,
   OPEN_TICKET_STATUSES,
   REFERENCE_PATTERN,
   type TicketListQuery,
@@ -42,9 +42,6 @@ type Row = Prisma.TicketGetPayload<{ select: typeof rowSelect }>;
 const name = (p: { rankOrPosition: string; firstName: string; lastName: string }) =>
   `${p.rankOrPosition} ${p.firstName} ${p.lastName}`;
 
-/** Manila calendar day → UTC instant at its start (R-16). */
-const manilaDay = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) - MANILA_OFFSET_MS);
-
 /**
  * The one ticket list: visibility AND preset AND filters AND search (FR-020, FR-052, R-15). Work
  * queue, triage, all tickets and (later) dashboard figures all build their `where` here.
@@ -67,10 +64,13 @@ export class TicketListQueryBuilder {
     if (q.teamId) and.push({ teamId: q.teamId });
     if (q.systemId) and.push({ systemId: q.systemId });
     if (q.categoryId) and.push({ categoryId: q.categoryId });
-    if (q.officeId) and.push({ officeId: q.officeId });
+    // The office and everything under it (a region includes its stations).
+    if (q.officeId) and.push({ office: { path: { contains: `/${q.officeId}/` } } });
+    if (q.assignee) and.push({ assigneeId: q.assignee === 'none' ? null : q.assignee });
     if (q.needsReassignment !== undefined) and.push({ needsReassignment: q.needsReassignment });
-    if (q.from) and.push({ submittedAt: { gte: manilaDay(q.from) } });
-    if (q.to) and.push({ submittedAt: { lt: new Date(manilaDay(q.to).getTime() + DAY_MS) } });
+    if (q.from) and.push({ submittedAt: { gte: manilaDayStart(q.from) } });
+    if (q.to)
+      and.push({ submittedAt: { lt: new Date(manilaDayStart(q.to).getTime() + DAY_MS) } });
 
     if (q.q) {
       const ref = q.q.toUpperCase();
@@ -88,6 +88,10 @@ export class TicketListQueryBuilder {
       ORDER BY "submittedAt" DESC
       LIMIT ${SEARCH_CAP}`;
     return rows.map((r) => r.id);
+  }
+
+  async count(actor: Actor, q: TicketListQuery): Promise<number> {
+    return this.prisma.ticket.count({ where: await this.where(actor, q) });
   }
 
   async list(actor: Actor, q: TicketListQuery) {

@@ -327,15 +327,15 @@ beside the files they test (`*.spec.ts`). Relative imports use `.js` suffixes (E
 
 ### Design gate
 
-- [ ] T133 [US8] 🎨 DESIGN GATE: draw the agent, team-lead, triage and management dashboards (IA §3.2–3.5) with a "View as table" alternative for every chart, plus role tabs for users with several roles, as W17–W18 in `docs/ux/wireframes.md`, then get **PO approval** *(constitution §VI)*
+- [X] T133 [US8] 🎨 DESIGN GATE: draw the agent, team-lead, triage and management dashboards (IA §3.2–3.5) with a "View as table" alternative for every chart, plus role tabs for users with several roles, as W17–W18 in `docs/ux/wireframes.md`, then get **PO approval** *(constitution §VI)*
 
 ### Tests (write first)
 
-- [ ] T134 [P] [US8] API tests: for each dashboard endpoint, allowed and denied roles, scope, and **count = `GET /tickets` total for the returned `listQuery`** across seeded data, plus the requester's "waiting for your reply" listed first, in `backend/test/api/dashboards/dashboards.api.spec.ts` *(FR-050, FR-052, US8 scenarios 1 and 2)*
+- [X] T134 [P] [US8] API tests: for each dashboard endpoint, allowed and denied roles, scope, and **count = `GET /tickets` total for the returned `listQuery`** across seeded data, plus the requester's "waiting for your reply" listed first, in `backend/test/api/dashboards/dashboards.api.spec.ts` *(FR-050, FR-052, US8 scenarios 1 and 2)*
 
 ### Implementation
 
-- [ ] T135 [US8] Implement the dashboards service using the T099 `TicketListQueryBuilder` for every figure, returning `{count, listQuery}`, with the requester, agent, team-lead, triage and management endpoints, in `backend/src/modules/dashboards/` *(FR-050)*
+- [X] T135 [US8] Implement the dashboards service using the T099 `TicketListQueryBuilder` for every figure, returning `{count, listQuery}`, with the requester, agent, team-lead, triage and management endpoints, in `backend/src/modules/dashboards/` *(FR-050)*
 - [ ] T136 [US8] Frontend: the requester dashboard per the approved prototype, including the Resolved confirm and reopen actions from T115, in `frontend/src/features/dashboards/requester/` *(FR-050)*
 - [ ] T137 [US8] Frontend: the agent, lead, triage and management dashboards with recharts and table alternatives, and role tabs, in `frontend/src/features/dashboards/` (depends on T133) *(FR-050, FR-080)*
 - [ ] T138 [US8] E2E: sign in as each role, click each figure, and assert the list total matches, in `e2e/tests/dashboards.spec.ts` *(quickstart V14)*

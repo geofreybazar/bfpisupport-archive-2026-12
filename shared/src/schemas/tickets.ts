@@ -7,7 +7,7 @@ import type {
   TicketEventType,
   TicketStatus,
 } from '../enums.js';
-import { pageQuery } from './list.js';
+import { many, pageQuery } from './list.js';
 
 // Ticket intake (US1, FR-001–FR-009). Strict objects: requesterId, status and the rest come from the server.
 export const REFERENCE_PATTERN = /^ISP-\d{4}-\d{6,}$/;
@@ -40,7 +40,9 @@ export const createTicketInput = z.strictObject({
 export type CreateTicketInput = z.infer<typeof createTicketInput>;
 
 export const myTicketsQuery = pageQuery.extend({
-  status: z.enum(TICKET_STATUSES).optional(),
+  status: many(z.enum(TICKET_STATUSES)),
+  from: z.iso.date().optional(),
+  to: z.iso.date().optional(),
   q: z.string().trim().max(100).optional(),
 });
 export type MyTicketsQuery = z.infer<typeof myTicketsQuery>;

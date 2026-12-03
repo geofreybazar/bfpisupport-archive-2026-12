@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { MyTicketsQuery } from '@isupport/shared';
-import { REFERENCE_PATTERN } from '@isupport/shared';
+import { manilaDayStart, REFERENCE_PATTERN } from '@isupport/shared';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService, type Tx } from '../../prisma/prisma.service.js';
 import {
@@ -25,7 +25,16 @@ export class TicketsRepository {
 
   /** My tickets, newest first; `q` is an exact reference or words in the subject or description. */
   async listMine(requesterId: string, q: MyTicketsQuery) {
-    const where: Prisma.TicketWhereInput = { requesterId, ...(q.status && { status: q.status }) };
+    const where: Prisma.TicketWhereInput = {
+      requesterId,
+      ...(q.status?.length && { status: { in: q.status } }),
+      ...((q.from || q.to) && {
+        submittedAt: {
+          ...(q.from && { gte: manilaDayStart(q.from) }),
+          ...(q.to && { lt: new Date(manilaDayStart(q.to).getTime() + 86_400_000) }),
+        },
+      }),
+    };
     if (q.q && REFERENCE_PATTERN.test(q.q.toUpperCase())) {
       where.referenceNumber = q.q.toUpperCase();
     } else if (q.q) {

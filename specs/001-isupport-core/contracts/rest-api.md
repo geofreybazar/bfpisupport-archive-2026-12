@@ -51,8 +51,8 @@ Auth column:
 | Method | Path | Auth | Body / query → response | FR / US |
 |---|---|---|---|---|
 | POST | /tickets | `P:ticket.create`, rate-limited, optional Idempotency-Key | `CreateTicketInput {categoryId, systemId \| null, subject, description, requesterUrgency?, attachmentIds[], relatedToReference?}` → `TicketCreated {referenceNumber, status, routedTo: {teamName} \| "triage"}` | FR-001–006, FR-023, US-1 |
-| GET | /tickets/mine | self | `MyTicketsQuery {status?, q?, page…}` → `Page<TicketSummaryRequester>` | FR-007 |
-| GET | /tickets | `P:ticket.list.scoped` | `TicketListQuery {preset: queue_me \| queue_team \| triage \| all, status[]?, priority[]?, teamId?, systemId?, categoryId?, officeId?, q?, from?, to?, sort, page…}` → `Page<TicketSummaryStaff>` | FR-020, FR-052, IA §4.3 |
+| GET | /tickets/mine | self | `MyTicketsQuery {status[]?, q?, from?, to?, page…}` → `Page<TicketSummaryRequester>` | FR-007 |
+| GET | /tickets | `P:ticket.list.scoped` | `TicketListQuery {preset: queue_me \| queue_team \| triage \| all, status[]?, priority[]?, teamId?, systemId?, categoryId?, officeId? (with its sub-offices), assignee? (`none` \| user id), q?, from?, to?, sort, page…}` → `Page<TicketSummaryStaff>` | FR-020, FR-052, IA §4.3 |
 | GET | /tickets/:ref | Vis | → `TicketDetailRequester` or `TicketDetailStaff` (the projection follows the caller's relation) | FR-007, FR-008, FR-069a |
 | GET | /tickets/:ref/timeline | Vis | `page…` → `Page<TimelineItem>` (messages, events and attachments, filtered by visibility) | FR-008, FR-041 |
 | POST | /tickets/:ref/messages | Vis + (requester → public only; staff → `P:ticket.message.internal` for notes) | `AddMessageInput {kind, body, attachmentIds[]}` → `TimelineItem` | FR-009, FR-041. A requester reply on PENDING runs the `resume` transition automatically |
@@ -93,7 +93,7 @@ with `INVALID_TRANSITION`, `TICKET_CHANGED` or `FORBIDDEN` as the conventions de
 | GET | /dashboards/agent | `P:dashboard.agent` | IA §3.2 counts and lists |
 | GET | /dashboards/team-lead | `P:dashboard.lead` | IA §3.3, including workload by member and age bands |
 | GET | /dashboards/triage | `P:dashboard.triage` | IA §3.4 |
-| GET | /dashboards/management | `P:dashboard.management` | `{period, officeId?}` → IA §3.5 figures |
+| GET | /dashboards/management | `P:dashboard.management` | `{period: this_month \| last_month \| this_quarter \| this_year, officeId?}` → W18 figures |
 
 Every count is computed with **the same query builder** as `GET /tickets`, given the `listQuery` it
 returns. That guarantees "count = list" (US-8 independent test).

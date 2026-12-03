@@ -11,3 +11,4 @@ export * from './schemas/admin.js';
 export * from './schemas/tickets.js';
 export * from './schemas/workflow.js';
 export * from './audit.js';
+export * from './schemas/dashboards.js';

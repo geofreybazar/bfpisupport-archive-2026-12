@@ -10,6 +10,14 @@ export const pageQuery = z.strictObject({
 });
 export type PageQuery = z.infer<typeof pageQuery>;
 
+/** Query arrays arrive as `a,b` or repeated keys; both become an array. */
+export const many = <T extends z.ZodType>(item: T) =>
+  z.preprocess(
+    (v) =>
+      v === undefined ? undefined : (Array.isArray(v) ? v : String(v).split(',')).filter(Boolean),
+    z.array(item).optional(),
+  );
+
 /** An allow-listed sort: a field name, optionally prefixed with `-` for descending. */
 export function sortParam<const F extends readonly [string, ...string[]]>(fields: F) {
   const allowed = new Set<string>(fields);

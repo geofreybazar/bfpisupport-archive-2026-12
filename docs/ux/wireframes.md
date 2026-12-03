@@ -568,7 +568,7 @@ Showing 1–50 of 1,284                                              [‹] 1 2 3
 - Scope: a regional auditor sees entries whose office is in their region. Entries with no office
   (Bureau-wide settings, catalog, unknown-user sign-ins) are visible only to NHQ-level users.
 
-## W17. Dashboard shell, role tabs, agent and team lead dashboards (S02) · awaiting PO approval (T133)
+## W17. Dashboard shell, role tabs, agent and team lead dashboards (S02) · approved by PO 2026-12-03 (T133)
 
 `/` for every signed-in user. **Every number is a link** to `/queue`, `/triage` or `/tickets` with the
 exact filters that produced it, and the list's total always equals the number (FR-050, V14). Figures
@@ -624,7 +624,7 @@ Unassigned team tickets (oldest first, up to 10)                [Open team queue
 | A member's bar (or one segment) | `/queue?preset=queue_team&assignee=<id>` (`&priority=<p>`) **(new filter)** |
 | An age band | `/queue?preset=queue_team&from=…&to=…` (Manila calendar days) |
 
-## W18. Triage and management dashboards, charts and their tables (S02) · awaiting PO approval (T133)
+## W18. Triage and management dashboards, charts and their tables (S02) · approved by PO 2026-12-03 (T133)
 
 **Triage officer: "Triage"**
 ```

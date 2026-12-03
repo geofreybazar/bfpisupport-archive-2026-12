@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { PRIORITIES, REJECTION_REASONS, TICKET_STATUSES } from '../enums.js';
 import type { Priority, TicketStatus } from '../enums.js';
-import { pageQuery, sortParam } from './list.js';
+import { many, pageQuery, sortParam } from './list.js';
 import { REFERENCE_PATTERN } from './tickets.js';
 
 // Triage and assignment (US2, FR-020–FR-024). Every mutation carries expectedVersion (R-13).
@@ -76,14 +76,6 @@ export const bulkAssignInput = z.strictObject({
   priority: z.enum(PRIORITIES).optional(),
 });
 
-/** Query arrays arrive as `a,b` or repeated keys; both become an array. */
-const many = <T extends z.ZodType>(item: T) =>
-  z.preprocess(
-    (v) =>
-      v === undefined ? undefined : (Array.isArray(v) ? v : String(v).split(',')).filter(Boolean),
-    z.array(item).optional(),
-  );
-
 export const TICKET_LIST_PRESETS = ['queue_me', 'queue_team', 'triage', 'all'] as const;
 
 export const ticketListQuery = pageQuery.extend({
@@ -94,6 +86,8 @@ export const ticketListQuery = pageQuery.extend({
   systemId: z.coerce.number().int().positive().optional(),
   categoryId: z.coerce.number().int().positive().optional(),
   officeId: z.coerce.number().int().positive().optional(),
+  // `none` = unassigned; a user id = that person's tickets (dashboards, W17).
+  assignee: z.union([z.literal('none'), z.uuid()]).optional(),
   needsReassignment: z.stringbool().optional(),
   q: z.string().trim().max(100).optional(),
   from: z.iso.date().optional(),
