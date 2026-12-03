@@ -28,6 +28,7 @@ import { formatSize } from '@/components/common/file-rules';
 import { isStaffView, ticketKey, useTicket } from '../api';
 import { StaffDetail } from './staff/StaffDetail';
 import { eventText } from '../timeline-text';
+import { ReadOnlyBanner, ResolvedBanner } from './requester/ResolvedBanner';
 
 const CLOSED = ['CLOSED', 'REJECTED'];
 const REJECTION_LABELS: Record<RejectionReason, string> = {
@@ -160,11 +161,21 @@ function Detail({ t }: { t: TicketDetailRequester }) {
           )}
         </section>
       )}
-      {t.resolutionSummary && (
+      {t.status === 'RESOLVED' && <ResolvedBanner t={t} />}
+      {t.status === 'CLOSED' && t.resolutionSummary && (
         <section className="rounded-lg border border-success-200 bg-success-50 p-4">
           <h2 className="font-semibold">How it was resolved</h2>
           <p className="mt-1 whitespace-pre-wrap">{t.resolutionSummary}</p>
         </section>
+      )}
+      {t.relatedTo && (
+        <p className="text-slate-700">
+          Follow-up to{' '}
+          <Link to={`/tickets/${t.relatedTo}`} className="font-mono text-navy-700 underline">
+            {t.relatedTo}
+          </Link>
+          .
+        </p>
       )}
 
       <details className="rounded-lg border border-slate-200 bg-white p-4" open>
@@ -232,17 +243,7 @@ function Detail({ t }: { t: TicketDetailRequester }) {
         </DataView>
       </section>
 
-      {closed ? (
-        <p className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-slate-700">
-          This ticket is closed, so you can't reply. If the problem comes back,{' '}
-          <Link to="/tickets/new" className="text-navy-700 underline">
-            submit a new ticket
-          </Link>
-          .
-        </p>
-      ) : (
-        <ReplyBox reference={ref} />
-      )}
+      {closed ? <ReadOnlyBanner t={t} /> : <ReplyBox reference={ref} />}
     </div>
   );
 }

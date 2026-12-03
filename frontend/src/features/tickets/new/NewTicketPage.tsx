@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { createTicketInput, type TicketCreated } from '@isupport/shared';
 import { Info, TriangleAlert } from 'lucide-react';
@@ -71,6 +71,8 @@ function TicketForm({ categories }: { categories: CategoryOption[] }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const systems = useSystems();
+  // "Create related ticket" from a closed ticket (US4 scenario 4).
+  const relatedTo = useSearchParams()[0].get('relatedTo') ?? undefined;
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [systemId, setSystemId] = useState<number | null>(null);
   const [notSure, setNotSure] = useState(false);
@@ -94,6 +96,7 @@ function TicketForm({ categories }: { categories: CategoryOption[] }) {
       subject,
       description,
       attachmentIds: files.ids,
+      ...(relatedTo && { relatedToReference: relatedTo }),
     };
     const local: Record<string, string> = {};
     if (!categoryId) local['categoryId'] = 'Choose the type of concern.';
@@ -133,6 +136,12 @@ function TicketForm({ categories }: { categories: CategoryOption[] }) {
   return (
     <form noValidate onSubmit={submit} className="max-w-3xl space-y-6 pb-24 md:pb-0">
       <ErrorSummary errors={toSummary(errors)} focusKey={attempt} />
+      {relatedTo && (
+        <p role="note" className="rounded-md border border-slate-200 bg-slate-50 p-3">
+          This ticket follows up <span className="font-mono">{relatedTo}</span>. Support will see
+          the earlier ticket.
+        </p>
+      )}
 
       <Section n={1} title="What is this about?">
         <fieldset aria-describedby={errors['categoryId'] ? 'category-error' : undefined}>
